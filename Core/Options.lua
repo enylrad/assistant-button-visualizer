@@ -22,7 +22,6 @@ Options.PROFILE = {
     relativePoint = { default = "CENTER" },
     x = { default = 0 },
     y = { default = 0 },
-    locked = { default = false },
 
     visibility = {
         default = "ALWAYS",

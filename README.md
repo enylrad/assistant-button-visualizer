@@ -16,7 +16,7 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 ## What it does and does not do
 
 - It only shows. It never casts, and places nothing on the action bars.
-- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options, and can be locked so that the
+- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options. The rest of the time the
   clicks go through it.
 - It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
   while mounted if the player wants.

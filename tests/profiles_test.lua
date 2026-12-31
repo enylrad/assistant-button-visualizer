@@ -16,7 +16,6 @@ test("a new player gets one profile, shared by every character", function()
         x = 0,
         y = 0,
         size = 64,
-        locked = false,
         visibility = "ALWAYS",
         hideMounted = false,
         hideWithoutSuggestion = true,

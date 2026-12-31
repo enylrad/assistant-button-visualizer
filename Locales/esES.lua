@@ -61,7 +61,6 @@ ns.Locales.esES = {
     OPT_COLOR_BY_STATE = "Colorear fuera de alcance o si no se puede usar",
 
     SECTION_POSITION = "Posición",
-    OPT_LOCK = "Bloquear posición (los clics también lo atraviesan)",
     OPT_MOVE = "Mover",
     OPT_MOVE_DONE = "Terminar de mover",
     OPT_RESET_POSITION = "Centrar el botón",

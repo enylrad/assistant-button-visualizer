@@ -202,8 +202,6 @@ function Page:BuildPanel(panel)
 
     ------------------------------------------------------------------ Position
     Header("SECTION_POSITION")
-    Checkbox("locked", "OPT_LOCK")
-    y = y - LINE - 4
     widgets.move = Widgets.CreateButton(content, 180, nil, function()
         Mover:Toggle()
     end)
@@ -258,7 +256,6 @@ function Page:Refresh()
         "cropIcon",
         "glow",
         "colorByState",
-        "locked",
         "language",
     }) do
         widgets[name]:Refresh()

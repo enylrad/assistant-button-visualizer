@@ -61,7 +61,6 @@ ns.Locales.enUS = {
     OPT_COLOR_BY_STATE = "Tint when out of range or not usable",
 
     SECTION_POSITION = "Position",
-    OPT_LOCK = "Lock position (also lets clicks go through)",
     OPT_MOVE = "Move",
     OPT_MOVE_DONE = "Done moving",
     OPT_RESET_POSITION = "Center the button",
