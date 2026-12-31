@@ -7,7 +7,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 ## 2.0.3
 
-- **Tests of the button**: when it is seen, what it shows, the values that the game hides, and the language.
 - **Automatic releases** to CurseForge and GitHub from a tag, with the README and the page of CurseForge up to date.
 - **The number of the current game** in the TOC, which is behind, so the game shows the addon as out of date.
 

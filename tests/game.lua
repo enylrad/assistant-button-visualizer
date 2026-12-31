@@ -17,9 +17,41 @@ local game = {
     realm = "Sanguino",
     specialization = "Fury", -- nil for a character too young to have one
     isInCombat = false,
+    isMounted = false,
+    isInInstance = false,
+    target = nil, -- of the player: { isDead, canAttack }
+    suggestion = nil, -- the spell that the assisted combat suggests
+    isInRange = nil, -- whether the target is, or nil for a spell that has no range
+    isUsable = true,
+    lacksPower = false,
+    settings = {}, -- the ones of the client that a test changes, as texts
     chat = {}, -- lines printed in the chat
     actions = {}, -- what each slot of the action bars holds: { type, id }
 }
+
+--------------------------------------------------------------------------------
+-- Secret values
+--------------------------------------------------------------------------------
+
+local secrets = {}
+local secretModel = newproxy(true)
+for _, use in ipairs({ "add", "call", "concat", "div", "eq", "index", "le", "len", "lt", "mul", "newindex", "sub" }) do
+    getmetatable(secretModel)["__" .. use] = function()
+        error("a secret value was used", 2)
+    end
+end
+
+--- Returns a new value that the game hides. Using it is an error, also comparing it with another one. Lua 5.1 lets it
+--- be compared with nil or a number without one, unlike the game, so a test looks at what the addon does after it.
+function game.newSecret()
+    local secret = newproxy(secretModel)
+    secrets[secret] = true
+    return secret
+end
+
+function _G.issecretvalue(value)
+    return value ~= nil and secrets[value] == true
+end
 
 --------------------------------------------------------------------------------
 -- Events and time
@@ -95,6 +127,10 @@ function _G.GetLocale()
     return game.locale
 end
 
+function _G.GetCVar(name)
+    return game.settings[name]
+end
+
 function _G.tContains(list, wanted)
     for _, value in pairs(list) do
         if value == wanted then
@@ -135,10 +171,53 @@ function _G.InCombatLockdown()
     return game.isInCombat
 end
 
+function _G.UnitAffectingCombat()
+    return game.isInCombat
+end
+
+function _G.IsMounted()
+    return game.isMounted
+end
+
+function _G.IsInInstance()
+    return game.isInInstance, game.isInInstance and "party" or "none"
+end
+
+function _G.UnitExists()
+    return game.target ~= nil
+end
+
+function _G.UnitIsDeadOrGhost()
+    return game.target.isDead == true
+end
+
+function _G.UnitCanAttack()
+    return game.target.canAttack
+end
+
+--------------------------------------------------------------------------------
+-- The suggestion
+--------------------------------------------------------------------------------
+
 _G.C_AssistedCombat = {
-    GetNextCastSpell = function() end,
+    GetNextCastSpell = function()
+        return game.suggestion
+    end,
     GetActionSpell = function()
         return game.ASSISTANT_SPELL
+    end,
+}
+
+_G.C_Spell = {
+    -- The icon of a secret spell is secret too.
+    GetSpellTexture = function(spell)
+        return _G.issecretvalue(spell) and game.newSecret() or "icon of " .. spell
+    end,
+    IsSpellInRange = function()
+        return game.isInRange
+    end,
+    IsSpellUsable = function()
+        return game.isUsable, game.lacksPower
     end,
 }
 
