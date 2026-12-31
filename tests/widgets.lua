@@ -663,6 +663,7 @@ _G.Settings = {
         end
     end,
     OpenToCategory = function(name)
+        assert(not game.isInCombat, "an addon cannot open that now")
         interface.openPage = name
     end,
     CreateCheckbox = AddControl("checkbox"),

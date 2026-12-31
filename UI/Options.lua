@@ -173,7 +173,7 @@ end
 --------------------------------------------------------------------------------
 
 local function Move()
-    if not Client.IsInCombat() then -- in combat the game does not let an addon close its windows
+    if not Client.InCombatLockdown() then -- in combat the game does not let an addon close its windows
         HideUIPanel(SettingsPanel)
     end
     Mover:Start(false)
@@ -330,7 +330,11 @@ function Page:OnLogin()
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, OfferReload)
 end
 
---- Opens the options of the game on this page.
+--- Opens the options of the game on this page. In combat the game does not let an addon do it.
 function Page:Open()
+    if Client.InCombatLockdown() then
+        ns:Print(L["OPTIONS_IN_COMBAT"])
+        return
+    end
     Settings.OpenToCategory(self.category:GetID())
 end

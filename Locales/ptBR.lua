@@ -14,6 +14,7 @@ ns.Locales.ptBR = {
     PROFILE_RESET_DONE = "o perfil ativo foi redefinido.",
     PROFILE_DELETED = "o perfil |cffffd200%s|r foi excluído.",
     MOVER_HINT = "Arraste para mover. Clique direito ou Esc para terminar.",
+    OPTIONS_IN_COMBAT = "o jogo não deixa abrir as opções dele em combate. A janela de |cffffd200/thisone|r pode ser aberta.",
     NO_SUGGESTIONS = "Sem sugestões",
     NO_SUGGESTIONS_WHY = "Sem sugestões: %s",
     NO_SUGGESTIONS_UNKNOWN = "o jogo não diz por quê.",

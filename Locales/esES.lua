@@ -14,6 +14,7 @@ ns.Locales.esES = {
     PROFILE_RESET_DONE = "se ha restablecido el perfil activo.",
     PROFILE_DELETED = "se ha borrado el perfil |cffffd200%s|r.",
     MOVER_HINT = "Arrastra para mover. Clic derecho o Escape para terminar.",
+    OPTIONS_IN_COMBAT = "el juego no deja abrir sus opciones en combate. La ventana de |cffffd200/thisone|r sí se puede abrir.",
     NO_SUGGESTIONS = "Sin sugerencias",
     NO_SUGGESTIONS_WHY = "Sin sugerencias: %s",
     NO_SUGGESTIONS_UNKNOWN = "el juego no dice por qué.",
