@@ -12,7 +12,18 @@ export const MEDIA_FOLDER = fileURLToPath(new URL('../../Media/', import.meta.ur
 const read = (name) => readTga(readFileSync(new URL(`${name}.tga`, import.meta.url)));
 
 /** The pictures of the window of the options. */
-const GLYPHS = ['Look', 'Signals', 'Eye', 'Swords', 'Reticle', 'Portal', 'Horseshoe'];
+const GLYPHS = [
+    'Look',
+    'Signals',
+    'Eye',
+    'Swords',
+    'Reticle',
+    'Portal',
+    'Horseshoe',
+    'People',
+    'Person',
+    'Specialist',
+];
 
 /** Each image of Media/, as { width, height, pixels }, by its name. */
 export const IMAGES = {
