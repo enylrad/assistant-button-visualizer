@@ -28,7 +28,7 @@ already uploads each version.
    in Spanish, written for players.
 5. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
    which the TOC and the changelog disagree, or notes that miss a language.
-6. **The owner tries the build in the game**: the `AssistantButtonVisualizer` artifact of that pull request's CI run is
+6. **The owner tries the build in the game**: the `ThisOne` artifact of that pull request's CI run is
    the addon exactly as it would be published. Unpack it in the AddOns folder in the place of the link
    (`tools/link-wow.ps1 -Remove`).
 7. **Into `main`.** Once it is merged:

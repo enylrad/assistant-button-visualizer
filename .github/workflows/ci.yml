@@ -84,11 +84,11 @@ jobs:
       - name: Package the addon, without publishing
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
-          args: -d
+          args: -d -n "ThisOne-{project-version}:ThisOne-{project-version}" # the names of release.yml
           pandoc: false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: AssistantButtonVisualizer
+          name: ThisOne
           path: .release/*.zip
           # The packager writes into .release, and a folder that starts with a dot is skipped unless this is set.
           include-hidden-files: true
