@@ -8,7 +8,6 @@ ns.Locales = ns.Locales or {}
 
 ns.Locales.esES = {
     -- General
-    API_MISSING = "este cliente no tiene sugerencias de combate asistido, así que no hay nada que mostrar.",
     CLEARED_OLD_SLOT = "se ha quitado el hechizo del Botón Asistente de la casilla |cffffd200%d|r; ya no hace falta.",
     POSITION_RESET = "el botón ha vuelto al centro de la pantalla.",
     PROFILE_COPIED = "se ha copiado el perfil |cffffd200%s|r.",

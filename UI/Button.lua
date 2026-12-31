@@ -11,7 +11,7 @@
 local _, ns = ...
 
 local Button = ns:NewModule("Button")
-local Compat = ns.Compat
+local Client = ns.Client
 local Assist = ns.Assist
 
 local EMPTY_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
@@ -62,11 +62,8 @@ local icon = frame:CreateTexture(nil, "ARTWORK")
 icon:SetAllPoints()
 frame.icon = icon
 
---- Creates a mask that covers `texture`, or nil on clients without masks.
+--- Creates a mask that covers `texture`.
 local function CreateMask(texture)
-    if not frame.CreateMaskTexture then
-        return nil
-    end
     local mask = frame:CreateMaskTexture()
     mask:SetAllPoints(texture)
     return mask
@@ -120,16 +117,16 @@ end)
 
 --- Returns true when the value can be tested (it is not a secret value).
 local function IsPlain(value)
-    return not Compat.IsSecret(value)
+    return not Client.IsSecret(value)
 end
 
 --- Tints the icon red out of range, blue without enough power and grey when
 --- the spell cannot be used, like the default action buttons.
 local function UpdateColor(spellID)
     local color = COLOR_NORMAL
-    if ns.settings.colorByState and (Compat.IsSecret(spellID) or spellID ~= nil) then
-        local usable, noPower = Compat.IsSpellUsable(spellID)
-        if Compat.IsSpellInRange(spellID) == false then
+    if ns.settings.colorByState and (Client.IsSecret(spellID) or spellID ~= nil) then
+        local usable, noPower = Client.IsSpellUsable(spellID)
+        if Client.IsSpellInRange(spellID) == false then
             color = COLOR_OUT_OF_RANGE
         elseif noPower then
             color = COLOR_NO_POWER
@@ -162,7 +159,7 @@ end
 --- Reads the suggestion and draws it. Returns true when there is one.
 function Button:UpdateSuggestion()
     local texture, spellID = Assist:GetSuggestion()
-    local hasSuggestion = Compat.IsSecret(texture) or texture ~= nil
+    local hasSuggestion = Client.IsSecret(texture) or texture ~= nil
     if hasSuggestion then
         icon:SetTexture(texture)
         icon:SetDesaturated(false)
@@ -180,15 +177,6 @@ end
 -- Visibility
 --------------------------------------------------------------------------------
 
---- Returns true when the player targets something alive that can be attacked.
-local function HasHostileTarget()
-    if not UnitExists("target") or UnitIsDeadOrGhost("target") then
-        return false
-    end
-    local canAttack = UnitCanAttack("player", "target")
-    return IsPlain(canAttack) and canAttack == true
-end
-
 -- Visibility modes: return true when the button may be shown.
 local VISIBILITY_TESTS = {
     ALWAYS = function()
@@ -197,10 +185,8 @@ local VISIBILITY_TESTS = {
     COMBAT = function()
         return inCombat
     end,
-    HOSTILE = HasHostileTarget,
-    INSTANCE = function()
-        return IsInInstance() == true
-    end,
+    HOSTILE = Client.HasHostileTarget,
+    INSTANCE = Client.IsInInstance,
 }
 
 --- Returns true when the visibility rules allow the button. Whether there is
@@ -210,7 +196,7 @@ function Button:IsAllowed()
         return true
     end
     local settings = ns.settings
-    if settings.hideMounted and IsMounted() and not inCombat then
+    if settings.hideMounted and Client.IsMounted() and not inCombat then
         return false
     end
     local test = VISIBILITY_TESTS[settings.visibility] or VISIBILITY_TESTS.ALWAYS
@@ -225,17 +211,11 @@ local function TargetAlpha()
     return inCombat and settings.alphaCombat or settings.alphaOutOfCombat
 end
 
-local function StopFade()
-    if UIFrameFadeRemoveFrame then
-        UIFrameFadeRemoveFrame(frame)
-    end
-end
-
 --- Fades the button to `alpha`, then hides it when `hide` is set.
 local function FadeTo(alpha, hide)
-    StopFade()
+    UIFrameFadeRemoveFrame(frame)
     local duration = Button.moving and 0 or ns.settings.fade
-    if duration <= 0 or not UIFrameFade then
+    if duration <= 0 then
         frame:SetAlpha(alpha)
         if hide then
             frame:Hide()
@@ -277,7 +257,7 @@ end
 
 --- Evaluates every rule and shows the button accordingly.
 function Button:Update()
-    if not self:IsAllowed() or not (self.moving or Assist:IsAvailable()) then
+    if not self:IsAllowed() then
         self.poller:Hide()
         SetShown(false)
         return
@@ -315,9 +295,6 @@ end
 
 --- Puts a mask with the given file on a texture, or takes it off (nil).
 local function SetMask(texture, mask, file)
-    if not mask then
-        return
-    end
     if texture.maskFile then
         texture:RemoveMaskTexture(mask)
         texture.maskFile = nil
@@ -341,8 +318,7 @@ function Button:ApplyStyle()
         icon:SetTexCoord(0, 1, 0, 1)
     end
 
-    -- Without mask support every shape falls back to the square.
-    local shape = iconMask and settings.shape or "square"
+    local shape = settings.shape
     local maskFile = SHAPE_MASKS[shape]
     SetMask(icon, iconMask, maskFile)
     SetMask(background, backgroundMask, maskFile)
@@ -392,7 +368,7 @@ end
 --------------------------------------------------------------------------------
 
 function Button:OnLogin()
-    inCombat = UnitAffectingCombat("player") == true
+    inCombat = Client.IsInCombat()
     self:ApplyPosition()
     self:ApplySettings()
 

@@ -4,11 +4,8 @@
 
     A test changes the fields of `game` and then fires the event the client
     would send. An API that is not here is nil: add it when Core/ starts using
-    it, with the answer the client of Retail gives.
+    it, with the answer the client gives.
 ------------------------------------------------------------------------------]]
-
-local RETAIL = 1 -- WOW_PROJECT_MAINLINE
-local INTERFACE = 120107
 
 local game = {
     ASSISTANT_SPELL = 1229376, -- the Assistant Button itself
@@ -94,12 +91,6 @@ function _G.CreateFrame()
     return frame
 end
 
-_G.C_EventUtils = {
-    IsEventValid = function()
-        return true
-    end,
-}
-
 _G.C_Timer = {
     After = function(_, run)
         timers[#timers + 1] = run
@@ -110,18 +101,12 @@ _G.C_Timer = {
 -- Client
 --------------------------------------------------------------------------------
 
-_G.WOW_PROJECT_MAINLINE = RETAIL
-_G.WOW_PROJECT_ID = RETAIL
 _G.SlashCmdList = {}
 _G.DEFAULT_CHAT_FRAME = {
     AddMessage = function(_, text)
         game.chat[#game.chat + 1] = text
     end,
 }
-
-function _G.GetBuildInfo()
-    return "12.1.7", "71586", "", INTERFACE
-end
 
 function _G.GetLocale()
     return game.locale
@@ -159,13 +144,14 @@ function _G.GetRealmName()
     return game.realm
 end
 
-function _G.GetSpecialization()
-    return game.specialization and 1 or nil
-end
-
-function _G.GetSpecializationInfo()
-    return 1, game.specialization
-end
+_G.C_SpecializationInfo = {
+    GetSpecialization = function()
+        return game.specialization and 1 or nil
+    end,
+    GetSpecializationInfo = function()
+        return 1, game.specialization
+    end,
+}
 
 function _G.InCombatLockdown()
     return game.isInCombat

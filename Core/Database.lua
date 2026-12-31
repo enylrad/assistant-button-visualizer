@@ -17,8 +17,8 @@
     Each character picks how its profile is chosen (mode):
       account    one profile shared by every character ("Default")
       character  one profile per character ("Name-Realm")
-      spec       one profile per specialization ("Name-Realm - Spec"); clients
-                 without specializations use the character profile
+      spec       one profile per specialization ("Name-Realm - Spec"); a
+                 character without one uses the character profile
 
     Versions before 2.0 kept one set of settings (and up to 1.1.x at the top
     level of the table); they become the "Default" profile.
@@ -27,7 +27,7 @@
 local _, ns = ...
 
 local Database = ns:NewModule("Database")
-local Compat = ns.Compat
+local Client = ns.Client
 
 local SCHEMA_VERSION = 2
 
@@ -146,7 +146,7 @@ end
 
 local function GetCharacter()
     local chars = ns.db.chars
-    local key = Compat.GetCharacterKey()
+    local key = Client.GetCharacterKey()
     local char = chars[key]
     if type(char) ~= "table" then
         char = { mode = "account" }
@@ -164,7 +164,7 @@ function Database:ResolveProfileName()
     if char.mode == "character" then
         return key
     elseif char.mode == "spec" then
-        local spec = Compat.GetSpecName()
+        local spec = Client.GetSpecName()
         return spec and (key .. " - " .. spec) or key
     end
     return self.DEFAULT_PROFILE

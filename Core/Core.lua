@@ -51,34 +51,17 @@ end
 local eventFrame = CreateFrame("Frame")
 local eventHandlers = {}
 
---- Checks whether the running client knows an event, so registering it is safe.
-local function IsEventValid(event)
-    if C_EventUtils and C_EventUtils.IsEventValid then
-        return C_EventUtils.IsEventValid(event)
-    end
-    local probe = CreateFrame("Frame")
-    local ok = pcall(probe.RegisterEvent, probe, event)
-    probe:UnregisterAllEvents()
-    return ok
-end
-
 --- Registers a handler for a game event. Several handlers per event are allowed.
---- Events unknown to the running client are ignored and false is returned.
 --- @param event string
 --- @param handler fun(event: string, ...)
---- @return boolean registered
 function ns:RegisterEvent(event, handler)
     local handlers = eventHandlers[event]
     if not handlers then
-        if not IsEventValid(event) then
-            return false
-        end
         handlers = {}
         eventHandlers[event] = handlers
         eventFrame:RegisterEvent(event)
     end
     handlers[#handlers + 1] = handler
-    return true
 end
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)

@@ -73,8 +73,8 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 `AssistantButtonVisualizer.toc` lists every file in the order the game loads it.
 
 ```
-Core/     namespace, modules, events of the game, localization, what differs between clients, saved variables with the
-          profiles, and the suggestion of the game
+Core/     namespace, modules, events of the game, what is read from the game, localization, saved variables with the
+          profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
 Media/    the masks that give the icon its shape, made by tools/make-masks.ps1
 UI/       the button, how it is moved, and the page of the options

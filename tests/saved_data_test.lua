@@ -148,10 +148,3 @@ test("the action bars of who never had 1.x, or already updated, are not touched"
     game.runTimers()
     equal(game.actions[OLD_SLOT] ~= nil, true)
 end)
-
-test("a client without the suggestions is told so", function()
-    _G.C_AssistedCombat = nil
-    local ns = suite.login()
-    equal(ns.Assist:IsAvailable(), false)
-    equal(#game.chat, 1)
-end)
