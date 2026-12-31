@@ -23,8 +23,8 @@ ns.Locales.enUS = {
 
     -- Options
     HEADER_LOOK = "Look",
-    OPTION_window = "See the button",
-    TIP_window = "Opens a window with the button as it looks in each situation. Also with /abv.",
+    OPTION_window = "The same, drawn",
+    TIP_window = "Opens a window where you see the button while you change its look. Also with /abv.",
     BUTTON_window = "Open",
     OPTION_style = "Style",
     TIP_style = "Changes the whole look at once. It does not move the button or change when it shows.",
@@ -125,6 +125,10 @@ ns.Locales.enUS = {
     HIDDEN_COMBAT = "Hidden: you are not in combat.",
     HIDDEN_HOSTILE = "Hidden: you have no hostile target.",
     HIDDEN_INSTANCE = "Hidden: you are not in an instance.",
+    HEADER_SIZE = "Size and opacity",
+    SLIDER_size = "Size",
+    SLIDER_alphaCombat = "In combat",
+    SLIDER_alphaOutOfCombat = "At rest",
     PLACE_ON_SCREEN = "Place it on the screen",
     ALL_OPTIONS = "All the options",
 

@@ -14,7 +14,7 @@ end
 test("the page says what each option is, with the look first and the profiles last", function()
     equal(Start().readPage(), {
         "Look",
-        "See the button | Open",
+        "The same, drawn | Open",
         "Style | Classic",
         "Size | 64",
         "Shape | Square",
