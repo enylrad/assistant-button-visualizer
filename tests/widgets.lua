@@ -23,6 +23,7 @@ for _, name in ipairs({
     "Raise",
     "RemoveMaskTexture",
     "SetAllPoints",
+    "SetAtlas",
     "SetBlendMode",
     "SetClampedToScreen",
     "SetClampRectInsets",
@@ -393,7 +394,7 @@ function interface.pressIn(line, text)
     error("there is no button called " .. text .. " in " .. line)
 end
 
---- Whether the mark of an option of the window is seen.
+--- Whether the mark of an option of the window is seen, or the light of the one that is chosen.
 function interface.isMarked(text)
     return FindButton(text).mark.isShown
 end

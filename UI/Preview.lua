@@ -24,7 +24,7 @@ local SWEEP_SECONDS = 1.5 -- the global cooldown
 local STAGE_SIZE = 300 -- the largest button and its flash fit
 local CAPTION_HEIGHT = 30
 local CAPTION_COLOR = { 0, 0, 0, 0.7 }
-local HEADING_TOP, CHIPS_TOP = 14, 6
+local HEADING_TOP, CHIPS_TOP = 10, 2
 
 local Preview = {}
 Preview.__index = Preview
@@ -41,6 +41,7 @@ function Preview:CreateStage()
     local floor = stage:CreateTexture(nil, "BACKGROUND")
     floor:SetAllPoints()
     floor:SetTexture(FLOOR)
+    ns.Skin.CreateInset(stage):SetAllPoints()
 
     local button = CreateFrame("Frame", nil, stage)
     button:SetPoint("CENTER", 0, CAPTION_HEIGHT / 2)
@@ -63,7 +64,7 @@ function Preview.Create(parent, onSpell)
     local self = setmetatable({ onSpell = onSpell, spell = 0 }, Preview)
     self.frame = CreateFrame("Frame", nil, parent)
     self.stage = self:CreateStage()
-    self.heading = Controls.CreateText(self.frame, "GameFontNormal")
+    self.heading = Controls.CreateHeading(self.frame, STAGE_SIZE, "TRY_SITUATION")
     self.heading:SetPoint("TOPLEFT", self.stage, "BOTTOMLEFT", 0, -HEADING_TOP)
     local choices = {}
     for i, situation in ipairs(Visibility.SITUATIONS) do
@@ -146,7 +147,7 @@ end
 function Preview:Refresh()
     local settings = ns.settings
     self.look:Apply(settings)
-    self.heading:SetText(L["TRY_SITUATION"])
+    self.heading.Refresh()
     self.chips.Refresh()
     self.notice.Refresh()
     self:DrawSpell()

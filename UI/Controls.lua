@@ -8,29 +8,26 @@ local _, ns = ...
 
 local Options = ns.Options
 local Database = ns.Database
+local Skin = ns.Skin
 local L = ns.L
 
 local Controls = {}
 ns.Controls = Controls
 
 local BUTTON_HEIGHT, BUTTON_PADDING = 24, 24
-local EDGE_WIDTH = 1
+local HEADING_HEIGHT = 20
 local TILE_MARGIN = 5
-local PICTURE_SIZE = 50
-local TILE_HEIGHT = 76
-local COMPACT_HEIGHT, COMPACT_TEXT_HEIGHT = 40, 26
+local TILE_HEIGHT, TILE_SLOT_TOP = 76, 2
+local COMPACT_SLOT_SIZE, COMPACT_TEXT_HEIGHT = 40, 26
 local CHIP_HEIGHT, CHIP_PADDING, CHIP_MARGIN = 24, 20, 5
 local CHECK_HEIGHT, CHECK_MARGIN, CHECK_ICON_SIZE = 62, 8, 30
 local CHECK_NAME_RISE = 2 -- from the middle of the line
-local CHECK_BOX, CHECK_MARK = "Interface\\Buttons\\UI-CheckBox-Up", "Interface\\Buttons\\UI-CheckBox-Check"
+local CHECK_BOX, CHECK_MARK = "checkbox-minimal", "checkmark-minimal"
 local LINE_HEIGHT, LINE_TEXT_WIDTH, NUMBER_WIDTH = 28, 104, 44
 local SLIDER_HEIGHT = 20
 local DIMMED_ALPHA = 0.35
 
--- The edge, the fill and the font of what can be chosen, as it is and while it is the chosen one.
-local PLAIN = { edge = { 0.44, 0.4, 0.35 }, fill = { 0.13, 0.11, 0.1 }, font = "GameFontHighlightSmall" }
-local CHOSEN = { edge = { 1, 0.82, 0 }, fill = { 0.29, 0.23, 0.06 }, font = "GameFontNormalSmall" }
-local LIT = { 1, 1, 1, 0.08 } -- over the one that the mouse is on
+local PLAIN_FONT, CHOSEN_FONT = "GameFontHighlightSmall", "GameFontNormalSmall" -- of what can be chosen
 
 local NOTICE = "|cffffb070%s|r" -- orange, as what does not work
 
@@ -111,42 +108,44 @@ function Controls.CreateButton(parent, textKey, onClick, isDead)
     return button
 end
 
---- Draws the edge and the fill of a frame. Returns the function that gives them their colors, which are others for
---- what is chosen.
-function Controls.Dress(frame)
-    local edge = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-    edge:SetAllPoints()
-    local fill = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
-    fill:SetPoint("TOPLEFT", EDGE_WIDTH, -EDGE_WIDTH)
-    fill:SetPoint("BOTTOMRIGHT", -EDGE_WIDTH, EDGE_WIDTH)
-    local light = frame:CreateTexture(nil, "HIGHLIGHT")
-    light:SetAllPoints()
-    light:SetColorTexture(unpack(LIT))
-    return function(isChosen)
-        local colors = isChosen and CHOSEN or PLAIN
-        edge:SetColorTexture(unpack(colors.edge))
-        fill:SetColorTexture(unpack(colors.fill))
-    end
-end
-
 local function SetDead(button, isDead)
     button:SetEnabled(not isDead)
     button:SetAlpha(isDead and DIMMED_ALPHA or 1)
 end
 
---- Creates a button that stays lit while it is the chosen one.
+--- Creates the name of what is under it, with a line to the end of the width.
+function Controls.CreateHeading(parent, width, textKey)
+    local heading = CreateFrame("Frame", nil, parent)
+    heading:SetSize(width, HEADING_HEIGHT)
+    local text = Controls.CreateText(heading, "GameFontNormal")
+    text:SetPoint("LEFT")
+    Skin.AddHeadingLine(heading, text)
+    function heading.Refresh()
+        text:SetText(L[textKey])
+    end
+    return heading
+end
+
+--- Creates a button that stays lit while it is the chosen one: a slot if it has a picture, or a silver button.
 --- @param choice table { text, choose, isChosen, isDead }: the key of its text, what a click does, whether it is
----   chosen now, and whether it cannot be chosen now
-function Controls.CreateChoice(parent, choice)
-    local button = CreateFrame("Button", nil, parent)
-    local paint = Controls.Dress(button)
-    button.label = Controls.CreateText(button, PLAIN.font)
+---   chosen now, and whether it cannot be chosen now. Its `picture`, if it has one: see CreatePicture
+--- @param slotSize number|nil the size of the slot of its picture
+function Controls.CreateChoice(parent, choice, slotSize)
+    local button
+    if choice.picture then
+        button = CreateFrame("Button", nil, parent)
+        button.picture = Controls.CreatePicture(button, choice.picture, slotSize)
+        button.mark = button.picture.mark
+    else
+        button = Skin.CreateButton(parent)
+    end
+    button.label = Controls.CreateText(button, PLAIN_FONT)
     button.label:SetPoint("CENTER")
     button:SetScript("OnClick", choice.choose)
     function button.Refresh()
         local isChosen = choice.isChosen()
-        paint(isChosen)
-        button.label:SetFontObject((isChosen and CHOSEN or PLAIN).font)
+        button.mark:SetShown(isChosen)
+        button.label:SetFontObject(isChosen and CHOSEN_FONT or PLAIN_FONT)
         button.label:SetText(L[choice.text])
         SetDead(button, choice.isDead ~= nil and choice.isDead())
     end
@@ -178,27 +177,26 @@ function Controls.CreateChips(parent, width, choices)
     return group
 end
 
---- Creates a picture of the button, or of something else. Its center is where the caller puts it.
---- @param picture table { file } an image, or { draw, setSpell }: draw(look) draws the button, and setSpell(look,
----   texture) gives it an icon, if it is not as usual
-function Controls.CreatePicture(parent, picture)
-    local frame = CreateFrame("Frame", nil, parent)
-    if picture.file then
-        frame:SetSize(PICTURE_SIZE, PICTURE_SIZE)
-        local image = frame:CreateTexture(nil, "ARTWORK")
-        image:SetAllPoints()
-        image:SetTexture(picture.file)
-        return frame
+--- Draws a slot with a picture of the button, or of something else. The caller puts it in its place.
+--- @param picture table { icon } the file of an icon, or { draw, setSpell }: draw(look) draws the button, and
+---   setSpell(look, texture) gives it an icon, if it is not as usual
+--- @param size number|nil the size of the slot, if it is not as usual
+function Controls.CreatePicture(parent, picture, size)
+    local slot = Skin.CreateSlot(parent, size or Skin.SLOT_SIZE, picture.icon)
+    if picture.icon then
+        return slot
     end
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetPoint("CENTER", slot)
     local look = ns.Look.Create(frame)
-    function frame.Refresh()
+    function slot.Refresh()
         picture.draw(look)
     end
-    function frame.SetSpell(texture)
+    function slot.SetSpell(texture)
         local setSpell = picture.setSpell or look.SetSpell
         setSpell(look, texture)
     end
-    return frame
+    return slot
 end
 
 --- Gives a line the Refresh of its pictures, and SetSpell, which puts the icon of a spell in each one that has it.
@@ -234,30 +232,28 @@ local function AddTooltip(button, textKey)
 end
 
 --- Creates a line of choices with a picture each, as wide as `width` between all of them.
---- @param choices table a list of what CreateChoice takes, each one with its `picture`: see CreatePicture. Without one,
----   it is only its text
+--- @param choices table a list of what CreateChoice takes
 --- @param isCompact boolean|nil whether the text of the ones with a picture is only seen under the mouse
 function Controls.CreateTiles(parent, width, choices, isCompact)
     local line = CreateFrame("Frame", nil, parent)
-    local compactHeight = choices[1].picture and COMPACT_HEIGHT or COMPACT_TEXT_HEIGHT
+    local compactHeight = choices[1].picture and COMPACT_SLOT_SIZE or COMPACT_TEXT_HEIGHT
     local height = isCompact and compactHeight or TILE_HEIGHT
     line:SetSize(width, height)
     local tileWidth = (width - (#choices - 1) * TILE_MARGIN) / #choices
     local tiles, pictures = {}, {}
     for i, choice in ipairs(choices) do
-        local tile = Controls.CreateChoice(line, choice)
+        local tile = Controls.CreateChoice(line, choice, isCompact and COMPACT_SLOT_SIZE or nil)
         tile:SetSize(tileWidth, height)
         tile:SetPoint("LEFT", (i - 1) * (tileWidth + TILE_MARGIN), 0)
         tiles[i] = tile
-        if choice.picture then
-            local picture = Controls.CreatePicture(tile, choice.picture)
-            pictures[i] = picture
+        if tile.picture then
+            pictures[i] = tile.picture
             if isCompact then
-                picture:SetPoint("CENTER")
+                tile.picture:SetPoint("CENTER")
                 tile.label:Hide()
                 AddTooltip(tile, choice.text)
             else
-                picture:SetPoint("CENTER", tile, "TOP", 0, -(TILE_MARGIN + PICTURE_SIZE / 2))
+                tile.picture:SetPoint("TOP", 0, -TILE_SLOT_TOP)
                 tile.label:ClearAllPoints()
                 tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
             end
@@ -278,11 +274,11 @@ end
 function Controls.CreateCheck(parent, width, name, picture, onChange)
     local line = CreateFrame("Button", nil, parent)
     line:SetSize(width, CHECK_HEIGHT)
-    local paint = Controls.Dress(line)
+    Skin.DressRow(line)
     local image = Controls.CreatePicture(line, picture)
-    image:SetPoint("CENTER", line, "LEFT", CHECK_MARGIN + PICTURE_SIZE / 2, 0)
+    image:SetPoint("LEFT", CHECK_MARGIN, 0)
 
-    local textLeft = PICTURE_SIZE + 2 * CHECK_MARGIN
+    local textLeft = Skin.SLOT_SIZE + 2 * CHECK_MARGIN
     local text = Controls.CreateText(line, "GameFontHighlight")
     text:SetPoint("BOTTOMLEFT", line, "LEFT", textLeft, CHECK_NAME_RISE)
     local tip = Controls.CreateText(line, "GameFontDisableSmall")
@@ -291,11 +287,11 @@ function Controls.CreateCheck(parent, width, name, picture, onChange)
     tip:SetJustifyH("LEFT")
 
     local box = line:CreateTexture(nil, "ARTWORK", nil, 1)
-    box:SetTexture(CHECK_BOX)
+    box:SetAtlas(CHECK_BOX)
     box:SetSize(CHECK_ICON_SIZE, CHECK_ICON_SIZE)
     box:SetPoint("RIGHT", -CHECK_MARGIN, 0)
     line.mark = line:CreateTexture(nil, "ARTWORK", nil, 2)
-    line.mark:SetTexture(CHECK_MARK)
+    line.mark:SetAtlas(CHECK_MARK)
     line.mark:SetAllPoints(box)
 
     line:SetScript("OnClick", function()
@@ -303,7 +299,6 @@ function Controls.CreateCheck(parent, width, name, picture, onChange)
         onChange()
     end)
     AddPictures(line, { image }, function()
-        paint(false)
         text:SetText(L["OPTION_" .. name])
         tip:SetText(L["TIP_" .. name])
         line.mark:SetShown(ns.settings[name])

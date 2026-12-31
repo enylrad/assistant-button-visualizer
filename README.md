@@ -87,8 +87,8 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
 Locales/  enUS (base), esES (also used for esMX), frFR, deDE, ptBR and itIT
-Media/    the icon of the addon, the pictures of the window, and the masks that give shape to the icon of the spell,
-          written by npm run art
+Media/    the icon of the addon, the floor behind the button in the window, and the masks that give shape to the icon of
+          the spell, written by npm run art
 UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the windows
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, the images, and the checks of npm run check
@@ -106,4 +106,5 @@ the GNU GPL v3 they build on.
 The icon of the addon was made for it with Gemini, an image generator. It copies no art of the game.
 
 The floor behind the button in the window of the options (`Floor`) is a picture of the game. It belongs to Blizzard
-Entertainment, and is not under the license of the addon.
+Entertainment, and is not under the license of the addon. The frames and the rest of the icons of the windows are of the
+game too, but they are not here: the addon asks the game for them by their name.

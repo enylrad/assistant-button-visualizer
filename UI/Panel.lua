@@ -16,14 +16,20 @@ local L = ns.L
 local FORM_WIDTH, FORM_HEIGHT = 416, 442
 local MARGIN = 16
 local FOOTER_HEIGHT = 32
+local INSET_PADDING, INSET_FOOTER_MARGIN = 8, 4 -- of the sunken panel around the form
 local REASON_HEIGHT = 14
 local BUTTON_MARGIN = 6
-local TAB_TOP, TAB_MARGIN, TAB_ICON_SIZE = 2, 2, 32
+local TAB_TOP, TAB_MARGIN = 2, 2
 
-local MEDIA = "Interface\\AddOns\\" .. ns.name .. "\\Media\\"
-local VISIBILITY_PICTURES = { ALWAYS = "Eye", COMBAT = "Swords", HOSTILE = "Reticle", INSTANCE = "Portal" }
+local ICONS = "Interface\\Icons\\"
+local VISIBILITY_ICONS = {
+    ALWAYS = "Ability_EyeOfTheOwl",
+    COMBAT = "Ability_DualWield",
+    HOSTILE = "Ability_Hunter_SniperShot",
+    INSTANCE = "Spell_Arcane_PortalDalaran",
+}
 local VISIBILITY_SITUATIONS = { ALWAYS = "CALM", COMBAT = "COMBAT", HOSTILE = "HOSTILE", INSTANCE = "INSTANCE" }
-local MODE_PICTURES = { account = "People", character = "Person", spec = "Specialist" }
+local MODE_ICONS = { account = "Spell_Holy_PrayerOfSpirit", character = "INV_Helmet_06", spec = "INV_Misc_Book_11" }
 local STATES = { "NORMAL", "OUT_OF_RANGE", "NO_POWER", "UNUSABLE" } -- the ones of Look
 
 local Panel = {}
@@ -128,11 +134,11 @@ function Panel:CreateVisibility(form)
         self.preview:Try(VISIBILITY_SITUATIONS[visibility])
         Database:Set("visibility", visibility)
     end, function(visibility)
-        return { file = MEDIA .. VISIBILITY_PICTURES[visibility] }
+        return { icon = ICONS .. VISIBILITY_ICONS[visibility] }
     end)
 
     form:AddHeading("HEADER_ALSO")
-    form:AddCheck("hideMounted", { file = MEDIA .. "Horseshoe" }, self:Trying("MOUNTED"))
+    form:AddCheck("hideMounted", { icon = ICONS .. "Ability_Mount_RidingHorse" }, self:Trying("MOUNTED"))
     form:AddCheck("hideWithoutSuggestion", {
         draw = form:Draw().draw,
         setSpell = function(look)
@@ -151,7 +157,7 @@ function Panel:CreateProfiles(form)
     end, function(mode)
         Database:SetMode(mode)
     end, function(mode)
-        return { file = MEDIA .. MODE_PICTURES[mode] }
+        return { icon = ICONS .. MODE_ICONS[mode] }
     end)
 
     form:AddHeading("HEADER_SAVED")
@@ -162,12 +168,12 @@ end
 -- The tabs
 --------------------------------------------------------------------------------
 
--- In order, each one with the key of its name, its picture and the method that fills its form.
+-- In order, each one with the key of its name, its icon and the method that fills its form.
 local TABS = {
-    { name = "HEADER_LOOK", picture = "Look", create = "CreateLook" },
-    { name = "HEADER_SIGNALS", picture = "Signals", create = "CreateSignals" },
-    { name = "HEADER_VISIBILITY", picture = "Eye", create = "CreateVisibility" },
-    { name = "TAB_PROFILES", picture = "Person", create = "CreateProfiles" },
+    { name = "HEADER_LOOK", icon = "INV_Inscription_TradeSkill01", create = "CreateLook" },
+    { name = "HEADER_SIGNALS", icon = "Spell_Nature_Lightning", create = "CreateSignals" },
+    { name = "HEADER_VISIBILITY", icon = VISIBILITY_ICONS.ALWAYS, create = "CreateVisibility" },
+    { name = "TAB_PROFILES", icon = MODE_ICONS.character, create = "CreateProfiles" },
 }
 
 --- Creates a tab of the game under the one before, and its form.
@@ -178,8 +184,8 @@ function Panel:CreateTab(description, above)
     else
         button:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", MARGIN, -TAB_TOP)
     end
-    button.Icon:SetTexture(MEDIA .. description.picture)
-    button:SetFillToInterior(true, TAB_ICON_SIZE)
+    button.Icon:SetTexture(ICONS .. description.icon)
+    button:SetFillToInterior(true)
 
     local form = ns.Form.Create(self.frame, FORM_WIDTH)
     form.frame:SetPoint("TOPRIGHT")
@@ -238,6 +244,9 @@ function Panel.Create(parent, leave)
     local self = setmetatable({ tabs = {} }, Panel)
     self.frame = CreateFrame("Frame", nil, parent)
     self.frame:SetSize(Panel.WIDTH, Panel.HEIGHT)
+    local inset = ns.Skin.CreateInset(self.frame)
+    inset:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", -FORM_WIDTH - INSET_PADDING, INSET_PADDING)
+    inset:SetPoint("BOTTOMRIGHT", INSET_PADDING, FOOTER_HEIGHT - INSET_FOOTER_MARGIN)
     for i, description in ipairs(TABS) do
         self.tabs[i] = self:CreateTab(description, i > 1 and self.tabs[i - 1].button)
     end
