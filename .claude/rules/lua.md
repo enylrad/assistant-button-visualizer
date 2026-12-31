@@ -13,14 +13,16 @@ paths:
   `.luacheckrc`, and a frame only gets a global name when the game needs one.
 - **A new file goes into `AssistantButtonVisualizer.toc` in the same commit**, after what it needs. `Core/Core.lua`
   loads first and `AssistantButtonVisualizer.lua` last.
-- **One game.** The addon is for Retail only. Code for Classic and Forever is left from before: it is going out,
-  and no more is added.
+- **One game.** The addon is for Retail only: what it uses is there, so nothing asks first whether an API exists.
+  Blizzard's own `Blizzard_Deprecated*` addons do not count as being there.
 - **Say how sure you are of an API.** The source is the `live` branch of
   [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/live). What it returns, whether it can be secret and
   whether it is protected is read there. What only the game can answer is asked before anything is built on it, and
   noted in [docs/KNOWLEDGE.md](../../docs/KNOWLEDGE.md).
 - **A value of combat can be secret**: it can be handed to a widget, and comparing it, testing it or using it as a key
-  raises an error. Ask `Client.IsSecret` first, and read the game only in `Core/Client.lua`.
+  raises an error. Ask `Client.IsSecret` first.
+- **The game is read only in `Core/Client.lua`**: the settings of the client, the character, its target and the spells.
+  The rest of the files only use the widgets, events and timers of the game.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message with `ns:SendMessage`, and `UI/` listens.
 - **What is saved outlives the version.** `AssistantButtonVisualizerDB` is read by every later version: a change of its

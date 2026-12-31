@@ -20,6 +20,7 @@ to try something.** The other addons of the owner have a file like this one.
 | --- | --- | --- | --- |
 | `C_AssistedCombat.GetNextCastSpell(checkForVisibleButton)` returns the number of the spell, or `nil`. Nothing in its documentation marks it as secret | `Read` | `AssistedCombatDocumentation.lua`. The client compares it with the last one in `AssistedCombatManager.lua` | That it is never secret for an addon in combat |
 | No event tells that the suggestion changed. The client asks again every `assistedCombatIconUpdateRate` seconds, from 0 to 1 | `Read` | `AssistedCombatManager.lua` | |
+| The suggestion is read and drawn in combat | `Once` | 2026-12-31, Retail 12.1.7.71586, with 2.0.3 | Level and class were not noted, nor whether the value was secret |
 | `C_AssistedCombat.IsAvailable()` returns whether there are suggestions, and a text with the reason if not | `Read` | `AssistedCombatDocumentation.lua` | What the text says, in which language, how long it is, and when it is empty |
 
 ## The spells
@@ -30,9 +31,16 @@ to try something.** The other addons of the owner have a file like this one.
 | `C_Spell.GetSpellCooldown` answers secret values while the cooldowns are restricted. `GetSpellCooldownDuration` gives an object with the duration instead, and can leave out the global cooldown | `Read` | `SpellDocumentation.lua` | |
 | `Cooldown:SetCooldownFromDurationObject` draws that object. Its documentation marks it as a protected function | `Read` | `FrameAPICooldownDocumentation.lua` | Whether an addon can call it in combat, on a frame of its own that is not protected |
 
+## The character
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `GetSpecialization` and `GetSpecializationInfo` are the ones of `C_SpecializationInfo`, kept by an addon of Blizzard for old code that a setting of the client can turn off (`loadDeprecationFallbacks`) | `Read` | `Deprecated_Specialization_Standard.lua` | The number and the name for a character without a specialization |
+
 ## The interface
 
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
-| `EventRegistry` tells `EditMode.Enter` and `EditMode.Exit` | `Read` | `EditModeManager.lua` | |
+| `EventRegistry` tells `EditMode.Enter` and `EditMode.Exit` | `Once` | `EditModeManager.lua`, and 2026-12-31 in Retail 12.1.7.71586: the button can be moved in Edit Mode | |
+| `120107` in the TOC takes away the notice of being out of date in 12.1.7 | `Once` | 2026-12-31, Retail 12.1.7.71586, with 2.0.3 | |
 | A page of `Settings` can have buttons (`CreateSettingsButtonInitializer`), and an option can depend on another one (`SetParentInitializer`) | `Read` | `Blizzard_SettingControls.lua` | How they look |
