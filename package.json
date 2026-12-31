@@ -1,0 +1,18 @@
+{
+  "name": "assistant-button-visualizer",
+  "private": true,
+  "description": "Development checks for the Assistant Button Visualizer addon. Nothing here ships to players.",
+  "scripts": {
+    "lint": "node tools/checks/lint.mjs",
+    "format": "stylua .",
+    "format:check": "stylua --check .",
+    "check:toc": "node tools/checks/toc.mjs",
+    "check:locales": "node tools/checks/locales.mjs",
+    "test:tooling": "node --test \"tooling/**/*.test.ts\"",
+    "check": "npm run lint && npm run format:check && npm run check:toc && npm run check:locales && npm run test:tooling"
+  },
+  "devDependencies": {
+    "@johnnymorganz/stylua-bin": "2.7.0",
+    "luaparse": "0.3.1"
+  }
+}

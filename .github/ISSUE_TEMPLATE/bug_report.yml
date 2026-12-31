@@ -1,0 +1,60 @@
+name: Something doesn't work
+description: Report a bug.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report it. You can write in English or in Spanish.
+
+        **Anybody who sees this repository sees its issues.** Never post data of a real person, yours included. The
+        name of a character or a friend counts: hide it in the screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, in order, so it can be tried on another character.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Assistant Button Visualizer version
+      description: The list of addons of the game shows it.
+      placeholder: "2.0.2"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language of the game
+      placeholder: "English, Español (España), Deutsch..."
+    validations:
+      required: true
+  - type: textarea
+    id: lua-error
+    attributes:
+      label: Lua error
+      description: >-
+        If the game showed an error, paste its text. To see errors, type /console scriptErrors 1 and reproduce it
+        again.
+      render: text
+  - type: textarea
+    id: addons
+    attributes:
+      label: Other addons
+      description: Does it also happen with every other addon turned off? If not, which ones were on?
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue shows no data of a real person, also in its screenshots.
+          required: true

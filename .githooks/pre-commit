@@ -1,0 +1,48 @@
+#!/bin/sh
+# Refuses a commit on the main branches, and one whose Lua is not formatted or does not pass the linter.
+case "$(git branch --show-current)" in
+    develop | main)
+        # The first commit of a repository has no branch to come from.
+        if git rev-parse --quiet --verify HEAD > /dev/null; then
+            echo "pre-commit: develop and main only change through a pull request. Create a branch first." >&2
+            exit 1
+        fi
+        ;;
+esac
+
+if git diff --cached --quiet --diff-filter=ACMR -- '*.lua' .luacheckrc stylua.toml .styluaignore; then
+    exit 0
+fi
+
+stylua="$PWD/node_modules/.bin/stylua"
+if [ -x "$PWD/tools/bin/luacheck.exe" ]; then
+    luacheck="$PWD/tools/bin/luacheck.exe"
+else
+    luacheck=luacheck
+fi
+if [ ! -x "$stylua" ] || ! command -v "$luacheck" > /dev/null; then
+    echo "pre-commit: the formatter or the linter is not installed. Run tools/setup.ps1, or see CONTRIBUTING.md." >&2
+    exit 1
+fi
+
+# Both tools read files and not what is staged, so they run on a copy of that. The files of whoever commits are not
+# touched.
+staged="$PWD/.release/staged"
+if [ -e "$staged.index.lock" ]; then
+    # The last copy was interrupted: it is incomplete, and git refuses to write another while its lock is there.
+    rm -rf "$staged" "$staged.index" "$staged.index.lock"
+fi
+mkdir -p "$staged" && tree=$(git write-tree) || exit 1
+GIT_INDEX_FILE="$staged.index" git --work-tree="$staged" read-tree --reset -u "$tree" || exit 1
+cd "$staged" || exit 1
+
+echo "pre-commit: stylua --check"
+if ! "$stylua" --check .; then
+    echo "pre-commit: the code is not formatted. Run npm run format, review, and commit again." >&2
+    exit 1
+fi
+echo "pre-commit: luacheck"
+if ! "$luacheck" . --no-color --quiet; then
+    echo "pre-commit: the linter found problems. Fix them and commit again." >&2
+    exit 1
+fi

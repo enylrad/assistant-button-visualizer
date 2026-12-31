@@ -1,0 +1,41 @@
+#!/bin/sh
+# Refuses a push to the main branches, and any push that fails the checks CI runs (.github/workflows/ci.yml), except
+# one: the addon is packaged only there.
+NONE=0000000000000000000000000000000000000000
+pushes_code=false
+checked_out=$(git rev-parse HEAD)
+while read -r local_ref local_commit remote_ref remote_commit; do
+    case "$remote_ref" in
+        refs/heads/develop | refs/heads/main)
+            # Creating one is not changing it: the first push of a repository has nowhere else to go.
+            if [ "$remote_commit" != "$NONE" ]; then
+                echo "pre-push: ${remote_ref#refs/heads/} only changes through a pull request; nothing was pushed." >&2
+                exit 1
+            fi
+            ;;
+    esac
+    [ "$local_commit" = "$NONE" ] && continue
+    # A tag publishes a commit that already went through a pull request: there is no new code to check.
+    case "$remote_ref" in refs/tags/*) continue ;; esac
+    pushes_code=true
+    # The checks read the files on disk, so they say nothing about a branch that is not checked out.
+    if [ "$(git rev-parse "$local_commit^{commit}")" != "$checked_out" ]; then
+        echo "pre-push: ${local_ref#refs/heads/} is not what is checked out: switch to it and push it alone." >&2
+        exit 1
+    fi
+done
+[ "$pushes_code" = true ] || exit 0
+
+# The checks read the files on disk, so these have to be the ones being pushed: a file nobody added to git would make
+# everything pass here and fail for everyone else.
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: commit, stash or ignore these changes first; nothing was pushed." >&2
+    git status --short >&2
+    exit 1
+fi
+
+echo "pre-push: npm run check"
+if ! npm run --silent check; then
+    echo "pre-push: checks failed; nothing was pushed." >&2
+    exit 1
+fi

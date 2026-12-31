@@ -4,6 +4,11 @@
 # StyLua writes LF and refuses anything else, so the code is LF on every machine.
 *.lua text eol=lf
 
+# Run by a POSIX shell or on a Linux runner: a CRLF would break the shebang.
+.githooks/* text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+
 # Windows PowerShell reads these.
 *.ps1 text eol=crlf
 

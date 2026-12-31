@@ -1,29 +1,28 @@
 <#
 .SYNOPSIS
-    Links this repository into the AddOns folder of every installed WoW flavor.
+    Links this repository into the AddOns folder of World of Warcraft Retail.
 
 .DESCRIPTION
-    Creates a directory junction named AssistantButtonVisualizer inside <WowRoot>\<flavor>\Interface\AddOns
-    for each flavor folder found (_retail_, _classic_, _classic_era_, _anniversary_,
-    _classic_beta_, _ptr_, ...). Junctions do not require administrator rights and let
-    the game load the working copy directly, so a /reload picks up code changes.
+    Creates a directory junction named AssistantButtonVisualizer inside <WowRoot>\<flavor>\Interface\AddOns.
+    Junctions do not require administrator rights and let the game load the working copy
+    directly, so a /reload picks up code changes.
 
 .PARAMETER WowRoot
     World of Warcraft installation folder.
 
 .PARAMETER Flavors
-    Optional list of flavor folders to link. Defaults to every "_name_" folder found.
+    Folders of the game to link. Another one is only needed for a test version, such as _ptr_.
 
 .PARAMETER Remove
     Removes the junctions instead of creating them.
 
 .EXAMPLE
     ./tools/link-wow.ps1
-    ./tools/link-wow.ps1 -WowRoot "D:\Games\World of Warcraft" -Flavors _retail_
+    ./tools/link-wow.ps1 -WowRoot "D:\Games\World of Warcraft"
 #>
 param(
     [string]$WowRoot = "C:\Program Files (x86)\World of Warcraft",
-    [string[]]$Flavors,
+    [string[]]$Flavors = @("_retail_"),
     [switch]$Remove
 )
 
@@ -35,13 +34,10 @@ if (-not (Test-Path $WowRoot)) {
     throw "WoW folder not found: $WowRoot"
 }
 
-if (-not $Flavors) {
-    $Flavors = Get-ChildItem $WowRoot -Directory |
-        Where-Object { $_.Name -match '^_.+_$' } |
-        ForEach-Object { $_.Name }
-}
-
 foreach ($flavor in $Flavors) {
+    if (-not (Test-Path (Join-Path $WowRoot $flavor))) {
+        throw "This version of the game is not installed: $flavor"
+    }
     $addons = Join-Path $WowRoot "$flavor\Interface\AddOns"
     $target = Join-Path $addons $addonName
 
