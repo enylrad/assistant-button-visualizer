@@ -5,10 +5,6 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded.
 
-## Structure
-
-- **Smaller masks**, in the format of the game, if it takes them.
-
 ## 2.1.0
 
 - **A new name, This One!**, in the game, the README and CurseForge, where the owner renames the project. The folder,
@@ -25,4 +21,4 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 - What `C_AssistedCombat.IsAvailable()` says when there are no suggestions.
 - Whether the cooldown can be drawn in combat with `SetCooldownFromDurationObject`.
-- Whether a `BLP` works as a mask.
+- Whether the masks, which are a `BLP` now, cut the icon as the `TGA` did. If not, they go back.

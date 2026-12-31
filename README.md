@@ -76,7 +76,7 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
-Media/    the masks that give the icon its shape, made by tools/make-masks.ps1
+Media/    the masks that give the icon its shape, made by npm run art
 UI/       the button, how it is moved, and the page of the options
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, the masks, and the checks of npm run check
