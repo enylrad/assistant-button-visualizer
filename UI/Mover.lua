@@ -57,7 +57,7 @@ function Mover:Start(fromEditMode)
     hint:SetText(fromEditMode and "" or L["MOVER_HINT"])
     Button:SetMoving(true)
     overlay:Show()
-    ns:SendMessage("ABV_MOVER_CHANGED", true)
+    ns:SendMessage(ns.MESSAGES.MOVER_CHANGED, true)
 end
 
 function Mover:Stop()
@@ -68,7 +68,7 @@ function Mover:Stop()
     self.fromEditMode = false
     overlay:Hide()
     Button:SetMoving(false)
-    ns:SendMessage("ABV_MOVER_CHANGED", false)
+    ns:SendMessage(ns.MESSAGES.MOVER_CHANGED, false)
 end
 
 function Mover:Toggle()
@@ -86,7 +86,7 @@ function Mover:OnLogin()
     EventRegistry:RegisterCallback("EditMode.Exit", function()
         self:Stop()
     end, self)
-    ns:RegisterMessage("ABV_LOCALE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
         if self.active and not self.fromEditMode then
             hint:SetText(L["MOVER_HINT"])
         end

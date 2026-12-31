@@ -61,7 +61,7 @@ function ns:SetLocale(setting)
     local changed = resolved ~= ns.activeLocale
     ns.activeLocale = resolved
     if changed then
-        ns:SendMessage("ABV_LOCALE_CHANGED", resolved)
+        ns:SendMessage(ns.MESSAGES.LOCALE_CHANGED, resolved)
     end
 end
 

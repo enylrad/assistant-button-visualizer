@@ -188,7 +188,7 @@ local function Activate(name)
     ns.settings = profile
     Database.activeProfile = name
     if changed then
-        ns:SendMessage("ABV_PROFILE_CHANGED", name)
+        ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, name)
     end
 end
 
@@ -228,14 +228,14 @@ function Database:CopyFrom(name)
     end
     ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
     SanitizeProfile(ns.settings)
-    ns:SendMessage("ABV_PROFILE_CHANGED", self.activeProfile)
+    ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
 --- Restores the defaults of the active profile.
 function Database:ResetProfile()
     wipe(ns.settings)
     ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
-    ns:SendMessage("ABV_PROFILE_CHANGED", self.activeProfile)
+    ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
 --- Moves the button back to the center of the screen.
@@ -245,7 +245,7 @@ function Database:ResetPosition()
     settings.relativePoint = DEFAULT_PROFILE.relativePoint
     settings.x = DEFAULT_PROFILE.x
     settings.y = DEFAULT_PROFILE.y
-    ns:SendMessage("ABV_POSITION_CHANGED")
+    ns:SendMessage(ns.MESSAGES.POSITION_CHANGED)
 end
 
 --------------------------------------------------------------------------------

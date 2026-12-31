@@ -133,7 +133,7 @@ end)
 test("the rest of the addon hears that the profile is another one, and not when it is the same", function()
     local ns = suite.login()
     local heard = {}
-    ns:RegisterMessage("ABV_PROFILE_CHANGED", function(_, name)
+    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, function(_, name)
         heard[#heard + 1] = name
     end)
     ns.Database:Refresh()

@@ -392,14 +392,14 @@ function Button:OnLogin()
         end
     end)
 
-    ns:RegisterMessage("ABV_SETTINGS_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()
         self:ApplySettings()
     end)
-    ns:RegisterMessage("ABV_PROFILE_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, function()
         self:ApplyPosition()
         self:ApplySettings()
     end)
-    ns:RegisterMessage("ABV_POSITION_CHANGED", function()
+    ns:RegisterMessage(ns.MESSAGES.POSITION_CHANGED, function()
         self:ApplyPosition()
     end)
 end

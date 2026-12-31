@@ -31,7 +31,7 @@ end)
 test("another language is seen at once, and the rest of the addon hears it only if it changed", function()
     local ns = Load("enUS")
     local heard = {}
-    ns:RegisterMessage("ABV_LOCALE_CHANGED", function(_, locale)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function(_, locale)
         heard[#heard + 1] = locale
     end)
     ns:SetLocale("esES")

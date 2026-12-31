@@ -21,7 +21,7 @@ local LINE = 28 -- height of a checkbox row
 --------------------------------------------------------------------------------
 
 local function Notify()
-    ns:SendMessage("ABV_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 --- Getter and setter of a profile setting.
@@ -285,10 +285,10 @@ function Options:OnInitialize()
         end
     end
     for _, message in ipairs({
-        "ABV_SETTINGS_CHANGED",
-        "ABV_LOCALE_CHANGED",
-        "ABV_PROFILE_CHANGED",
-        "ABV_MOVER_CHANGED",
+        ns.MESSAGES.SETTINGS_CHANGED,
+        ns.MESSAGES.LOCALE_CHANGED,
+        ns.MESSAGES.PROFILE_CHANGED,
+        ns.MESSAGES.MOVER_CHANGED,
     }) do
         ns:RegisterMessage(message, RefreshIfShown)
     end
