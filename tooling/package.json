@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Marks the guards as ES modules. The scripts in tools/pet are CommonJS, so the root package cannot say it.",
+  "type": "module"
+}

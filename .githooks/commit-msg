@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuses a message that is not a Conventional Commit or that carries AI attribution.
+#
+# The check is the one beside this hook: a worktree can run the main checkout's hooks on a branch without `tooling/`.
+exec node "$(dirname "$0")/../tooling/bin/check-commit-message.ts" "$1"
