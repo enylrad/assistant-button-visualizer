@@ -45,13 +45,27 @@ addons menu).
 
 ## Development
 
-```powershell
-# Link the working copy into every installed WoW flavor (no admin rights needed)
-./tools/link-wow.ps1
+How to take part is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-# Build AssistantButtonVisualizer-<version>.zip, ready to share
-./tools/package.ps1
+Once after cloning, install the tools and turn on the git hooks (needs Node.js, the version in `.nvmrc`):
+
+```powershell
+./tools/setup.ps1
 ```
+
+`npm run check` runs every check: the linter (luacheck), the formatter (StyLua), the TOC, the texts and the tests of the
+tools. The CI runs the same ones on every pull request, and keeps the packaged addon.
+
+To load the working copy in the game, link it into the AddOns folder of Retail, and `/reload` after each change:
+
+```powershell
+./tools/link-wow.ps1                                   # the default WoW folder
+./tools/link-wow.ps1 -WowRoot "D:\World of Warcraft"   # another one
+./tools/link-wow.ps1 -Remove                           # remove the link
+```
+
+How a change is made is in [docs/WORKFLOW.md](docs/WORKFLOW.md), what the game answers in
+[docs/KNOWLEDGE.md](docs/KNOWLEDGE.md), and what is still to be done in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 
