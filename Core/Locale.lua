@@ -20,9 +20,6 @@ local LOCALE_ALIASES = {
     enGB = "enUS",
 }
 
--- Locales selectable from the options panel, in display order.
-ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES" }
-
 ns.activeLocale = "enUS"
 
 --- String lookup table. Missing keys fall back to English, then to the key

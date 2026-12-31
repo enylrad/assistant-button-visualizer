@@ -6,12 +6,9 @@
     Layout:
       AssistantButtonVisualizerDB = {
           schema   = <number>, -- shape of the data, see MIGRATIONS
-          global   = { locale },
-          profiles = { [name] = { point, relativePoint, x, y, size, locked,
-                                  visibility, hideMounted, hideWithoutSuggestion,
-                                  alphaCombat, alphaOutOfCombat, fade, shape, border,
-                                  cropIcon, glow, colorByState } },
-          chars    = { ["Name-Realm"] = { mode } },
+          global   = { ... },                     -- see Options.GLOBAL
+          profiles = { [name] = { ... } },        -- see Options.PROFILE
+          chars    = { ["Name-Realm"] = { ... } }, -- see Options.CHARACTER
       }
 
     Each character picks how its profile is chosen (mode):
@@ -28,43 +25,11 @@ local _, ns = ...
 
 local Database = ns:NewModule("Database")
 local Client = ns.Client
+local Options = ns.Options
 
 local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
 Database.DEFAULT_PROFILE = "Default"
-Database.MIN_SIZE = 16
-Database.MAX_SIZE = 128
-Database.MAX_FADE = 1
-
--- Choices shown in the options, in display order.
-Database.MODES = { "account", "character", "spec" }
-Database.VISIBILITY_MODES = { "ALWAYS", "COMBAT", "HOSTILE", "INSTANCE" }
-Database.BORDERS = { "none", "thin", "blizzard" }
-Database.SHAPES = { "square", "rounded", "circle", "soft" }
-
-local DEFAULT_PROFILE = {
-    point = "CENTER",
-    relativePoint = "CENTER",
-    x = 0,
-    y = 0,
-    size = 64,
-    locked = false,
-    visibility = "ALWAYS",
-    hideMounted = false,
-    hideWithoutSuggestion = true,
-    alphaCombat = 1,
-    alphaOutOfCombat = 0.6,
-    fade = 0.2, -- seconds; 0 shows and hides at once
-    shape = "square", -- square, rounded, circle or soft (a circle that fades out)
-    border = "thin",
-    cropIcon = true,
-    glow = true, -- pulse when the suggestion changes
-    colorByState = true, -- tint when out of range or not usable
-}
-
-local DEFAULT_GLOBAL = {
-    locale = "auto",
-}
 
 -- Action slot 1.x used when none was saved.
 local LEGACY_DEFAULT_SLOT = 88
@@ -136,24 +101,6 @@ local function Migrate(db)
     end
 end
 
---- Keeps the saved values inside the ranges the addon supports.
-local function SanitizeProfile(profile)
-    profile.size =
-        ns.Clamp(math.floor(tonumber(profile.size) or DEFAULT_PROFILE.size), Database.MIN_SIZE, Database.MAX_SIZE)
-    profile.alphaCombat = ns.Clamp(tonumber(profile.alphaCombat) or DEFAULT_PROFILE.alphaCombat, 0.1, 1)
-    profile.alphaOutOfCombat = ns.Clamp(tonumber(profile.alphaOutOfCombat) or DEFAULT_PROFILE.alphaOutOfCombat, 0, 1)
-    profile.fade = ns.Clamp(tonumber(profile.fade) or DEFAULT_PROFILE.fade, 0, Database.MAX_FADE)
-    if not tContains(Database.VISIBILITY_MODES, profile.visibility) then
-        profile.visibility = DEFAULT_PROFILE.visibility
-    end
-    if not tContains(Database.BORDERS, profile.border) then
-        profile.border = DEFAULT_PROFILE.border
-    end
-    if not tContains(Database.SHAPES, profile.shape) then
-        profile.shape = DEFAULT_PROFILE.shape
-    end
-end
-
 local function SanitizeGlobal(global)
     -- Settings of the action slot method, which development builds of 2.0 had.
     global.source = nil
@@ -167,15 +114,10 @@ end
 local function GetCharacter()
     local chars = ns.db.chars
     local key = Client.GetCharacterKey()
-    local char = chars[key]
-    if type(char) ~= "table" then
-        char = { mode = "account" }
-        chars[key] = char
+    if type(chars[key]) ~= "table" then
+        chars[key] = {}
     end
-    if not tContains(Database.MODES, char.mode) then
-        char.mode = "account"
-    end
-    return char, key
+    return Options.Correct(Options.CHARACTER, chars[key]), key
 end
 
 --- Returns the name of the profile the current character should use.
@@ -200,10 +142,9 @@ end
 local function Activate(name)
     local profiles = ns.db.profiles
     if type(profiles[name]) ~= "table" then
-        profiles[name] = ns.DeepCopy(ns.settings or DEFAULT_PROFILE)
+        profiles[name] = ns.DeepCopy(ns.settings or {})
     end
-    local profile = ns.ApplyDefaults(profiles[name], DEFAULT_PROFILE)
-    SanitizeProfile(profile)
+    local profile = Options.Correct(Options.PROFILE, profiles[name])
     local changed = ns.settings ~= profile
     ns.settings = profile
     Database.activeProfile = name
@@ -219,7 +160,7 @@ end
 
 --- Changes how the current character picks its profile.
 function Database:SetMode(mode)
-    if not tContains(self.MODES, mode) then
+    if not tContains(Options.CHARACTER.mode.choices, mode) then
         return
     end
     GetCharacter().mode = mode
@@ -246,25 +187,22 @@ function Database:CopyFrom(name)
     for key, value in pairs(ns.DeepCopy(source)) do
         ns.settings[key] = value
     end
-    ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
-    SanitizeProfile(ns.settings)
+    Options.Correct(Options.PROFILE, ns.settings)
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
 --- Restores the defaults of the active profile.
 function Database:ResetProfile()
     wipe(ns.settings)
-    ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
+    Options.Correct(Options.PROFILE, ns.settings)
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
 --- Moves the button back to the center of the screen.
 function Database:ResetPosition()
-    local settings = ns.settings
-    settings.point = DEFAULT_PROFILE.point
-    settings.relativePoint = DEFAULT_PROFILE.relativePoint
-    settings.x = DEFAULT_PROFILE.x
-    settings.y = DEFAULT_PROFILE.y
+    for _, name in ipairs({ "point", "relativePoint", "x", "y" }) do
+        ns.settings[name] = Options.PROFILE[name].default
+    end
     ns:SendMessage(ns.MESSAGES.POSITION_CHANGED)
 end
 
@@ -279,7 +217,7 @@ function Database:OnInitialize()
         _G.AssistantButtonVisualizerDB = db
     end
     Migrate(db)
-    db.global = ns.ApplyDefaults(type(db.global) == "table" and db.global or {}, DEFAULT_GLOBAL)
+    db.global = Options.Correct(Options.GLOBAL, type(db.global) == "table" and db.global or {})
     SanitizeGlobal(db.global)
     db.profiles = type(db.profiles) == "table" and db.profiles or {}
     db.chars = type(db.chars) == "table" and db.chars or {}

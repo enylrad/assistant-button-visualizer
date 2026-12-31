@@ -148,22 +148,6 @@ function ns.Round(value, decimals)
     return math.floor(value * factor + 0.5) / factor
 end
 
---- Recursively fills missing keys of `target` with copies of `defaults`.
-function ns.ApplyDefaults(target, defaults)
-    for key, value in pairs(defaults) do
-        if type(value) == "table" then
-            if type(target[key]) ~= "table" then
-                target[key] = ns.DeepCopy(value)
-            else
-                ns.ApplyDefaults(target[key], value)
-            end
-        elseif target[key] == nil then
-            target[key] = value
-        end
-    end
-    return target
-end
-
 --- Returns a deep copy of a plain data table.
 function ns.DeepCopy(source)
     if type(source) ~= "table" then
