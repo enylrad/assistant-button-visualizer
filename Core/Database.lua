@@ -31,6 +31,7 @@ local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
 Database.DEFAULT_PROFILE = "Default"
 
+local DECIMALS = 2 -- a slider of the game gives 0.6000000238 for 0.6
 local POSITION = { "point", "relativePoint", "x", "y" } -- the options that say where the button is
 
 -- Action slot 1.x used when none was saved.
@@ -189,25 +190,39 @@ function Database:GetProfileNames()
     return names
 end
 
---- Copies another profile into the active one.
-function Database:CopyFrom(name)
-    local source = ns.db.profiles[name]
-    if type(source) ~= "table" or name == self.activeProfile then
-        return
+--- Changes an option of the active profile, as a control of the game gives its value.
+function Database:Set(name, value)
+    if type(value) == "number" then
+        value = ns.Round(value, DECIMALS)
     end
+    if ns.settings[name] ~= value then
+        ns.settings[name] = value
+        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+    end
+end
+
+--- Changes every option of the active profile. What `values` lacks takes its default.
+function Database:Replace(values)
+    local copy = ns.DeepCopy(values)
     wipe(ns.settings)
-    for key, value in pairs(ns.DeepCopy(source)) do
+    for key, value in pairs(copy) do
         ns.settings[key] = value
     end
     Options.Correct(Options.PROFILE, ns.settings)
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
+--- Copies another profile into the active one.
+function Database:CopyFrom(name)
+    local source = ns.db.profiles[name]
+    if type(source) == "table" and name ~= self.activeProfile then
+        self:Replace(source)
+    end
+end
+
 --- Restores the defaults of the active profile.
 function Database:ResetProfile()
-    wipe(ns.settings)
-    Options.Correct(Options.PROFILE, ns.settings)
-    ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
+    self:Replace({})
 end
 
 --- Returns the names of the profiles that can be deleted, sorted: neither the active one nor the shared one, which is

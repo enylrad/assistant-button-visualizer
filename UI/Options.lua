@@ -21,21 +21,12 @@ local PREFIX = "AssistantButtonVisualizer_" -- the game wants a name for each se
 local RELOAD = "ASSISTANTBUTTONVISUALIZER_RELOAD" -- and for each window
 local CONFIRM = "ASSISTANTBUTTONVISUALIZER_CONFIRM"
 local NO_PROFILE = "" -- what is chosen in a list of profiles that does something with one: it keeps nothing
-local DECIMALS = 2 -- a slider gives 0.6000000238 for 0.6
 
 local settings = {} -- the setting of the game of each row that has one, by its name
 
 --------------------------------------------------------------------------------
 -- Texts
 --------------------------------------------------------------------------------
-
-local function DescribePixels(value)
-    return tostring(ns.Round(value))
-end
-
-local function DescribePercent(value)
-    return L["PERCENT"]:format(ns.Round(value * 100))
-end
 
 local function DescribeSeconds(value)
     return L["SECONDS"]:format(value)
@@ -59,21 +50,19 @@ local function GetOtherProfiles()
     return names
 end
 
-local function ExplainOnlyInCombat()
-    return ns.settings.visibility == "COMBAT" and L["NO_EFFECT_ONLY_COMBAT"] or nil
+--- Returns what gives the reason of an option of the profile.
+local function ExplainOption(name, reason)
+    return function()
+        return not Options.HasEffect(name, ns.settings) and L[reason] or nil
+    end
 end
 
 -- When a row does nothing, it is dimmed and says why. `why` gives the reason, or nil if the row has its effect, and it
 -- is asked again when the option called `after` changes.
 local OBSTACLES = {
-    border = {
-        after = "shape",
-        why = function()
-            return ns.settings.shape == "soft" and L["NO_EFFECT_SOFT"] or nil
-        end,
-    },
-    alphaOutOfCombat = { after = "visibility", why = ExplainOnlyInCombat },
-    hideMounted = { after = "visibility", why = ExplainOnlyInCombat },
+    border = { after = "shape", why = ExplainOption("border", "NO_EFFECT_SOFT") },
+    alphaOutOfCombat = { after = "visibility", why = ExplainOption("alphaOutOfCombat", "NO_EFFECT_ONLY_COMBAT") },
+    hideMounted = { after = "visibility", why = ExplainOption("hideMounted", "NO_EFFECT_ONLY_COMBAT") },
     center = {
         after = "mode",
         why = function()
@@ -133,51 +122,40 @@ local function RegisterOption(category, name)
     return Register(category, name, type(default), default, function()
         return ns.settings[name]
     end, function(value)
-        if type(value) == "number" then
-            value = ns.Round(value, DECIMALS)
-        end
-        if ns.settings[name] == value then
-            return
-        end
-        ns.settings[name] = value
-        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+        Database:Set(name, value)
         if name == "shape" then
             settings.border:NotifyUpdate() -- each shape has its own borders
         end
     end)
 end
 
---- Lists the choices of an option of Core/Options.lua, for a dropdown.
+--- Gives a list of { value, text } as a dropdown of the game takes it.
+local function ToDropdown(list)
+    local container = Settings.CreateControlTextContainer()
+    for _, choice in ipairs(list) do
+        container:Add(choice.value, choice.text)
+    end
+    return container:GetData()
+end
+
 local function ListChoices(option)
     return function()
-        local list = Settings.CreateControlTextContainer()
-        for _, choice in ipairs(option.choices) do
-            list:Add(choice, L[option.textPrefix .. choice])
-        end
-        return list:GetData()
+        return ToDropdown(Options.ListChoices(option))
     end
 end
 
---- Lists the borders of the shape. The one that is seen stands for the one that is saved, so that a border that this
---- shape cannot have comes back with a shape that can.
 local function ListBorders()
-    local list = Settings.CreateControlTextContainer()
-    local seen = Options.GetBorder(ns.settings)
-    for _, border in ipairs(Options.GetBorders(ns.settings.shape)) do
-        list:Add(border == seen and ns.settings.border or border, L[Options.PROFILE.border.textPrefix .. border])
-    end
-    return list:GetData()
+    return ToDropdown(Options.ListBorders(ns.settings))
 end
 
 --- Lists the profiles that `getNames` gives, for a dropdown that does something with the one that is picked.
 local function ListProfiles(getNames)
     return function()
-        local list = Settings.CreateControlTextContainer()
-        list:Add(NO_PROFILE, L["PICK_PROFILE"])
+        local list = { { value = NO_PROFILE, text = L["PICK_PROFILE"] } }
         for _, name in ipairs(getNames()) do
-            list:Add(name, DescribeProfile(name))
+            list[#list + 1] = { value = name, text = DescribeProfile(name) }
         end
-        return list:GetData()
+        return ToDropdown(list)
     end
 end
 
@@ -294,12 +272,12 @@ function Page:Build()
     end
 
     AddHeader(L["HEADER_LOOK"])
-    AddSlider("size", DescribePixels)
+    AddSlider("size", Options.DescribePixels)
     AddChoice("shape")
     AddChoice("border", ListBorders)
     AddCheckbox("cropIcon")
-    AddSlider("alphaCombat", DescribePercent)
-    AddSlider("alphaOutOfCombat", DescribePercent)
+    AddSlider("alphaCombat", Options.DescribePercent)
+    AddSlider("alphaOutOfCombat", Options.DescribePercent)
     AddSlider("fade", DescribeSeconds)
 
     AddHeader(L["HEADER_SIGNALS"])
