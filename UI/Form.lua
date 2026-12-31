@@ -65,7 +65,6 @@ function Form:AddTiles(option, getChosen, choose, getPicture, isDead)
             text = option.textPrefix .. value,
             choose = function()
                 choose(value)
-                ns.OptionsPage:Refresh()
             end,
             isChosen = function()
                 return getChosen() == value
@@ -79,27 +78,17 @@ function Form:AddTiles(option, getChosen, choose, getPicture, isDead)
     self:Add(Controls.CreateTiles(self.frame, self.width, choices, self.isCompact))
 end
 
---- Returns what to do after the player changes something.
-local function Then(onChange)
-    return function()
-        if onChange then
-            onChange()
-        end
-        ns.OptionsPage:Refresh()
-    end
-end
-
 --- Adds an option that is yes or no.
 --- @param onChange function|nil what else to do when the player changes it
 function Form:AddCheck(name, picture, onChange)
-    self:Add(Controls.CreateCheck(self.frame, self.width, name, picture, Then(onChange)))
+    self:Add(Controls.CreateCheck(self.frame, self.width, name, picture, onChange))
     self:AddSpace(LINE_MARGIN)
 end
 
 --- Adds an option that is a number.
 --- @param onChange function|nil what else to do when the player changes it
 function Form:AddSlider(name, describe, onChange)
-    self:Add(Controls.CreateSlider(self.frame, self.width, name, describe, Then(onChange)))
+    self:Add(Controls.CreateSlider(self.frame, self.width, name, describe, onChange))
 end
 
 --- Puts the icon of a spell in every picture of the button.

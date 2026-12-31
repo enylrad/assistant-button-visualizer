@@ -2,7 +2,7 @@
     AssistantButtonVisualizer - Options
     Everything the player can choose, each thing said once: what it is when
     nobody touched it, its limits and its choices. The saved data is corrected
-    with this list, and the page of the options is drawn from it.
+    with this list, and the window of the options is drawn from it.
 
     An option is one of these, which its default tells apart:
       number  { default, min, max, step, isWhole }; without limits, any will do
@@ -93,26 +93,6 @@ function Options.HasEffect(name, settings)
         return settings.visibility ~= "COMBAT"
     end
     return true
-end
-
---- Lists what can be chosen, in the order it is shown, as { value, text }.
-function Options.ListChoices(option)
-    local list = {}
-    for i, choice in ipairs(option.choices) do
-        list[i] = { value = choice, text = L[option.textPrefix .. choice] }
-    end
-    return list
-end
-
---- Lists the borders that the shape can have. The one that is seen stands for the one that is saved, so that a border
---- that this shape cannot have comes back with a shape that can.
-function Options.ListBorders(settings)
-    local list, seen = {}, Options.GetBorder(settings)
-    for i, border in ipairs(BORDERS_BY_SHAPE[settings.shape]) do
-        local value = border == seen and settings.border or border
-        list[i] = { value = value, text = L[Options.PROFILE.border.textPrefix .. border] }
-    end
-    return list
 end
 
 function Options.DescribePixels(value)

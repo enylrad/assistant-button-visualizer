@@ -1,7 +1,6 @@
 --[[----------------------------------------------------------------------------
     What the player is told when the game has no suggestions for the character:
-    in the page of the options, in the window and beside the button, never in the
-    chat.
+    in the options and beside the button, never in the chat.
 ------------------------------------------------------------------------------]]
 
 local suite = ...
@@ -19,14 +18,7 @@ local function Type(command)
     _G.SlashCmdList.ASSISTANTBUTTONVISUALIZER(command)
 end
 
-test("the reason of the game is the first thing that the page says, whole under the mouse", function()
-    game.unavailableReason = REASON
-    local interface = Login()
-    equal({ interface.readPage()[1], interface.readPage()[2] }, { NOTICE, "Look" })
-    equal(interface.readTip("No suggestions"), REASON)
-end)
-
-test("the window and the one beside the button say it too, and the chat does not", function()
+test("the options and the window beside the button say the reason of the game, and the chat does not", function()
     game.unavailableReason = REASON
     local interface = Login()
     Type("")
@@ -54,8 +46,8 @@ test("a game that gives no reason is not left as an empty line", function()
 end)
 
 test("nothing is said while there are suggestions, or there could be", function()
-    local interface, ns = Login()
-    equal({ ns.Assist:GetObstacle() == nil, interface.readPage()[1] }, { true, "Look" }, "there is none right now")
+    local _, ns = Login()
+    equal(ns.Assist:GetObstacle(), nil, "there is none right now")
     game.unavailableReason = REASON
     for _, suggestion in ipairs({ 23881, game.newSecret() }) do
         game.suggestion = suggestion

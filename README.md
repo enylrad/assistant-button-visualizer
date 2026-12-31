@@ -35,8 +35,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 
 The options are in Options > AddOns, and in a window that the addons menu of the minimap opens. Both show the button
 large, as it is seen in each situation: at rest, in combat, mounted... Beside it, in tabs, are its look, its signals,
-when it is seen and the profiles, with a picture of each choice, and what was changed can be undone. Under the page of
-the addon there is a list of all the options, with the search of the game and the language. There are commands too:
+when it is seen and the profiles, with a picture of each choice, and what was changed can be undone. The language is
+under them. There are commands too:
 
 | Command | What it does |
 | --- | --- |

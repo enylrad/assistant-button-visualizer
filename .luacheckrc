@@ -21,10 +21,9 @@ globals = {
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
     "C_AssistedCombat", "C_SpecializationInfo", "C_Spell", "C_Timer", "ClearCursor", "CreateDataProvider",
-    "CreateFrame", "CreateScrollBoxListLinearView", "CreateSettingsButtonInitializer",
-    "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "EditModeManagerFrame", "EventRegistry",
+    "CreateFrame", "CreateScrollBoxListLinearView", "DEFAULT_CHAT_FRAME", "EditModeManagerFrame", "EventRegistry",
     "GameTooltip", "GetActionInfo", "GetCVar", "GetLocale", "GetRealmName", "GetTime", "HideUIPanel",
-    "InCombatLockdown", "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction", "ReloadUI",
+    "InCombatLockdown", "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction",
     "ScrollBoxConstants", "ScrollUtil", "Settings", "SettingsPanel", "StaticPopup_AddDefinition", "StaticPopup_Hide",
     "StaticPopup_Show", "UIFrameFade", "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat",
     "UnitCanAttack", "UnitExists", "UnitIsDeadOrGhost", "UnitName", "hooksecurefunc", "issecretvalue", "strtrim",

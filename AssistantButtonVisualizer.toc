@@ -46,7 +46,6 @@ UI\Look.lua
 UI\Button.lua
 UI\Mover.lua
 UI\Dialogs.lua
-UI\Options.lua
 UI\Skin.lua
 UI\Controls.lua
 UI\Form.lua

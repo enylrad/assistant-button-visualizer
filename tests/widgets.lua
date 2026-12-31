@@ -571,277 +571,40 @@ function interface.setCombat(isInCombat)
 end
 
 --------------------------------------------------------------------------------
--- The options of the game
---
--- Written after Blizzard_Settings_Shared. As there, a row keeps what it showed
--- until its setting tells a change, and stays dimmed or not until the setting
--- it was told to follow does.
+-- The options of the game, written after Blizzard_Settings_Shared
 --------------------------------------------------------------------------------
-
-local page, variables, watchers -- the rows of the page of the addon, the name of each setting, and who hears it
-
-local function Listen(variable, run)
-    watchers[variable] = watchers[variable] or {}
-    table.insert(watchers[variable], run)
-end
-
-local function NewSetting(variable, kind, text, default, get, set)
-    assert(default == nil or type(default) == kind, "the default is of another type")
-    local setting = { text = text, default = default, kind = kind, GetValue = get }
-    function setting.NotifyUpdate()
-        for _, run in ipairs(watchers[variable] or {}) do
-            run()
-        end
-    end
-    function setting:SetValue(value)
-        assert(type(value) == kind, "the value is of another type")
-        if self.isLocked then
-            return
-        end
-        if get() ~= value then
-            self.isLocked = true
-            set(value)
-            self.isLocked = false
-        end
-        self.NotifyUpdate()
-    end
-    return setting
-end
-
-local function NewRow(kind, text, tooltip, content)
-    local row = { kind = kind, text = text, tooltip = tooltip, content = content, conditions = {}, data = {} }
-    function row:Evaluate()
-        self.isDimmed = false
-        for _, condition in ipairs(self.conditions) do
-            self.isDimmed = self.isDimmed or not condition()
-        end
-    end
-    function row:AddModifyPredicate(condition)
-        table.insert(self.conditions, condition)
-        self:Evaluate()
-    end
-    function row:AddShownPredicate(condition)
-        self.isWanted = condition
-    end
-    function row:AddEvaluateStateCVar(variable)
-        Listen(variable, function()
-            self:Evaluate()
-        end)
-    end
-    return row
-end
-
-local function DescribeValue(row)
-    local value = row.setting:GetValue()
-    if row.kind == "slider" then
-        return row.content.describe(value)
-    elseif row.kind == "checkbox" then
-        return value and "yes" or "no"
-    end
-    local chosen = {}
-    for _, choice in ipairs(row.content()) do
-        if choice.value == value then
-            chosen[#chosen + 1] = choice.label
-        end
-    end
-    assert(#chosen == 1, row.text .. " has to have one thing chosen")
-    return chosen[1]
-end
-
-local function AddControl(kind)
-    return function(_, setting, content, tooltip)
-        if kind == "checkbox" then
-            tooltip = content
-        end
-        local row = NewRow(kind, setting.text, tooltip, content)
-        row.setting = setting
-        local function Show()
-            row.shown = DescribeValue(row)
-        end
-        Listen(variables[setting], Show)
-        Show()
-        page[#page + 1] = row
-        return row
-    end
-end
-
-function _G.CreateSettingsListSectionHeaderInitializer(text, tooltip)
-    return NewRow("header", text, tooltip)
-end
-
-function _G.CreateSettingsButtonInitializer(text, button, run, tooltip, hasSearch)
-    assert(type(button) == "string" and type(hasSearch) == "boolean", "the search needs the text of the button")
-    local row = NewRow("button", text, tooltip, run)
-    row.shown = button
-    return row
-end
 
 _G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 }, Event = { OnValueChanged = "OnValueChanged" } }
 
 local drawnPage -- the frame of the addon that the game shows as a page
 
-local function NewCategory(name)
-    return {
-        GetID = function()
-            return name
-        end,
-    }
-end
-
 _G.Settings = {
     RegisterCanvasLayoutCategory = function(frame, name)
         drawnPage = { frame = frame, name = name }
-        return NewCategory(name)
+        return {
+            GetID = function()
+                return name
+            end,
+        }
     end,
-    RegisterVerticalLayoutSubcategory = function(_, name)
-        page, variables, watchers = {}, {}, {}
-        return NewCategory(name),
-            {
-                AddInitializer = function(_, row)
-                    page[#page + 1] = row
-                end,
-            }
-    end,
-    RegisterProxySetting = function(_, variable, ...)
-        assert(variable:find("^AssistantButtonVisualizer_"), "the name of a setting is shared with every addon")
-        assert(not _G.tContains(variables, variable), "two settings cannot have the same name")
-        local setting = NewSetting(variable, ...)
-        variables[setting] = variable
-        return setting
-    end,
-    RegisterAddOnCategory = function()
-        for _, row in ipairs(page) do
-            if row.kind == "header" then
-                row.shown = row.customNameUpdateFunc and row.customNameUpdateFunc() or row.text
-            end
-        end
+    RegisterAddOnCategory = function(category)
+        drawnPage.isListed = category ~= nil
     end,
     OpenToCategory = function(name)
         assert(not game.isInCombat, "an addon cannot open that now")
+        assert(drawnPage.isListed and name == drawnPage.name, "there is no page called " .. name)
         interface.openPage = name
-        drawnPage.frame:SetShown(name == drawnPage.name)
-        if name == drawnPage.name then
-            drawnPage.frame.scripts.OnShow(drawnPage.frame)
-        end
-    end,
-    CreateCheckbox = AddControl("checkbox"),
-    CreateSlider = AddControl("slider"),
-    CreateDropdown = AddControl("dropdown"),
-    CreateSliderOptions = function()
-        return {
-            SetLabelFormatter = function(options, _, describe)
-                options.describe = describe
-            end,
-        }
-    end,
-    CreateControlTextContainer = function()
-        local choices = {}
-        return {
-            Add = function(_, value, label)
-                choices[#choices + 1] = { value = value, label = label }
-            end,
-            GetData = function()
-                return choices
-            end,
-        }
+        drawnPage.frame:Show()
+        drawnPage.frame.scripts.OnShow(drawnPage.frame)
     end,
 }
 
-_G.SettingsPanel = {
-    GetSettingsList = function()
-        return {
-            ScrollBox = {
-                FindFrame = function(_, row)
-                    return {
-                        OnEvent = function(_, event)
-                            assert(event == "SETTINGS_HEADER_TEXT_UPDATE")
-                            row.shown = row.customNameUpdateFunc()
-                        end,
-                    }
-                end,
-            },
-        }
-    end,
-}
+_G.SettingsPanel = {}
 
 function _G.HideUIPanel(panel)
     assert(panel == _G.SettingsPanel and not game.isInCombat, "an addon cannot close that now")
     interface.openPage = nil
     drawnPage.frame:Hide()
-end
-
-local function FindRow(text)
-    for _, row in ipairs(page) do
-        if row.text == text then
-            return row
-        end
-    end
-    error("there is no row called " .. text)
-end
-
-local function DescribeRow(row)
-    local text = row.kind == "header" and row.shown or row.text .. " | " .. row.shown
-    return row.isDimmed and "[" .. text .. "]" or text
-end
-
---- What the page says: a text for each row, with what is chosen in it, and in brackets if it is dimmed. The game leaves
---- out the ones that do not want to be seen.
-function interface.readPage()
-    local texts = {}
-    for _, row in ipairs(page) do
-        if not row.isWanted or row.isWanted() then
-            texts[#texts + 1] = DescribeRow(row)
-        end
-    end
-    return texts
-end
-
---- The same, of one row.
-function interface.readRow(text)
-    return DescribeRow(FindRow(text))
-end
-
---- What the row says with the mouse over it.
-function interface.readTip(text)
-    return FindRow(text).tooltip()
-end
-
---- What can be chosen in a list.
-function interface.readChoices(text)
-    local labels = {}
-    for i, choice in ipairs(FindRow(text).content()) do
-        labels[i] = choice.label
-    end
-    return labels
-end
-
---- Changes a row: with true or false, with a number, or with the text of what is chosen in a list.
-function interface.choose(text, wanted)
-    local row = FindRow(text)
-    assert(not row.isDimmed, text .. " is dimmed")
-    for _, choice in ipairs(row.kind == "dropdown" and row.content() or {}) do
-        if choice.label == wanted then
-            wanted = choice.value
-            break
-        end
-    end
-    row.setting:SetValue(wanted)
-end
-
---- Clicks the button of a row.
-function interface.click(text)
-    local row = FindRow(text)
-    assert(not row.isDimmed, text .. " is dimmed")
-    row.content()
-end
-
---- Clicks the button of the game for the defaults. A setting without one is left alone.
-function interface.setDefaults()
-    for _, row in ipairs(page) do
-        if row.setting and row.setting.default ~= nil then
-            row.setting:SetValue(row.setting.default)
-        end
-    end
 end
 
 local windows, shownWindow = {}, nil -- the small ones of the game, which ask something

@@ -229,10 +229,6 @@ function Panel:CreateFooter(leave)
         ns.Mover:Start(false)
     end)
     place:SetPoint("BOTTOMRIGHT")
-    local allOptions = Controls.CreateButton(frame, "ALL_OPTIONS", function()
-        ns.OptionsPage:OpenList()
-    end)
-    allOptions:SetPoint("RIGHT", place, "LEFT", -BUTTON_MARGIN, 0)
     local language = Controls.CreateDropdown(frame, Options.GLOBAL.locale, "LANGUAGE", function()
         return ns.global.locale
     end, function(locale)
@@ -240,8 +236,8 @@ function Panel:CreateFooter(leave)
         ns:SetLocale(locale)
         ns.Window:Refresh() -- the language can be the same one, chosen in another way
     end)
-    language:SetPoint("RIGHT", allOptions, "LEFT", -BUTTON_MARGIN, 0)
-    self.buttons = { undo, defaults, place, allOptions, language }
+    language:SetPoint("RIGHT", place, "LEFT", -BUTTON_MARGIN, 0)
+    self.buttons = { undo, defaults, place, language }
 end
 
 --- Creates it, with its tab of the look open.

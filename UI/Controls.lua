@@ -76,12 +76,6 @@ function Controls.CreateText(parent, font)
     return parent:CreateFontString(nil, "ARTWORK", font)
 end
 
---- Returns the line that says why there are no suggestions, or nil when there is nothing to say.
-function Controls.DescribeObstacle()
-    local reason = ns.Assist:GetObstacle()
-    return reason and NOTICE:format(L["NO_SUGGESTIONS_WHY"]:format(reason)) or nil
-end
-
 --- Creates the text that says why there are no suggestions, as many lines as it needs.
 function Controls.CreateNotice(parent, width)
     local notice = Controls.CreateText(parent, "GameFontHighlightSmall")
@@ -89,9 +83,9 @@ function Controls.CreateNotice(parent, width)
     notice:SetJustifyH("LEFT")
     --- Returns how much it takes up: nothing when there is nothing to say.
     function notice.Refresh()
-        local text = Controls.DescribeObstacle()
-        notice:SetText(text or "")
-        return text and notice:GetStringHeight() or 0
+        local reason = ns.Assist:GetObstacle()
+        notice:SetText(reason and NOTICE:format(L["NO_SUGGESTIONS_WHY"]:format(reason)) or "")
+        return reason and notice:GetStringHeight() or 0
     end
     return notice
 end
@@ -289,7 +283,7 @@ end
 --- Creates the line of an option of the profile that is yes or no: its picture, its name, what it does and its mark. A
 --- click anywhere on it changes it.
 --- @param picture table see CreatePicture
---- @param onChange function what to do after the player changes it
+--- @param onChange function|nil what else to do when the player changes it
 function Controls.CreateCheck(parent, width, name, picture, onChange)
     local line = CreateFrame("Button", nil, parent)
     line:SetSize(width, CHECK_HEIGHT)
@@ -315,7 +309,9 @@ function Controls.CreateCheck(parent, width, name, picture, onChange)
 
     line:SetScript("OnClick", function()
         Database:Set(name, not ns.settings[name])
-        onChange()
+        if onChange then
+            onChange()
+        end
     end)
     AddPictures(line, { image }, function()
         text:SetText(L["OPTION_" .. name])
@@ -327,7 +323,7 @@ function Controls.CreateCheck(parent, width, name, picture, onChange)
 end
 
 --- Creates the line of an option of the profile that is a number.
---- @param onChange function what to do after the player changes it
+--- @param onChange function|nil what else to do when the player changes it
 function Controls.CreateSlider(parent, width, name, describe, onChange)
     local option = Options.PROFILE[name]
     local line = CreateFrame("Frame", nil, parent)
@@ -344,7 +340,9 @@ function Controls.CreateSlider(parent, width, name, describe, onChange)
     slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
         if not isRefreshing then
             Database:Set(name, value)
-            onChange()
+            if onChange then
+                onChange()
+            end
         end
     end, slider)
     function line.Refresh()

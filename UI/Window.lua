@@ -8,8 +8,10 @@
 local _, ns = ...
 
 local Window = ns:NewModule("Window")
+local Client = ns.Client
 local Controls = ns.Controls
 local Panel = ns.Panel
+local L = ns.L
 
 local FRAME_NAME = "AssistantButtonVisualizerWindow" -- the game asks for a global name to close it with Escape
 local MARGIN = Panel.MARGIN
@@ -44,23 +46,28 @@ end
 -- The page of the options of the game
 --------------------------------------------------------------------------------
 
---- Creates what the page holds.
---- @param leave function takes the options of the game away, to place the button on the screen
-local function BuildPage(page, leave)
+--- Closes the options of the game, unless the player fights: then the game does not let an addon do it.
+local function LeavePage()
+    if not Client.InCombatLockdown() then
+        HideUIPanel(SettingsPanel)
+    end
+end
+
+local function BuildPage(page)
     local title = Controls.CreateText(page, "GameFontHighlightHuge")
     title:SetPoint("TOPLEFT", 0, -PAGE_TITLE_TOP)
     title:SetText(ns.title)
-    page.panel = Panel.Create(page, leave)
+    page.panel = Panel.Create(page, LeavePage)
 end
 
---- Creates the frame that the game shows as a page, and what it holds when it is first seen. The game gives it its
+--- Gives the game the frame that it shows as a page, which is filled when it is first seen. The game gives it its
 --- place and its size, which is less than the one of the window, so the panel is made smaller to fit with its tabs.
-function Window:CreatePage(leave)
+function Window:CreatePage()
     local page = CreateFrame("Frame")
     page:Hide()
     page:SetScript("OnShow", function()
         if not page.panel then
-            BuildPage(page, leave)
+            BuildPage(page)
         end
         local panel = page.panel
         local scale = math.min(1, page:GetWidth() / (Panel.WIDTH + MARGIN + panel:GetTabsWidth()))
@@ -69,7 +76,17 @@ function Window:CreatePage(leave)
         panel:Refresh()
     end)
     self.page = page
-    return page
+    self.category = Settings.RegisterCanvasLayoutCategory(page, ns.title)
+    Settings.RegisterAddOnCategory(self.category)
+end
+
+--- Opens the options of the game on that page. In combat the game does not let an addon do it.
+function Window:OpenPage()
+    if Client.InCombatLockdown() then
+        ns:Print(L["OPTIONS_IN_COMBAT"])
+        return
+    end
+    Settings.OpenToCategory(self.category:GetID())
 end
 
 --- Shows what changed, in the window and in the page.
@@ -82,6 +99,7 @@ function Window:Refresh()
 end
 
 function Window:OnLogin()
+    self:CreatePage()
     local function Refresh()
         self:Refresh()
     end
