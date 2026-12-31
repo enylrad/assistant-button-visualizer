@@ -1,6 +1,10 @@
 # Packaging metadata for the BigWigs packager (CurseForge / Wago / WoWInterface).
 package-as: AssistantButtonVisualizer
 
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - Dev
   - tools

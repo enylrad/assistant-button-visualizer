@@ -21,9 +21,11 @@ here.
 | `git commit` | The branch, the message, and that the staged Lua is formatted and passes the linter |
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
 | Pull request (`.github/workflows/ci.yml`) | The title and the messages, `npm run check` on a clean machine, and that the addon packages |
+| `v*` tag (`.github/workflows/release.yml`) | All of it again, and that the tag is in `main` and is the version. Then it publishes |
 
-`npm run check` runs the linter (luacheck), the formatter (StyLua), the TOC, the texts, the tests of the tools and the
-ones of the addon (`npm run test:core`). `npm run format` formats the code. `./tools/setup.ps1` prepares a clone once.
+`npm run check` runs the linter (luacheck), the formatter (StyLua), the TOC, the texts, that the version of the TOC is
+the one of the changelog, the tests of the tools and the ones of the addon (`npm run test:core`). `npm run format`
+formats the code. `./tools/setup.ps1` prepares a clone once.
 
 The rules of `.github/rulesets/`, applied in GitHub, let nothing be merged into `develop` or `main` without the checks
 of the pull request. A change in those files changes nothing by itself: it has to be applied there too. The
@@ -48,6 +50,7 @@ branch that is checked out**: do not switch branches while trying one.
 | `README.md` | What the addon does, or how to work on it, changes |
 | `docs/CURSEFORGE.md` | What the addon does changes. The owner pastes it into CurseForge |
 | `CHANGELOG.md` | In the pull request of each release |
+| `docs/RELEASING.md` | How a version is published changes |
 | `docs/KNOWLEDGE.md` | The game answered something |
 | `docs/ROADMAP.md` | Something is finished, or left for later |
 

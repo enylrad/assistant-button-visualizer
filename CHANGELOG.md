@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.2] - 2026-10-05
+
+### Removed
+- The addon is only for Retail now. Classic and WoW: Forever do not load it any more.
+
+## [2.0.2] - 2026-10-05 (Español)
+
+### Eliminado
+- El addon ahora es solo para Retail. Classic y WoW: Forever ya no lo cargan.
+
+## [2.0.1] - 2026-10-05
+
+### Changed
+- The license is now the LGPL-3.0. The addon works the same.
+
+## [2.0.1] - 2026-10-05 (Español)
+
+### Cambiado
+- La licencia ahora es la LGPL-3.0. El addon funciona igual.
+
 ## [2.0.0] - 2026-10-03
 
 ### Changed

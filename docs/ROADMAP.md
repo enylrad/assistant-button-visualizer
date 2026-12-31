@@ -7,7 +7,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 ## 2.0.3
 
-- **Automatic releases** to CurseForge and GitHub from a tag, with the README and the page of CurseForge up to date.
 - **The number of the current game** in the TOC, which is behind, so the game shows the addon as out of date.
 
 ## Structure
