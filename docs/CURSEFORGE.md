@@ -53,7 +53,7 @@ Type `/abv options`, or look in **Options > AddOns**. While you play, **the clic
 
 | Command | What it does |
 | --- | --- |
-| <code>/abv</code> | 🎨 Choose the look, and see the button in each situation |
+| <code>/abv</code> | 🎨 Change the button, and see it in each situation |
 | <code>/abv options</code> | ⚙️ Open the options |
 | <code>/abv move</code> | ✋ Move the icon. Right-click it or press Escape to finish |
 | <code>/abv reset</code> | 🎯 Bring it back to the center |
@@ -128,7 +128,7 @@ Escribe `/abv options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **
 
 | Comando | Qué hace |
 | --- | --- |
-| <code>/abv</code> | 🎨 Elige el aspecto y mira el botón en cada situación |
+| <code>/abv</code> | 🎨 Cambia el botón y míralo en cada situación |
 | <code>/abv options</code> | ⚙️ Abre las opciones |
 | <code>/abv move</code> | ✋ Mueve el icono. Clic derecho en él o Escape para terminar |
 | <code>/abv reset</code> | 🎯 Lo devuelve al centro |
