@@ -77,7 +77,7 @@ Core/     namespace, modules, events of the game, what is read from the game, lo
           variables with the profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
 Media/    the icon of the addon and the masks that give shape to the one of the spell, written by npm run art
-UI/       the button, how it is moved, and the page of the options
+UI/       how the icon is drawn, the button, how it is moved, and the page of the options
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, the images, and the checks of npm run check
 tooling/  the guards behind the git hooks

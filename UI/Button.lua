@@ -14,28 +14,6 @@ local Button = ns:NewModule("Button")
 local Client = ns.Client
 local Assist = ns.Assist
 
-local EMPTY_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local BLIZZARD_BORDER = "Interface\\Buttons\\UI-Quickslot2"
-local BLIZZARD_BORDER_SCALE = 64 / 36 -- the art is drawn for a 36 px button
-local GLOW_TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border"
-local CROP = 0.08
-
--- Masks that give the icon its shape, made by tools/art. The square shape uses
--- no mask.
-local MEDIA = "Interface\\AddOns\\" .. ns.name .. "\\Media\\"
-local SHAPE_MASKS = {
-    rounded = MEDIA .. "Rounded",
-    circle = MEDIA .. "Circle",
-    soft = MEDIA .. "SoftCircle",
-}
-local SOFT_GLOW = MEDIA .. "SoftCircle"
-
--- Tints used by the default action buttons.
-local COLOR_NORMAL = { 1, 1, 1 }
-local COLOR_OUT_OF_RANGE = { 0.8, 0.1, 0.1 }
-local COLOR_NO_POWER = { 0.5, 0.5, 1 }
-local COLOR_UNUSABLE = { 0.4, 0.4, 0.4 }
-
 local inCombat = false
 local shown = false -- the visibility the button is heading to
 local fadeGoal = 0 -- the alpha the button is heading to
@@ -52,50 +30,8 @@ frame:RegisterForDrag("LeftButton")
 frame:Hide()
 Button.frame = frame
 
--- Thin border: a black shape behind the icon, one pixel larger.
-local background = frame:CreateTexture(nil, "BACKGROUND")
-background:SetColorTexture(0, 0, 0, 1)
-background:SetPoint("TOPLEFT", -1, 1)
-background:SetPoint("BOTTOMRIGHT", 1, -1)
-
-local icon = frame:CreateTexture(nil, "ARTWORK")
-icon:SetAllPoints()
-frame.icon = icon
-
---- Creates a mask that covers `texture`.
-local function CreateMask(texture)
-    local mask = frame:CreateMaskTexture()
-    mask:SetAllPoints(texture)
-    return mask
-end
-
-local iconMask = CreateMask(icon)
-local backgroundMask = CreateMask(background)
-
--- Blizzard border: the frame of the default action buttons.
-local blizzardBorder = frame:CreateTexture(nil, "OVERLAY")
-blizzardBorder:SetTexture(BLIZZARD_BORDER)
-blizzardBorder:SetPoint("CENTER")
-
--- Pulse shown when the suggestion changes.
-local glow = frame:CreateTexture(nil, "OVERLAY", nil, 1)
-glow:SetTexture(GLOW_TEXTURE)
-glow:SetBlendMode("ADD")
-glow:SetVertexColor(1, 0.85, 0.3)
-glow:SetPoint("CENTER")
-glow:SetAlpha(0)
-
-local pulse = glow:CreateAnimationGroup()
-local fadeIn = pulse:CreateAnimation("Alpha")
-fadeIn:SetFromAlpha(0)
-fadeIn:SetToAlpha(1)
-fadeIn:SetDuration(0.12)
-fadeIn:SetOrder(1)
-local fadeOut = pulse:CreateAnimation("Alpha")
-fadeOut:SetFromAlpha(1)
-fadeOut:SetToAlpha(0)
-fadeOut:SetDuration(0.35)
-fadeOut:SetOrder(2)
+local look = ns.Look.Create(frame)
+frame.icon = look.icon
 
 -- The mouse only reaches the frame while it is being moved: see Button:SetMoving.
 local isDragged = false
@@ -129,25 +65,22 @@ local function IsPlain(value)
     return not Client.IsSecret(value)
 end
 
---- Tints the icon red out of range, blue without enough power and grey when
---- the spell cannot be used, like the default action buttons.
-local function UpdateColor(spellID)
-    local color = COLOR_NORMAL
-    if ns.settings.colorByState and (Client.IsSecret(spellID) or spellID ~= nil) then
-        local usable, noPower = Client.IsSpellUsable(spellID)
-        if Client.IsSpellInRange(spellID) == false then
-            color = COLOR_OUT_OF_RANGE
-        elseif noPower then
-            color = COLOR_NO_POWER
-        elseif not usable then
-            color = COLOR_UNUSABLE
-        end
+--- Tells apart the reasons why the spell cannot be used, like the default action buttons.
+local function GetState(spellID)
+    if not ns.settings.colorByState or (IsPlain(spellID) and spellID == nil) then
+        return "NORMAL"
     end
-    icon:SetVertexColor(color[1], color[2], color[3])
+    local usable, noPower = Client.IsSpellUsable(spellID)
+    if Client.IsSpellInRange(spellID) == false then
+        return "OUT_OF_RANGE"
+    elseif noPower then
+        return "NO_POWER"
+    end
+    return usable and "NORMAL" or "UNUSABLE"
 end
 
---- Plays the pulse when the suggestion changed. Secret values cannot be
---- compared, so they never pulse.
+--- Flashes when the suggestion changed. Secret values cannot be
+--- compared, so they never flash.
 local function CheckChange(spellID, texture)
     local key = spellID
     if not IsPlain(key) or key == nil then
@@ -158,8 +91,7 @@ local function CheckChange(spellID, texture)
     end
     if key ~= nil and key ~= lastSuggestion then
         if lastSuggestion ~= nil and ns.settings.glow then
-            pulse:Stop()
-            pulse:Play()
+            look:Flash()
         end
         lastSuggestion = key
     end
@@ -170,14 +102,10 @@ function Button:UpdateSuggestion()
     local texture, spellID = Assist:GetSuggestion()
     local hasSuggestion = Client.IsSecret(texture) or texture ~= nil
     if hasSuggestion then
-        icon:SetTexture(texture)
-        icon:SetDesaturated(false)
-        UpdateColor(spellID)
+        look:SetSpell(texture, GetState(spellID))
         CheckChange(spellID, texture)
     else
-        icon:SetTexture(EMPTY_ICON)
-        icon:SetDesaturated(true)
-        icon:SetVertexColor(1, 1, 1)
+        look:SetEmpty()
     end
     return hasSuggestion
 end
@@ -302,58 +230,10 @@ function Button:ApplyPosition()
     frame:SetPoint(settings.point, UIParent, settings.relativePoint, settings.x, settings.y)
 end
 
---- Puts a mask with the given file on a texture, or takes it off (nil).
-local function SetMask(texture, mask, file)
-    if texture.maskFile then
-        texture:RemoveMaskTexture(mask)
-        texture.maskFile = nil
-    end
-    if file then
-        mask:SetTexture(file, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        texture:AddMaskTexture(mask)
-        texture.maskFile = file
-    end
-end
-
---- Applies the look of the active profile.
-function Button:ApplyStyle()
-    local settings = ns.settings
-    local size = settings.size
-    frame:SetSize(size, size)
-
-    if settings.cropIcon then
-        icon:SetTexCoord(CROP, 1 - CROP, CROP, 1 - CROP)
-    else
-        icon:SetTexCoord(0, 1, 0, 1)
-    end
-
-    local shape = settings.shape
-    local maskFile = SHAPE_MASKS[shape]
-    SetMask(icon, iconMask, maskFile)
-    SetMask(background, backgroundMask, maskFile)
-
-    local border = ns.Options.GetBorder(settings)
-    background:SetShown(border == "thin")
-    blizzardBorder:SetShown(border == "blizzard")
-    blizzardBorder:SetSize(size * BLIZZARD_BORDER_SCALE, size * BLIZZARD_BORDER_SCALE)
-
-    -- Round shapes get a round flash. It covers the icon instead of ringing
-    -- it, so it is dimmer.
-    if shape == "square" then
-        glow:SetTexture(GLOW_TEXTURE)
-        glow:SetVertexColor(1, 0.85, 0.3)
-        glow:SetSize(size * 1.9, size * 1.9)
-    else
-        glow:SetTexture(SOFT_GLOW)
-        glow:SetVertexColor(0.6, 0.5, 0.2)
-        glow:SetSize(size * 1.5, size * 1.5)
-    end
-end
-
 --- Applies every setting of the active profile to the frame.
 function Button:ApplySettings()
     self.interval = Assist:GetInterval()
-    self:ApplyStyle()
+    look:Apply(ns.settings)
     self:Update()
 end
 

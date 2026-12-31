@@ -32,6 +32,7 @@ Core\Options.lua
 Core\Database.lua
 Core\Assist.lua
 
+UI\Look.lua
 UI\Button.lua
 UI\Mover.lua
 UI\Options.lua
