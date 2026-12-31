@@ -18,7 +18,7 @@
 ## Category-ruRU: Интерфейс пользователя
 ## Category-zhCN: 用户界面
 ## Category-zhTW: 使用者介面
-## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## IconTexture: Interface\AddOns\AssistantButtonVisualizer\Media\Icon
 ## SavedVariables: AssistantButtonVisualizerDB
 ## AddonCompartmentFunc: AssistantButtonVisualizer_OnAddonCompartmentClick
 

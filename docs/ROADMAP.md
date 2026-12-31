@@ -14,7 +14,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 - **A window beside the button** to change its look while seeing it, in Edit Mode and with `/thisone move`.
 - **Ready-made styles**, the **cooldown** on the icon, and **why there is no suggestion**.
 - **French, German, Portuguese and Italian.** Somebody who speaks them has to review them.
-- **An icon of its own**, in place of the spyglass of the game: three stones, and only the one in the middle is lit.
 - **A better page on CurseForge**, at the end, when there is something to show: pictures of the icon in a fight and of
   the options, as OMW has.
 

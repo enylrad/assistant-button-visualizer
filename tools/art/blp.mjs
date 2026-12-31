@@ -1,12 +1,17 @@
-// Writes an image in the format of the game: compressed (BLP2 with DXT5), and with its smaller sizes inside, so that it
-// is clean at any size.
+// Writes an image in the format of the game: compressed (BLP2, with DXT5 or, without transparency, with DXT1), and with
+// its smaller sizes inside, so that it is clean at any size.
 
 export const CHANNELS = 4; // red, green, blue and opacity, from 0 to 255
 const BLOCK = 4; // pixels on each side of what is compressed together
 const BLP_HEADER = 1172; // with the palette that this kind does not use
 const OFFSETS_AT = 20; // where the header says where each size begins, and after that how long each one is
 const MOST_SIZES = 16;
-const BLOCK_BYTES = 16; // 8 of opacity, and 8 of color
+const COLOR_BYTES = 8; // of each block
+const OPACITY_BYTES = 8; // before them, if the image has transparency
+const OPAQUE = 255;
+// How it is compressed, the bits of its opacity, the kind of compression, and whether it has the smaller sizes.
+const DXT5 = [2, 8, 7, 1];
+const DXT1 = [2, 0, 0, 1];
 const SPREAD_STEPS = 4; // pixels that the color goes on out of the drawing, so that its edge is not dark
 
 /** The image at half its size. A pixel counts for its color as much as it is seen. */
@@ -103,9 +108,10 @@ function writeOpacity(block, out, at) {
     out.writeUIntLE(Number(bits), at + 2, 6);
 }
 
-function compress({ width, height, pixels }) {
+function compress({ width, height, pixels }, isOpaque) {
     const [columns, rows] = [Math.ceil(width / BLOCK), Math.ceil(height / BLOCK)];
-    const out = Buffer.alloc(columns * rows * BLOCK_BYTES);
+    const blockBytes = isOpaque ? COLOR_BYTES : OPACITY_BYTES + COLOR_BYTES;
+    const out = Buffer.alloc(columns * rows * blockBytes);
     for (let i = 0; i < columns * rows; i++) {
         const [left, top] = [(i % columns) * BLOCK, Math.floor(i / columns) * BLOCK];
         const block = Array.from({ length: BLOCK * BLOCK }, (_, j) => {
@@ -114,23 +120,26 @@ function compress({ width, height, pixels }) {
             const from = (y * width + x) * CHANNELS;
             return [...pixels.subarray(from, from + CHANNELS)];
         });
-        writeOpacity(block, out, i * BLOCK_BYTES);
-        writeColors(block, out, i * BLOCK_BYTES + BLOCK_BYTES / 2);
+        if (!isOpaque) {
+            writeOpacity(block, out, i * blockBytes);
+        }
+        writeColors(block, out, (i + 1) * blockBytes - COLOR_BYTES);
     }
     return out;
 }
 
 /** An image, as { width, height, pixels }, as the bytes of a BLP2. */
 export function toBlp(image) {
+    const isOpaque = image.pixels.every((value, i) => i % CHANNELS !== CHANNELS - 1 || value === OPAQUE);
     const sizes = [image];
     while (sizes.at(-1).width > 1 || sizes.at(-1).height > 1) {
         sizes.push(halve(sizes.at(-1)));
     }
-    const parts = sizes.map((size) => compress(spreadColor(size)));
+    const parts = sizes.map((size) => compress(spreadColor(size), isOpaque));
     const header = Buffer.alloc(BLP_HEADER);
     header.write('BLP2', 'latin1');
     header.writeUInt32LE(1, 4);
-    header.set([2, 8, 7, 1], 8); // compressed, with 8 bits of opacity as DXT5, and with the smaller sizes
+    header.set(isOpaque ? DXT1 : DXT5, 8);
     header.writeUInt32LE(image.width, 12);
     header.writeUInt32LE(image.height, 16);
     let offset = BLP_HEADER;

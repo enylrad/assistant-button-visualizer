@@ -1,11 +1,6 @@
-// Draws the masks that give the icon its shape, and writes them to Media/. Run with npm run art after changing one.
+// Draws the masks that give the icon its shape.
 // The game reads a mask from its opacity: what is opaque is seen. The square needs none.
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CHANNELS, toBlp } from './blp.mjs';
-
-export const MEDIA_FOLDER = fileURLToPath(new URL('../../Media/', import.meta.url));
+import { CHANNELS } from './blp.mjs';
 
 const SIDE = 128; // pixels, the largest that the player can choose for the icon
 const RADIUS = SIDE / 2 - 1; // a pixel stays free, so that the edge is not cut
@@ -42,10 +37,4 @@ export function draw(getOpacity) {
         }
     }
     return { width: SIDE, height: SIDE, pixels };
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-    for (const [name, getOpacity] of Object.entries(SHAPES)) {
-        writeFileSync(join(MEDIA_FOLDER, `${name}.blp`), toBlp(draw(getOpacity)));
-    }
 }

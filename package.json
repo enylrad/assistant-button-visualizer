@@ -11,7 +11,7 @@
     "check:release": "node tools/checks/release.mjs",
     "test:core": "node --test \"tests/*.test.mjs\"",
     "test:tooling": "node --test \"tooling/**/*.test.ts\" \"tools/**/*.test.mjs\"",
-    "art": "node tools/art/masks.mjs",
+    "art": "node tools/art/images.mjs",
     "check": "npm run lint && npm run format:check && npm run check:toc && npm run check:locales && npm run check:release && npm run test:tooling && npm run test:core"
   },
   "devDependencies": {
