@@ -45,5 +45,6 @@ UI\Form.lua
 UI\Preview.lua
 UI\ProfileList.lua
 UI\Window.lua
+UI\Editor.lua
 
 AssistantButtonVisualizer.lua

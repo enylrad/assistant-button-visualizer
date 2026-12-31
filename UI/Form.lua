@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Form
     Options one under another, drawn with the pieces of Controls. Each tab of the
-    window is one. What the look of the button has is said here, and the rest by
-    who makes the form.
+    window is one, and so is the small one beside the button. What the look of the
+    button has is said here, and the rest by who makes the form.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -15,6 +15,7 @@ local L = ns.L
 
 local HEADING_HEIGHT, GROUP_MARGIN, LINE_MARGIN = 20, 10, 6
 local TILE_ICON_SIZE = 40
+local COMPACT_ICON_SIZE = 26
 local STYLE_ICON_SIZES = { DISCREET = 28, CLASSIC = 40, LARGE = 50 } -- they say which one is larger
 
 local Form = {}
@@ -22,8 +23,10 @@ Form.__index = Form
 ns.Form = Form
 
 --- Creates an empty one. Its frame grows as things are added.
-function Form.Create(parent, width)
-    local self = setmetatable({ width = width, height = 0, iconSize = TILE_ICON_SIZE, controls = {} }, Form)
+--- @param isCompact boolean|nil whether the choices are small, with the name of each one under the mouse
+function Form.Create(parent, width, isCompact)
+    local self = setmetatable({ width = width, height = 0, isCompact = isCompact, controls = {} }, Form)
+    self.iconSize = isCompact and COMPACT_ICON_SIZE or TILE_ICON_SIZE
     self.frame = CreateFrame("Frame", nil, parent)
     self.frame:SetSize(width, 1)
     return self
@@ -78,7 +81,7 @@ function Form:AddTiles(option, getChosen, choose, getPicture, isDead)
             picture = getPicture(value),
         }
     end
-    self:Add(Controls.CreateTiles(self.frame, self.width, choices))
+    self:Add(Controls.CreateTiles(self.frame, self.width, choices, self.isCompact))
 end
 
 --- Returns what to do after the player changes something.
@@ -157,6 +160,9 @@ function Form:AddStyles(onChoose)
         end
         Styles.Apply(style)
     end, function(style)
+        if self.isCompact then
+            return nil -- so small, all of them would look alike
+        end
         return {
             draw = function(look)
                 look:Apply(Styles.LOOKS[style], STYLE_ICON_SIZES[style])

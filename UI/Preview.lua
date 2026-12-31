@@ -30,6 +30,7 @@ Preview.__index = Preview
 ns.Preview = Preview
 
 Preview.WIDTH = STAGE_SIZE
+Preview.SPELL = SPELLS[1] -- for a picture of the button somewhere else
 
 function Preview:CreateStage()
     local stage = CreateFrame("Frame", nil, self.frame)

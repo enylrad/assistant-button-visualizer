@@ -37,6 +37,7 @@ for _, name in ipairs({
     "SetHorizTile",
     "SetJustifyH",
     "SetMaxLines",
+    "SetMotionScriptsWhileDisabled",
     "SetMovable",
     "SetOrder",
     "SetSize",
@@ -168,6 +169,11 @@ function methods.GetHeight()
     return 1
 end
 
+--- Where a frame is comes from who made it: nothing is laid out here.
+function methods.GetCenter(self)
+    return unpack(self.center or { 960, 540 })
+end
+
 function methods.GetWidth()
     return 1
 end
@@ -231,6 +237,10 @@ function _G.CreateFrame(_, name, parent, template)
 end
 
 _G.UIParent = NewWidget()
+function _G.UIParent.GetWidth()
+    return 1920
+end
+
 _G.UISpecialFrames = {}
 _G.tinsert = table.insert
 
@@ -241,6 +251,19 @@ _G.EventRegistry = {
         gameCallbacks[name] = run
     end,
 }
+
+_G.GameTooltip = NewWidget()
+function _G.GameTooltip.SetOwner() end
+
+_G.EditModeManagerFrame = { SelectSystem = function() end }
+
+function _G.hooksecurefunc(object, name, run)
+    local original = object[name]
+    object[name] = function(...)
+        original(...)
+        run(...)
+    end
+end
 
 --- Enters or leaves the Edit Mode of the game.
 function interface.setEditMode(isEditing)
@@ -304,6 +327,29 @@ end
 function interface.press(text)
     assert(interface.canPress(text), text .. " is dimmed")
     FindButton(text).scripts.OnClick()
+end
+
+--- Returns the button that says that under the mouse.
+local function FindPicture(name)
+    for _, frame in ipairs(frames) do
+        if frame.scripts.OnEnter and IsSeen(frame) then
+            frame.scripts.OnEnter(frame)
+            if _G.GameTooltip.text == name then
+                return frame
+            end
+        end
+    end
+    error("there is no picture called " .. name)
+end
+
+--- Clicks a picture that only says its name under the mouse. Returns false if it is dimmed.
+function interface.pressPicture(name)
+    local picture = FindPicture(name)
+    if picture.isDimmed then
+        return false
+    end
+    picture.scripts.OnClick()
+    return true
 end
 
 --- Clicks a button of the line that says something, such as the one of a profile.
@@ -401,6 +447,13 @@ function interface.pick(...)
     assert(button.hasMouse, "the game does not let a frame without the mouse be dragged")
     button.scripts.OnDragStart(button)
     button.place = { ... }
+end
+
+--- Clicks the button where it is, without moving it.
+function interface.touch()
+    local button = _G.AssistantButtonVisualizerFrame
+    assert(button.hasMouse, "the click goes through it")
+    button.scripts.OnMouseUp(button, "LeftButton")
 end
 
 --- Leaves the button in another place, as a player who drags it.

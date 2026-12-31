@@ -18,6 +18,7 @@ local EDGE_WIDTH = 1
 local TILE_MARGIN = 5
 local PICTURE_SIZE = 50
 local TILE_HEIGHT = 76
+local COMPACT_HEIGHT, COMPACT_TEXT_HEIGHT = 40, 26
 local CHIP_HEIGHT, CHIP_PADDING, CHIP_MARGIN = 24, 20, 5
 local CHECK_HEIGHT, CHECK_MARGIN, CHECK_ICON_SIZE = 62, 8, 30
 local CHECK_NAME_RISE = 2 -- from the middle of the line
@@ -197,22 +198,48 @@ local function AddPictures(line, pictures, refresh)
     end
 end
 
+--- Shows a text beside a frame while the mouse is on it, also if it cannot be clicked.
+local function AddTooltip(button, textKey)
+    button:SetMotionScriptsWhileDisabled(true)
+    button:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(button, "ANCHOR_TOP")
+        GameTooltip:SetText(L[textKey])
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+end
+
 --- Creates a line of choices with a picture each, as wide as `width` between all of them.
---- @param choices table a list of what CreateChoice takes, each one with its `picture`: see CreatePicture
-function Controls.CreateTiles(parent, width, choices)
+--- @param choices table a list of what CreateChoice takes, each one with its `picture`: see CreatePicture. Without one,
+---   it is only its text
+--- @param isCompact boolean|nil whether the text of the ones with a picture is only seen under the mouse
+function Controls.CreateTiles(parent, width, choices, isCompact)
     local line = CreateFrame("Frame", nil, parent)
-    line:SetSize(width, TILE_HEIGHT)
+    local compactHeight = choices[1].picture and COMPACT_HEIGHT or COMPACT_TEXT_HEIGHT
+    local height = isCompact and compactHeight or TILE_HEIGHT
+    line:SetSize(width, height)
     local tileWidth = (width - (#choices - 1) * TILE_MARGIN) / #choices
     local tiles, pictures = {}, {}
     for i, choice in ipairs(choices) do
         local tile = Controls.CreateChoice(line, choice)
-        tile:SetSize(tileWidth, TILE_HEIGHT)
+        tile:SetSize(tileWidth, height)
         tile:SetPoint("LEFT", (i - 1) * (tileWidth + TILE_MARGIN), 0)
-        tile.label:ClearAllPoints()
-        tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
-        local picture = Controls.CreatePicture(tile, choice.picture)
-        picture:SetPoint("CENTER", tile, "TOP", 0, -(TILE_MARGIN + PICTURE_SIZE / 2))
-        tiles[i], pictures[i] = tile, picture
+        tiles[i] = tile
+        if choice.picture then
+            local picture = Controls.CreatePicture(tile, choice.picture)
+            pictures[i] = picture
+            if isCompact then
+                picture:SetPoint("CENTER")
+                tile.label:Hide()
+                AddTooltip(tile, choice.text)
+            else
+                picture:SetPoint("CENTER", tile, "TOP", 0, -(TILE_MARGIN + PICTURE_SIZE / 2))
+                tile.label:ClearAllPoints()
+                tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
+            end
+        end
     end
     AddPictures(line, pictures, function()
         for _, tile in ipairs(tiles) do

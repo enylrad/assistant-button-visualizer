@@ -21,12 +21,13 @@ globals = {
 read_globals = {
     "C_AssistedCombat", "C_SpecializationInfo", "C_Spell", "C_Timer", "ClearCursor", "CreateDataProvider",
     "CreateFrame", "CreateScrollBoxListLinearView", "CreateSettingsButtonInitializer",
-    "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "EventRegistry", "GetActionInfo", "GetCVar",
-    "GetLocale", "GetRealmName", "GetTime", "HideUIPanel", "InCombatLockdown", "IsInInstance", "IsMounted",
-    "MinimalSliderWithSteppersMixin", "PickupAction", "ReloadUI", "ScrollBoxConstants", "ScrollUtil", "Settings",
-    "SettingsPanel", "StaticPopup_AddDefinition", "StaticPopup_Hide", "StaticPopup_Show", "UIFrameFade",
-    "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat", "UnitCanAttack", "UnitExists",
-    "UnitIsDeadOrGhost", "UnitName", "issecretvalue", "strtrim", "tContains", "tinsert", "wipe",
+    "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME", "EditModeManagerFrame", "EventRegistry",
+    "GameTooltip", "GetActionInfo", "GetCVar", "GetLocale", "GetRealmName", "GetTime", "HideUIPanel",
+    "InCombatLockdown", "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction", "ReloadUI",
+    "ScrollBoxConstants", "ScrollUtil", "Settings", "SettingsPanel", "StaticPopup_AddDefinition", "StaticPopup_Hide",
+    "StaticPopup_Show", "UIFrameFade", "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat",
+    "UnitCanAttack", "UnitExists", "UnitIsDeadOrGhost", "UnitName", "hooksecurefunc", "issecretvalue", "strtrim",
+    "tContains", "tinsert", "wipe",
 }
 
 -- Translated texts are one string per line, however long.
