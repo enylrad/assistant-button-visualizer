@@ -10,6 +10,7 @@ local Controls = ns.Controls
 local Database = ns.Database
 local Dialogs = ns.Dialogs
 local Options = ns.Options
+local Skin = ns.Skin
 local L = ns.L
 
 local ProfileList = {}
@@ -18,7 +19,6 @@ ns.ProfileList = ProfileList
 local ROW_HEIGHT, ROW_MARGIN = 62, 6
 local SCROLL_BAR_MARGIN, SCROLL_BAR_WIDTH = 6, 8 -- the width is the one that the game gives it
 local MARGIN = 8
-local PICTURE_ROOM = 50
 local PICTURE_SCALE = 0.55 -- of the size of the button, so that the largest ones are seen larger here too
 local SMALLEST_PICTURE = 24
 local BUTTON_MARGIN = 4
@@ -28,16 +28,16 @@ local NAME_LINES = 2 -- the one of a specialization has also the character and t
 --- Creates what a row has. The game uses the same row for one profile and for another while the list scrolls, so
 --- everything asks for row.name.
 local function CreateRow(row, width)
-    local paint = Controls.Dress(row)
+    local mark = Skin.DressRow(row)
     row.picture = Controls.CreatePicture(row, {
         draw = function(look)
-            local size = ns.Clamp(row.profile.size * PICTURE_SCALE, SMALLEST_PICTURE, PICTURE_ROOM)
+            local size = ns.Clamp(row.profile.size * PICTURE_SCALE, SMALLEST_PICTURE, Skin.SLOT_ROOM)
             look:Apply(row.profile, size)
         end,
     })
-    row.picture:SetPoint("CENTER", row, "LEFT", MARGIN + PICTURE_ROOM / 2, 0)
+    row.picture:SetPoint("LEFT", MARGIN, 0)
 
-    local textLeft = PICTURE_ROOM + 2 * MARGIN
+    local textLeft = Skin.SLOT_SIZE + 2 * MARGIN
     local textWidth = width - textLeft - BUTTONS_ROOM - MARGIN
     local name = Controls.CreateText(row, "GameFontHighlight")
     name:SetPoint("BOTTOMLEFT", row, "LEFT", textLeft, 0)
@@ -62,7 +62,8 @@ local function CreateRow(row, width)
         local isActive = row.name == Database.activeProfile
         local canDelete = tContains(Database:GetDeletableProfiles(), row.name)
         local shape = L[Options.PROFILE.shape.textPrefix .. row.profile.shape]
-        paint(isActive)
+        mark:SetShown(isActive)
+        row.picture.mark:SetShown(isActive)
         row.picture.Refresh()
         name:SetText(Dialogs.DescribeProfile(row.name))
         detail:SetText(

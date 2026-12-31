@@ -16,6 +16,7 @@ local L = ns.L
 local FORM_WIDTH, FORM_HEIGHT = 416, 442
 local MARGIN = 16
 local FOOTER_HEIGHT = 32
+local INSET_PADDING, INSET_FOOTER_MARGIN = 8, 4 -- of the sunken panel around the form
 local REASON_HEIGHT = 14
 local BUTTON_MARGIN = 6
 local TAB_TOP, TAB_MARGIN = 2, 2
@@ -243,6 +244,9 @@ function Panel.Create(parent, leave)
     local self = setmetatable({ tabs = {} }, Panel)
     self.frame = CreateFrame("Frame", nil, parent)
     self.frame:SetSize(Panel.WIDTH, Panel.HEIGHT)
+    local inset = ns.Skin.CreateInset(self.frame)
+    inset:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", -FORM_WIDTH - INSET_PADDING, INSET_PADDING)
+    inset:SetPoint("BOTTOMRIGHT", INSET_PADDING, FOOTER_HEIGHT - INSET_FOOTER_MARGIN)
     for i, description in ipairs(TABS) do
         self.tabs[i] = self:CreateTab(description, i > 1 and self.tabs[i - 1].button)
     end

@@ -76,6 +76,16 @@ test("a picture gives the button its look, and the page of the game says so", fu
     equal({ interface.readRow("Style"), interface.readRow("Shape") }, { "Style | Custom", "Shape | Circle" })
 end)
 
+test("what is chosen is lit, and what was before is not", function()
+    local interface = Open({ shape = "square" })
+    equal({ interface.isMarked("Square"), interface.isMarked("Circle") }, { true, false })
+    equal({ interface.isMarked("In combat"), interface.isMarked("Mounted") }, { true, false })
+    interface.press("Circle")
+    interface.press("Mounted")
+    equal({ interface.isMarked("Square"), interface.isMarked("Circle") }, { false, true })
+    equal({ interface.isMarked("In combat"), interface.isMarked("Mounted") }, { false, true })
+end)
+
 test("a border that the shape cannot have cannot be chosen, and the window says why", function()
     local interface, ns = Open()
     interface.press("Action button")

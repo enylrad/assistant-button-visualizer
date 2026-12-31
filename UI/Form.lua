@@ -11,12 +11,11 @@ local Controls = ns.Controls
 local Database = ns.Database
 local Options = ns.Options
 local Styles = ns.Styles
-local L = ns.L
 
-local HEADING_HEIGHT, GROUP_MARGIN, LINE_MARGIN = 20, 10, 6
-local TILE_ICON_SIZE = 40
+local GROUP_MARGIN, LINE_MARGIN = 10, 6
+local TILE_ICON_SIZE = 36
 local COMPACT_ICON_SIZE = 26
-local STYLE_ICON_SIZES = { DISCREET = 28, CLASSIC = 40, LARGE = 50 } -- they say which one is larger
+local STYLE_ICON_SIZES = { DISCREET = 26, CLASSIC = 36, LARGE = ns.Skin.SLOT_ROOM } -- they say which one is larger
 
 local Form = {}
 Form.__index = Form
@@ -55,9 +54,7 @@ end
 
 function Form:AddHeading(textKey)
     self:AddSpace(self.height > 0 and GROUP_MARGIN or 0)
-    self:AddText("GameFontNormal", HEADING_HEIGHT, function()
-        return L[textKey]
-    end)
+    self:Add(Controls.CreateHeading(self.frame, self.width, textKey))
 end
 
 --- Adds a drawn choice for each value of an option.
