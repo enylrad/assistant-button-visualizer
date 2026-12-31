@@ -1,6 +1,6 @@
 # The same checks as the hooks (.githooks), on a clean machine, for every pull request and on the protected branches.
 # It also packages the addon as a release would, without publishing it, and keeps the zip so that it can be tried in
-# the game.
+# the game before a version is tagged.
 #
 # `checks` is the status check the rulesets of develop and main (.github/rulesets) require before a merge.
 name: CI
@@ -13,6 +13,8 @@ on:
     types: [opened, synchronize, reopened, edited, closed]
   push:
     branches: [develop, main]
+  # The release runs these same checks on the tag before it publishes.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -76,6 +78,8 @@ jobs:
       - run: npm ci
       - name: Every check
         run: npm run check
+      - name: Keep only the notes of this version
+        run: node tools/release-notes.mjs
       # -d packages without uploading anywhere, so it needs no secret and is safe on a pull request from a fork.
       - name: Package the addon, without publishing
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
