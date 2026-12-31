@@ -76,10 +76,10 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
-Media/    the masks that give the icon its shape, made by npm run art
+Media/    the icon of the addon and the masks that give shape to the one of the spell, written by npm run art
 UI/       the button, how it is moved, and the page of the options
 tests/    the tests of the addon, and the made-up game they run against
-tools/    linking into the game, setup, the masks, and the checks of npm run check
+tools/    linking into the game, setup, the images, and the checks of npm run check
 tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.md), what the game answered and how good
           the proof is (KNOWLEDGE.md), what is still to be done (ROADMAP.md), and the description of the addon on
@@ -90,3 +90,5 @@ docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.
 
 GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for
 the GNU GPL v3 they build on.
+
+The icon of the addon was made for it with Gemini, an image generator. It copies no art of the game.
