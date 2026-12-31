@@ -2,10 +2,10 @@
     AssistantButtonVisualizer - Mover
     Lets the player place the button, even when it is locked or hidden.
 
-    - Retail and Forever: entering the game's Edit Mode turns the mover on and
-      leaving it turns it off, like the default frames.
-    - Every client: /abv move or the "Move" button in the options. Right click
-      the button, press Escape or run the command again to finish.
+    - Entering the game's Edit Mode turns the mover on and leaving it turns it
+      off, like the default frames.
+    - So does /abv move, or the "Move" button in the options. Right click the
+      button, press Escape or run the command again to finish.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,20 +79,13 @@ function Mover:Toggle()
     end
 end
 
---- Returns true when the client has the Edit Mode the mover follows.
-function Mover:HasEditMode()
-    return EventRegistry ~= nil and EditModeManagerFrame ~= nil
-end
-
 function Mover:OnLogin()
-    if self:HasEditMode() then
-        EventRegistry:RegisterCallback("EditMode.Enter", function()
-            self:Start(true)
-        end, self)
-        EventRegistry:RegisterCallback("EditMode.Exit", function()
-            self:Stop()
-        end, self)
-    end
+    EventRegistry:RegisterCallback("EditMode.Enter", function()
+        self:Start(true)
+    end, self)
+    EventRegistry:RegisterCallback("EditMode.Exit", function()
+        self:Stop()
+    end, self)
     ns:RegisterMessage("ABV_LOCALE_CHANGED", function()
         if self.active and not self.fromEditMode then
             hint:SetText(L["MOVER_HINT"])

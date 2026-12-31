@@ -105,12 +105,6 @@ test("without a suggestion it stays in gray for who wants it always there", func
     equal(interface.button().isGray, true)
 end)
 
-test("a client without the suggestions shows nothing", function()
-    _G.C_AssistedCombat = nil
-    Login({ hideWithoutSuggestion = false })
-    equal(IsSeen(), false)
-end)
-
 --------------------------------------------------------------------------------
 -- How it is seen
 --------------------------------------------------------------------------------

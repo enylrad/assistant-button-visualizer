@@ -1,17 +1,11 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Client
-    Hides the API differences between game flavors behind a small interface.
+    The only place that reads the game: the character, the suggestion, the
+    spells and the action slots.
 
-    Supported flavors:
-      retail   Midnight and later (mainline client, 12.x)
-      forever  WoW: Forever ("Camelot"): runs the mainline UI and API but
-               reports a 1.x build and the mainline WOW_PROJECT_ID
-      era      Classic Era / Anniversary realms (legacy classic API)
-      classic  Classic progression realms (TBC, Mists...)
-
-    Some combat values may come back as "secret" values on Midnight, which
-    addon code can hand to widgets but cannot compare. Rule of thumb: always
-    probe for an API instead of branching on the flavor.
+    In combat the game may answer with secret values. They can be handed to a
+    widget or to another function of the game, but comparing or testing one is
+    an error. What may be secret says so here; the rest is safe to use.
 ------------------------------------------------------------------------------]]
 
 local ADDON_NAME, ns = ...
@@ -19,190 +13,113 @@ local ADDON_NAME, ns = ...
 local Client = {}
 ns.Client = Client
 
---------------------------------------------------------------------------------
--- Flavor detection
---------------------------------------------------------------------------------
+-- The Assistant Button itself, for when the game does not say which spell it is.
+local ASSISTANT_SPELL = 1229376
 
-local _, _, _, interfaceVersion = GetBuildInfo()
-Client.interfaceVersion = interfaceVersion or 0
-
-local function DetectFlavor()
-    local projectID = WOW_PROJECT_ID
-    local foreverID = _G.WOW_PROJECT_CAMELOT or _G.WOW_PROJECT_FOREVER
-    if foreverID and projectID == foreverID then
-        return "forever"
-    end
-    if projectID == WOW_PROJECT_MAINLINE then
-        -- Forever shares the mainline project id but ships a 1.x build.
-        if Client.interfaceVersion < 20000 then
-            return "forever"
-        end
-        return "retail"
-    end
-    if WOW_PROJECT_CLASSIC and projectID == WOW_PROJECT_CLASSIC then
-        return "era"
-    end
-    return "classic"
+--- Returns true when the game hides the value from addon code.
+function Client.IsSecret(value)
+    return issecretvalue(value)
 end
-
-Client.flavor = DetectFlavor()
-Client.isMainlineAPI = Client.flavor == "retail" or Client.flavor == "forever"
-
---------------------------------------------------------------------------------
--- Generic helpers
---------------------------------------------------------------------------------
 
 --- Reads a TOC metadata field of this addon.
 function Client.GetAddOnMetadata(field)
-    local getter = (C_AddOns and C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
-    return getter and getter(ADDON_NAME, field)
+    return C_AddOns.GetAddOnMetadata(ADDON_NAME, field)
 end
 
---- Returns true when the client hides the value from addon code. Secret values
---- can be handed to widgets but cannot be compared or tested.
-function Client.IsSecret(value)
-    return _G.issecretvalue ~= nil and _G.issecretvalue(value) == true
-end
+--------------------------------------------------------------------------------
+-- Character
+--------------------------------------------------------------------------------
 
 --- Returns true while combat restrictions apply to protected actions.
 function Client.InCombatLockdown()
-    return InCombatLockdown() == true
+    return InCombatLockdown()
 end
 
 --- Returns a key that identifies the character: "Name-Realm".
 function Client.GetCharacterKey()
-    local name = UnitName("player") or "?"
-    local realm = GetRealmName and GetRealmName() or ""
-    return name .. "-" .. realm
+    return UnitName("player") .. "-" .. GetRealmName()
 end
 
---- Returns the name of the active specialization, or nil on clients without
---- specializations (Vanilla and TBC).
+--- Returns the name of the active specialization, its number when it has no
+--- name, or nil for a character without one.
 function Client.GetSpecName()
-    if not GetSpecialization then
-        return nil
-    end
-    local index = GetSpecialization()
+    local index = C_SpecializationInfo.GetSpecialization()
     if not index then
         return nil
     end
-    if GetSpecializationInfo then
-        local _, name = GetSpecializationInfo(index)
-        if name and name ~= "" then
-            return name
-        end
+    local _, name = C_SpecializationInfo.GetSpecializationInfo(index)
+    if name and name ~= "" then
+        return name
     end
     return tostring(index)
 end
 
 --------------------------------------------------------------------------------
--- Assisted combat
+-- Suggestion
 --------------------------------------------------------------------------------
 
-local AssistedCombat = C_AssistedCombat
-
---- Returns true when the client offers the assisted combat suggestions.
-function Client.HasAssistedCombat()
-    return AssistedCombat ~= nil and AssistedCombat.GetNextCastSpell ~= nil
+--- Calls a function of the game that is asked about ten times per second in
+--- combat, where an error would repeat just as often. Returns its first two
+--- answers, or nothing if it failed.
+local function Ask(read, ...)
+    local ok, first, second = pcall(read, ...)
+    if ok then
+        return first, second
+    end
 end
 
---- Returns the spell the assisted combat system suggests casting next. The
---- value may be secret: it can only be handed to the spell functions below.
+--- Returns the spell the assisted combat system suggests casting next, or nil.
+--- It may be secret.
 function Client.GetNextCastSpell()
-    if not Client.HasAssistedCombat() then
-        return nil
-    end
-    local ok, spellID = pcall(AssistedCombat.GetNextCastSpell, false)
-    if ok then
-        return spellID
-    end
-    return nil
+    local checkForVisibleButton = false
+    return (Ask(C_AssistedCombat.GetNextCastSpell, checkForVisibleButton))
 end
 
 --- Returns the id of the Assistant Button spell itself.
 function Client.GetAssistantSpell()
-    local spellID = AssistedCombat and AssistedCombat.GetActionSpell and AssistedCombat.GetActionSpell()
-    if spellID and not Client.IsSecret(spellID) then
-        return spellID
+    local spellID = C_AssistedCombat.GetActionSpell()
+    if Client.IsSecret(spellID) or not spellID then
+        return ASSISTANT_SPELL
     end
-    return 1229376
+    return spellID
 end
 
---------------------------------------------------------------------------------
--- Spells
---------------------------------------------------------------------------------
-
-local getSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or _G.GetSpellTexture
-local isSpellInRange = C_Spell and C_Spell.IsSpellInRange
-local isUsableSpell = (C_Spell and C_Spell.IsSpellUsable) or _G.IsUsableSpell
-
---- Returns the icon of a spell.
+--- Returns the icon of a spell. It may be secret.
 function Client.GetSpellTexture(spellID)
-    if not getSpellTexture then
-        return nil
-    end
-    local ok, texture = pcall(getSpellTexture, spellID)
-    if ok then
-        return texture
-    end
-    return nil
+    return (Ask(C_Spell.GetSpellTexture, spellID))
 end
 
 --- Returns true, false or nil (no range to check) for a spell on the target.
 --- Secret values are reported as nil, so the button is never tinted wrongly.
 function Client.IsSpellInRange(spellID)
-    local ok, inRange
-    if isSpellInRange then
-        ok, inRange = pcall(isSpellInRange, spellID, "target")
-    elseif _G.IsSpellInRange and GetSpellInfo then
-        -- Classic clients check the range by name and answer 1, 0 or nil.
-        local name = GetSpellInfo(spellID)
-        if not name then
-            return nil
-        end
-        ok, inRange = pcall(_G.IsSpellInRange, name, "target")
-    else
+    local inRange = Ask(C_Spell.IsSpellInRange, spellID, "target")
+    if Client.IsSecret(inRange) then
         return nil
     end
-    if not ok or Client.IsSecret(inRange) or inRange == nil then
-        return nil
-    end
-    return inRange == true or inRange == 1
+    return inRange
 end
 
 --- Returns usable, notEnoughPower for a spell. Unknown or secret values are
 --- reported as usable.
 function Client.IsSpellUsable(spellID)
-    if not isUsableSpell then
+    local usable, noPower = Ask(C_Spell.IsSpellUsable, spellID)
+    if Client.IsSecret(usable) or Client.IsSecret(noPower) or usable == nil then
         return true, false
     end
-    local ok, usable, noPower = pcall(isUsableSpell, spellID)
-    if not ok or Client.IsSecret(usable) or Client.IsSecret(noPower) then
-        return true, false
-    end
-    return usable and true or false, noPower and true or false
+    return usable, noPower
 end
 
 --------------------------------------------------------------------------------
 -- Action slots (only used to clean up the slot of 1.x)
 --------------------------------------------------------------------------------
 
-local ActionBar = C_ActionBar or {}
-local getActionInfo = ActionBar.GetActionInfo or _G.GetActionInfo
-local pickupAction = ActionBar.PickupAction or _G.PickupAction
-
 --- Returns the type and id of what an action slot holds ("spell", 1229376).
 function Client.GetActionInfo(slot)
-    if not getActionInfo then
-        return nil
-    end
-    return getActionInfo(slot)
+    return GetActionInfo(slot)
 end
 
 --- Empties an action slot. Must not be called in combat.
 function Client.ClearAction(slot)
-    if pickupAction then
-        pickupAction(slot)
-        ClearCursor()
-    end
+    PickupAction(slot)
+    ClearCursor()
 end

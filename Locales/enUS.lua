@@ -8,7 +8,6 @@ ns.Locales = ns.Locales or {}
 
 ns.Locales.enUS = {
     -- General
-    API_MISSING = "this client has no assisted combat suggestions, so there is nothing to show.",
     CLEARED_OLD_SLOT = "removed the Assistant Button spell from action slot |cffffd200%d|r; it is not needed any more.",
     POSITION_RESET = "button moved back to the center of the screen.",
     PROFILE_COPIED = "copied the profile |cffffd200%s|r.",

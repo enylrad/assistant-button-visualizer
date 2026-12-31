@@ -17,8 +17,8 @@
     Each character picks how its profile is chosen (mode):
       account    one profile shared by every character ("Default")
       character  one profile per character ("Name-Realm")
-      spec       one profile per specialization ("Name-Realm - Spec"); clients
-                 without specializations use the character profile
+      spec       one profile per specialization ("Name-Realm - Spec"); a
+                 character without one uses the character profile
 
     Versions before 2.0 kept one set of settings (and up to 1.1.x at the top
     level of the table); they become the "Default" profile.

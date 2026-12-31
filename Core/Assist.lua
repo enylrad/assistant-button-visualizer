@@ -19,11 +19,6 @@ local LOGIN_DELAY = 2 -- the action bars are not ready right at login
 -- Slot of 1.x waiting for combat to end before it is emptied.
 local pendingClear = nil
 
---- Returns true when the client offers the assisted combat suggestions.
-function Assist:IsAvailable()
-    return Client.HasAssistedCombat()
-end
-
 --- Seconds between two reads of the suggestion. Follows the client setting
 --- that paces the Assistant Button itself, when there is one.
 function Assist:GetInterval()
@@ -68,11 +63,6 @@ end
 --------------------------------------------------------------------------------
 
 function Assist:OnLogin()
-    if not self:IsAvailable() then
-        ns:Print(L["API_MISSING"])
-        return
-    end
-
     local legacySlot = ns.Database.legacySlot
     if legacySlot then
         ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()

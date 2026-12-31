@@ -221,14 +221,11 @@ function Options:BuildPanel(panel)
     end)
     widgets.center:SetPoint("LEFT", widgets.move, "RIGHT", 10, 0)
     y = y - 28
-    if Mover:HasEditMode() then
-        local editModeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_EDIT_MODE_HELP")
-        editModeHelp:SetPoint("TOPLEFT", x, y)
-        editModeHelp:SetWidth(CONTENT_WIDTH)
-        editModeHelp:SetWordWrap(true)
-        y = y - 24
-    end
-    y = y - 12
+    local editModeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_EDIT_MODE_HELP")
+    editModeHelp:SetPoint("TOPLEFT", x, y)
+    editModeHelp:SetWidth(CONTENT_WIDTH)
+    editModeHelp:SetWordWrap(true)
+    y = y - 36
 
     ------------------------------------------------------------------ Language
     Header("SECTION_LANGUAGE")

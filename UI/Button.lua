@@ -62,11 +62,8 @@ local icon = frame:CreateTexture(nil, "ARTWORK")
 icon:SetAllPoints()
 frame.icon = icon
 
---- Creates a mask that covers `texture`, or nil on clients without masks.
+--- Creates a mask that covers `texture`.
 local function CreateMask(texture)
-    if not frame.CreateMaskTexture then
-        return nil
-    end
     local mask = frame:CreateMaskTexture()
     mask:SetAllPoints(texture)
     return mask
@@ -225,17 +222,11 @@ local function TargetAlpha()
     return inCombat and settings.alphaCombat or settings.alphaOutOfCombat
 end
 
-local function StopFade()
-    if UIFrameFadeRemoveFrame then
-        UIFrameFadeRemoveFrame(frame)
-    end
-end
-
 --- Fades the button to `alpha`, then hides it when `hide` is set.
 local function FadeTo(alpha, hide)
-    StopFade()
+    UIFrameFadeRemoveFrame(frame)
     local duration = Button.moving and 0 or ns.settings.fade
-    if duration <= 0 or not UIFrameFade then
+    if duration <= 0 then
         frame:SetAlpha(alpha)
         if hide then
             frame:Hide()
@@ -277,7 +268,7 @@ end
 
 --- Evaluates every rule and shows the button accordingly.
 function Button:Update()
-    if not self:IsAllowed() or not (self.moving or Assist:IsAvailable()) then
+    if not self:IsAllowed() then
         self.poller:Hide()
         SetShown(false)
         return
@@ -315,9 +306,6 @@ end
 
 --- Puts a mask with the given file on a texture, or takes it off (nil).
 local function SetMask(texture, mask, file)
-    if not mask then
-        return
-    end
     if texture.maskFile then
         texture:RemoveMaskTexture(mask)
         texture.maskFile = nil
@@ -341,8 +329,7 @@ function Button:ApplyStyle()
         icon:SetTexCoord(0, 1, 0, 1)
     end
 
-    -- Without mask support every shape falls back to the square.
-    local shape = iconMask and settings.shape or "square"
+    local shape = settings.shape
     local maskFile = SHAPE_MASKS[shape]
     SetMask(icon, iconMask, maskFile)
     SetMask(background, backgroundMask, maskFile)
