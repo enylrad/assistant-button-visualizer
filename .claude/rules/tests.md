@@ -2,6 +2,7 @@
 paths:
   - "tests/**"
   - "Core/**"
+  - "UI/**"
 ---
 
 # Writing tests
@@ -14,13 +15,18 @@ made-up answers.
 `npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one. A file starts with
 `local suite = ...` and gets from it `test`, `equal`, `load` (the addon, before any event), `login` (with the saved
 variables given), `relog` (with the ones there are) and `game`, which is `tests/game.lua`: the client and its events.
-When `Core/` starts using another API of the game, its answer is added there as the client gives it, read in the
+When the addon starts using another API of the game, its answer is added there as the client gives it, read in the
 `live` branch of `Gethe/wow-ui-source` or seen in the game.
+
+Of `UI/` only the button is loaded, and only when a test asks for it with `suite.useInterface()`, which gives the
+made-up interface of `tests/widgets.lua`. It draws nothing, so it never says how anything looks. A method of a widget
+that is not there is an error: it is added after reading in the source of the client that it exists.
 
 | What | How it is checked |
 | --- | --- |
 | Logic in `Core/` | A test, through the interface of its module |
 | What is saved | A test that loads data as an earlier version saved it |
+| When the button is seen, and what it shows | A test, through what is on the screen |
 | How the game answers, and how `UI/` looks | In the game, by the owner |
 | Texts and the TOC | `npm run check` |
 
