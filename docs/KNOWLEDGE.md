@@ -44,5 +44,5 @@ to try something.** The other addons of the owner have a file like this one.
 | --- | --- | --- | --- |
 | `EventRegistry` tells `EditMode.Enter` and `EditMode.Exit` | `Once` | `EditModeManager.lua`, and 2026-12-31 in Retail 12.1.7.71586: the button can be moved in Edit Mode | |
 | `120107` in the TOC takes away the notice of being out of date in 12.1.7 | `Once` | 2026-12-31, Retail 12.1.7.71586, with 2.0.3 | |
-| A mask of an addon can be an image in the format of the game (`BLP2` with DXT5), with its smaller sizes inside. OMW and RolePing already saw one read as a plain image | `Guess` | Written so since 2026-12-31, to be tried in Retail 12.1.7 | Everything: whether it cuts the icon, and how clean the edge is when small |
+| A mask of an addon can be an image in the format of the game (`BLP2` with DXT5), with its smaller sizes inside. It cuts the icon as the `TGA` did, small and large | `Once` | 2026-12-31, Retail 12.1.7.71586: the three shapes in the options | |
 | A page of `Settings` can have buttons (`CreateSettingsButtonInitializer`), and an option can depend on another one (`SetParentInitializer`) | `Read` | `Blizzard_SettingControls.lua` | How they look |

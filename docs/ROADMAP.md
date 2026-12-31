@@ -21,4 +21,3 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 - What `C_AssistedCombat.IsAvailable()` says when there are no suggestions.
 - Whether the cooldown can be drawn in combat with `SetCooldownFromDurationObject`.
-- Whether the masks, which are a `BLP` now, cut the icon as the `TGA` did. If not, they go back.
