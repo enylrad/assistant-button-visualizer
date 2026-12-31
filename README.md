@@ -53,8 +53,8 @@ Once after cloning, install the tools and turn on the git hooks (needs Node.js, 
 ./tools/setup.ps1
 ```
 
-`npm run check` runs every check: the linter (luacheck), the formatter (StyLua), the TOC, the texts and the tests of the
-tools. The CI runs the same ones on every pull request, and keeps the packaged addon.
+`npm run check` runs every check: the linter (luacheck), the formatter (StyLua), the TOC, the texts, the tests of the
+tools and the ones of the addon. The CI runs the same ones on every pull request, and keeps the packaged addon.
 
 To load the working copy in the game, link it into the AddOns folder of Retail, and `/reload` after each change:
 
