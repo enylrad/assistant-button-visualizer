@@ -9,7 +9,7 @@ paths:
 
 - **Every text a player sees** is a key in `Locales/enUS.lua` and in the file of every other language, with the same key
   in the same place. No text for people is written in `Core/` or `UI/`, apart from the words of the slash command.
-- **Keys** are in upper case with the area first (`OPT_`, `SECTION_`). A family built at run time
+- **Keys** are in upper case with the area first (`HEADER_`, `NO_EFFECT_`). A family built at run time
   (`"SHAPE_" .. value`) has one key for each value, and a new value adds its key in every language.
 - **The same values in every language**: a text that takes `%d` in English takes `%d` in the others.
 - **Spanish is the one of Spain, with the words of the official client.** esMX uses the same texts.

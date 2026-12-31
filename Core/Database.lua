@@ -31,6 +31,8 @@ local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
 Database.DEFAULT_PROFILE = "Default"
 
+local POSITION = { "point", "relativePoint", "x", "y" } -- the options that say where the button is
+
 -- Action slot 1.x used when none was saved.
 local LEGACY_DEFAULT_SLOT = 88
 
@@ -208,9 +210,19 @@ function Database:ResetProfile()
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
+--- Returns whether the button is in the center of the screen.
+function Database:IsCentered()
+    for _, name in ipairs(POSITION) do
+        if ns.settings[name] ~= Options.PROFILE[name].default then
+            return false
+        end
+    end
+    return true
+end
+
 --- Moves the button back to the center of the screen.
 function Database:ResetPosition()
-    for _, name in ipairs({ "point", "relativePoint", "x", "y" }) do
+    for _, name in ipairs(POSITION) do
         ns.settings[name] = Options.PROFILE[name].default
     end
     ns:SendMessage(ns.MESSAGES.POSITION_CHANGED)

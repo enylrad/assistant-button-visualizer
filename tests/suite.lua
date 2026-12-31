@@ -5,7 +5,6 @@
 ------------------------------------------------------------------------------]]
 
 local ADDON_NAME = "AssistantButtonVisualizer"
-local BUTTON_FILE = "UI/Button.lua"
 
 local readSource, addonFiles = ...
 local traceback = debug.traceback
@@ -27,19 +26,19 @@ end
 -- The addon
 --------------------------------------------------------------------------------
 
---- Gives the game a made-up interface, and loads the button from then on. Returns it, see tests/widgets.lua.
+--- Gives the game a made-up interface, and loads UI/ from then on. Returns it, see tests/widgets.lua.
 function suite.useInterface()
     hasInterface = true
     return LoadFile("tests/widgets.lua", suite.game)
 end
 
---- Starts the game and loads the addon as it does. Of UI/ it loads only the button, and only if the test uses the
---- interface. Returns the namespace.
+--- Starts the game and loads the addon as it does, with UI/ only if the test uses the interface. Returns the
+--- namespace.
 function suite.load()
     suite.game.restart()
     local ns = {}
     for path in addonFiles:gmatch("[^\n]+") do
-        if not path:match("^UI/") or hasInterface and path == BUTTON_FILE then
+        if hasInterface or not path:match("^UI/") then
             LoadFile(path, ADDON_NAME, ns)
         end
     end

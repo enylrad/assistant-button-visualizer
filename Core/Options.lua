@@ -68,6 +68,25 @@ Options.GLOBAL = {
     },
 }
 
+-- The frame of the action button only fits a square, and the soft circle fades out, so it has no edge to follow.
+local BORDERS_BY_SHAPE = {
+    square = Options.PROFILE.border.choices,
+    rounded = { "none", "thin" },
+    circle = { "none", "thin" },
+    soft = { "none" },
+}
+
+--- Returns the borders that a shape can have.
+function Options.GetBorders(shape)
+    return BORDERS_BY_SHAPE[shape]
+end
+
+--- Returns the border that is seen with these settings: the closest one that their shape can have.
+function Options.GetBorder(settings)
+    local borders = BORDERS_BY_SHAPE[settings.shape]
+    return tContains(borders, settings.border) and settings.border or borders[#borders]
+end
+
 --- Returns the value itself if the option can have it, the closest one if it is a number out of its limits, and the
 --- default otherwise.
 local function CorrectValue(option, value)
