@@ -13,6 +13,7 @@ Read what the task needs, not everything.
 | To | Read |
 | --- | --- |
 | Write Lua, or know what the addon never does | [.claude/rules/lua.md](.claude/rules/lua.md) |
+| Write a test | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | Write or translate a text or the release notes | [.claude/rules/texts.md](.claude/rules/texts.md) |
 | Know what loads, and in which order | [AssistantButtonVisualizer.toc](AssistantButtonVisualizer.toc) |
 | Follow the process, run the checks, try a change in the game | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
