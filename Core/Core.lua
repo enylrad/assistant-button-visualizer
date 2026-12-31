@@ -78,9 +78,22 @@ end)
 -- Internal message bus (decouples the modules from the UI)
 --------------------------------------------------------------------------------
 
+--- Every message, with what goes along with it. Asking for one that is not here is an error: nobody would hear it.
+ns.MESSAGES = setmetatable({
+    SETTINGS_CHANGED = "ABV_SETTINGS_CHANGED", -- a setting of the active profile
+    PROFILE_CHANGED = "ABV_PROFILE_CHANGED", -- name of the active one: it is another, or all its settings are
+    POSITION_CHANGED = "ABV_POSITION_CHANGED", -- the button goes back to the center
+    LOCALE_CHANGED = "ABV_LOCALE_CHANGED", -- code of the language that the texts have now
+    MOVER_CHANGED = "ABV_MOVER_CHANGED", -- whether the button is being moved
+}, {
+    __index = function(_, name)
+        error("unknown message: " .. tostring(name), 2)
+    end,
+})
+
 local messageHandlers = {}
 
---- Subscribes to an internal addon message.
+--- Subscribes to a message of ns.MESSAGES.
 function ns:RegisterMessage(message, handler)
     local handlers = messageHandlers[message]
     if not handlers then
@@ -90,7 +103,7 @@ function ns:RegisterMessage(message, handler)
     handlers[#handlers + 1] = handler
 end
 
---- Broadcasts an internal addon message to every subscriber.
+--- Sends a message of ns.MESSAGES to every subscriber.
 function ns:SendMessage(message, ...)
     local handlers = messageHandlers[message]
     if not handlers then

@@ -36,6 +36,7 @@ to try something.** The other addons of the owner have a file like this one.
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
 | `GetSpecialization` and `GetSpecializationInfo` are the ones of `C_SpecializationInfo`, kept by an addon of Blizzard for old code that a setting of the client can turn off (`loadDeprecationFallbacks`) | `Read` | `Deprecated_Specialization_Standard.lua` | The number and the name for a character without a specialization |
+| `C_SpecializationInfo.GetSpecialization` and `GetSpecializationInfo` give the number and the name of the active specialization | `Once` | 2026-12-31, Retail 12.1.7.71586: the profile of each specialization followed the change | Which of the two events the addon listens to arrives first |
 
 ## The interface
 

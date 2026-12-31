@@ -7,7 +7,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 ## Structure
 
-- **The messages and the changes of the saved data** in one list each, so that a name that nobody hears is an error.
 - **One list of settings**, with the default, the limits and the choices of each one. Today they are in three places.
 - **Smaller masks**, in the format of the game, if it takes them.
 
