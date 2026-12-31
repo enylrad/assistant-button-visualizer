@@ -21,6 +21,8 @@ local situation = {} -- of the character: see Core/Visibility.lua
 local shown = false -- the visibility the button is heading to
 local fadeGoal = 0 -- the alpha the button is heading to
 local lastSuggestion = nil -- spell id or texture of the last suggestion
+local sweptSpell = nil -- the spell whose cooldown is drawn
+local isSweepOld = true -- whether the cooldown has to be asked again, although the spell is the same
 
 --------------------------------------------------------------------------------
 -- Frame
@@ -100,6 +102,19 @@ local function CheckChange(spellID, texture)
     end
 end
 
+--- Draws the cooldown of the suggested spell, or none without one. It is only asked again when it can be another one: a
+--- secret spell cannot be compared, so its cooldown is asked each time.
+local function UpdateSweep(spellID)
+    local isPlain = IsPlain(spellID)
+    if isPlain and not isSweepOld and spellID == sweptSpell then
+        return
+    end
+    isSweepOld = not isPlain
+    sweptSpell = isPlain and spellID or nil
+    local hasSweep = ns.settings.sweep and not (isPlain and spellID == nil)
+    look:SetSweep(hasSweep and Client.GetSpellCooldown(spellID) or nil)
+end
+
 --- Reads the suggestion and draws it. Returns true when there is one.
 function Button:UpdateSuggestion()
     local texture, spellID = Assist:GetSuggestion()
@@ -110,6 +125,7 @@ function Button:UpdateSuggestion()
     else
         look:SetEmpty()
     end
+    UpdateSweep(spellID)
     return hasSuggestion
 end
 
@@ -210,6 +226,7 @@ end
 function Button:ApplySettings()
     self.interval = Assist:GetInterval()
     look:Apply(ns.settings)
+    isSweepOld = true
     self:Update()
 end
 
@@ -253,6 +270,10 @@ function Button:OnLogin()
         if unit == "target" then
             Update()
         end
+    end)
+
+    ns:RegisterEvent("SPELL_UPDATE_COOLDOWN", function()
+        isSweepOld = true -- the next look at the suggestion draws it
     end)
 
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, function()

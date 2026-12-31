@@ -22,6 +22,8 @@ local game = {
     isInRange = nil, -- whether the target is, or nil for a spell that has no range
     isUsable = true,
     lacksPower = false,
+    cooldown = nil, -- the object that says how long a spell takes to be ready
+    cooldownReads = 0, -- how many times it was asked for
     settings = {}, -- the ones of the client that a test changes, as texts
     chat = {}, -- lines printed in the chat
     actions = {}, -- what each slot of the action bars holds: { type, id }
@@ -207,6 +209,10 @@ _G.C_Spell = {
     -- The icon of a secret spell is secret too.
     GetSpellTexture = function(spell)
         return _G.issecretvalue(spell) and game.newSecret() or "icon of " .. spell
+    end,
+    GetSpellCooldownDuration = function()
+        game.cooldownReads = game.cooldownReads + 1
+        return game.cooldown
     end,
     IsSpellInRange = function()
         return game.isInRange

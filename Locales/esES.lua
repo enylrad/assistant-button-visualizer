@@ -57,6 +57,8 @@ ns.Locales.esES = {
     HEADER_SIGNALS = "Señales en el icono",
     OPTION_glow = "Destello al cambiar",
     TIP_glow = "Un brillo corto cuando cambia el hechizo sugerido.",
+    OPTION_sweep = "Barrido de recarga",
+    TIP_sweep = "Destapa el icono como en las barras de acción. Casi siempre es la recarga global.",
     OPTION_colorByState = "Color según el uso",
     TIP_colorByState = "Rojo si está lejos, azul si te falta recurso y gris si no se puede usar.",
 

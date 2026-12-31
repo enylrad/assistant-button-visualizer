@@ -50,6 +50,7 @@ Options.PROFILE = {
     cropIcon = { default = true },
     glow = { default = true }, -- pulse when the suggestion changes
     colorByState = { default = true }, -- tint when out of range or not usable
+    sweep = { default = false }, -- darkens the icon and uncovers it until the spell is ready
 }
 
 --- What each character has for itself: how its profile is chosen, see Database.

@@ -21,7 +21,7 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 - It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
   while mounted if the player wants.
 - It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
-  flashes when the suggestion changes.
+  flashes when the suggestion changes. It can also show the cooldown of the spell, as the action bars do.
 - Its look can be chosen: three ready-made styles, four shapes, the size, the border, and the opacity in
   and out of combat.
 - The settings are shared by every character, or are of each character or of each specialization, and a profile can be

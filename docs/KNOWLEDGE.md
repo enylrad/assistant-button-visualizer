@@ -29,7 +29,9 @@ to try something.** The other addons of the owner have a file like this one.
 | --- | --- | --- | --- |
 | `C_Spell.GetSpellTexture`, `IsSpellUsable` and `IsSpellInRange` take a secret spell from an addon | `Read` | `SpellDocumentation.lua`: `AllowedWhenTainted` | |
 | `C_Spell.GetSpellCooldown` answers secret values while the cooldowns are restricted. `GetSpellCooldownDuration` gives an object with the duration instead, and can leave out the global cooldown | `Read` | `SpellDocumentation.lua` | |
-| `Cooldown:SetCooldownFromDurationObject` draws that object. Its documentation marks it as a protected function | `Read` | `FrameAPICooldownDocumentation.lua` | Whether an addon can call it in combat, on a frame of its own that is not protected |
+| `Cooldown:SetCooldownFromDurationObject` draws that object. Its documentation marks it as a protected function, as it does `SetPoint` and `SetSize`, which only matters on a protected frame | `Read` | `FrameAPICooldownDocumentation.lua` and `SimpleScriptRegionResizingAPIDocumentation.lua` | That it draws in combat on a frame of an addon |
+| `SPELL_UPDATE_COOLDOWN` tells that a cooldown changed, the global one included | `Read` | `SpellBookDocumentation.lua` | That it comes with each spell that is cast |
+| The sweep of a cooldown takes the shape of a texture (`SetSwipeTexture`), and stays still with `Pause` | `Read` | `FrameAPICooldownDocumentation.lua`, and both are used in `Blizzard_RadialWheel.lua` | That a mask of the addon gives it its shape |
 
 ## The character
 

@@ -254,6 +254,7 @@ function Page:Build()
     AddHeader(L["HEADER_SIGNALS"])
     AddCheckbox("glow")
     AddCheckbox("colorByState")
+    AddCheckbox("sweep")
 
     AddHeader(L["HEADER_VISIBILITY"])
     AddChoice("visibility")

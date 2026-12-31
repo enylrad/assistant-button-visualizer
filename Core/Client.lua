@@ -142,6 +142,12 @@ function Client.IsSpellUsable(spellID)
     return usable, noPower
 end
 
+--- Returns how long the spell takes to be ready, the global cooldown included, or nil. It is an object of the game that
+--- only a widget reads: this way it also works in combat, where the numbers are secret.
+function Client.GetSpellCooldown(spellID)
+    return (Ask(C_Spell.GetSpellCooldownDuration, spellID))
+end
+
 --------------------------------------------------------------------------------
 -- Action slots (only used to clean up the slot of 1.x)
 --------------------------------------------------------------------------------
