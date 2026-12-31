@@ -29,7 +29,7 @@ formats the code. `./tools/setup.ps1` prepares a clone once.
 
 The rules of `.github/rulesets/`, applied in GitHub, let nothing be merged into `develop` or `main` without the checks
 of the pull request. A change in those files changes nothing by itself: it has to be applied there too. The
-`AssistantButtonVisualizer` artifact of a run is the addon as it would be published.
+`ThisOne` artifact of a run is the addon as it would be published.
 
 ## Trying it in the game
 
