@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Preview
-    The button as it is going to look, over a landscape and in a situation that
-    the player wants to try. In combat it goes from one made-up suggestion to
-    another, so that the flash is seen too.
+    The button as it is going to look, over a floor of the game and in a
+    situation that the player wants to try. In combat it goes from one made-up
+    suggestion to another, so that the flash is seen too.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,7 +12,7 @@ local Options = ns.Options
 local Visibility = ns.Visibility
 local L = ns.L
 
-local LANDSCAPE = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Landscape"
+local FLOOR = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Floor"
 local SPELLS = { -- of several classes: any player knows what a spell looks like
     "Interface\\Icons\\Spell_Frost_FrostBolt02",
     "Interface\\Icons\\Spell_Fire_FlameBolt",
@@ -38,9 +38,9 @@ function Preview:CreateStage()
     stage:SetSize(STAGE_SIZE, STAGE_SIZE)
     stage:SetPoint("TOP")
     stage:SetClipsChildren(true)
-    local landscape = stage:CreateTexture(nil, "BACKGROUND")
-    landscape:SetAllPoints()
-    landscape:SetTexture(LANDSCAPE)
+    local floor = stage:CreateTexture(nil, "BACKGROUND")
+    floor:SetAllPoints()
+    floor:SetTexture(FLOOR)
 
     local button = CreateFrame("Frame", nil, stage)
     button:SetPoint("CENTER", 0, CAPTION_HEIGHT / 2)

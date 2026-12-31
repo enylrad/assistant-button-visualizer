@@ -28,7 +28,7 @@ const GLYPHS = [
 /** Each image of Media/, as { width, height, pixels }, by its name. */
 export const IMAGES = {
     Icon: read('Icon'),
-    Landscape: read('Landscape'),
+    Floor: read('Floor'),
     ...Object.fromEntries(GLYPHS.map((name) => [name, read(name)])),
     ...Object.fromEntries(Object.entries(SHAPES).map(([name, getOpacity]) => [name, draw(getOpacity)])),
 };
