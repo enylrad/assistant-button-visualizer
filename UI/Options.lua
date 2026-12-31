@@ -1,10 +1,7 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Options panel
     Registered in the game's AddOns settings. Sections: profile, visibility,
-    appearance, position and language.
-
-    Built from the factory in UI\Widgets.lua, so it works with the templates
-    of every supported client.
+    appearance, position and language. Built from the factory in UI\Widgets.lua.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -81,9 +78,7 @@ function Options:BuildPanel(panel)
     local widgets = {}
     self.widgets = widgets
 
-    local scrollTemplate = Widgets.HasTemplate("ScrollFrameTemplate") and "ScrollFrameTemplate"
-        or "UIPanelScrollFrameTemplate"
-    local scrollFrame = CreateFrame("ScrollFrame", nil, panel, scrollTemplate)
+    local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", 0, -4)
     scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
     local content = CreateFrame("Frame", nil, scrollFrame)
@@ -98,7 +93,7 @@ function Options:BuildPanel(panel)
     title:SetText(ns.coloredTitle)
     local version = Widgets.CreateText(content, "GameFontDisable")
     version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
-    version:SetText("v" .. (ns.Client.GetAddOnMetadata("Version") or "?"))
+    version:SetText("v" .. ns.Client.GetAddOnMetadata("Version"))
 
     local subtitle = Widgets.CreateText(content, "GameFontHighlightSmall", "OPTIONS_SUBTITLE")
     subtitle:SetPoint("TOPLEFT", x, y - 30)
@@ -275,7 +270,6 @@ end
 
 function Options:OnInitialize()
     local panel = CreateFrame("Frame")
-    panel.name = ns.title
     panel:Hide()
     panel:SetScript("OnShow", function()
         if not self.widgets then
@@ -283,7 +277,6 @@ function Options:OnInitialize()
         end
         self:Refresh()
     end)
-    self.panel = panel
     self.category = Widgets.RegisterPanel(panel, ns.title)
 
     local function RefreshIfShown()
@@ -303,5 +296,5 @@ end
 
 --- Opens the game settings on this addon's page.
 function Options:Open()
-    Widgets.OpenPanel(self.panel, self.category)
+    Widgets.OpenPanel(self.category)
 end
