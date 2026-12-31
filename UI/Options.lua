@@ -1,12 +1,12 @@
 --[[----------------------------------------------------------------------------
-    AssistantButtonVisualizer - Options panel
+    AssistantButtonVisualizer - The page of the options
     Registered in the game's AddOns settings. Sections: profile, visibility,
     appearance, position and language. Built from the factory in UI\Widgets.lua.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
-local Options = ns:NewModule("Options")
+local Page = ns:NewModule("OptionsPage")
 local Database = ns.Database
 local Mover = ns.Mover
 local Widgets = ns.Widgets
@@ -74,7 +74,7 @@ end
 -- Panel
 --------------------------------------------------------------------------------
 
-function Options:BuildPanel(panel)
+function Page:BuildPanel(panel)
     local widgets = {}
     self.widgets = widgets
 
@@ -238,7 +238,7 @@ function Options:BuildPanel(panel)
     content:SetHeight(-y + 16)
 end
 
-function Options:Refresh()
+function Page:Refresh()
     local widgets = self.widgets
     if not widgets then
         return
@@ -268,7 +268,7 @@ function Options:Refresh()
     widgets.move:SetText(Mover.active and L["OPT_MOVE_DONE"] or L["OPT_MOVE"])
 end
 
-function Options:OnInitialize()
+function Page:OnInitialize()
     local panel = CreateFrame("Frame")
     panel:Hide()
     panel:SetScript("OnShow", function()
@@ -295,6 +295,6 @@ function Options:OnInitialize()
 end
 
 --- Opens the game settings on this addon's page.
-function Options:Open()
+function Page:Open()
     Widgets.OpenPanel(self.category)
 end
