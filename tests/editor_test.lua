@@ -19,7 +19,7 @@ local function Type(command)
 end
 
 local function IsOpen()
-    return interface.reads("Discreet")
+    return interface.reads("Size")
 end
 
 test("it opens with the command that moves the button, and Done leaves the button there", function()
@@ -69,8 +69,8 @@ test("the shapes and the borders are chosen from pictures that say their name", 
     equal(interface.pressPicture("Circle"), true)
     equal(interface.pressPicture("Action button"), false, "a circle cannot have that border")
     interface.wait(1)
-    interface.press("Large")
-    equal(ns.Styles.Find(ns.settings), "LARGE")
+    equal(interface.pressPicture("Rounded"), true)
+    equal(ns.settings.shape, "rounded")
     interface.press("Undo")
     equal(ns.settings.shape, "circle")
 end)

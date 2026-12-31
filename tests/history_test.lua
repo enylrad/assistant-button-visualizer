@@ -35,13 +35,6 @@ test("a slider that is dragged is one step, and dragging it again is another", f
     equal(ns.settings.size, 64)
 end)
 
-test("a style is one step", function()
-    local ns = suite.login()
-    ns.Styles.Apply("LARGE")
-    ns.Database:Undo()
-    equal({ ns.Styles.Find(ns.settings), ns.Database:CanUndo() }, { "CLASSIC", false })
-end)
-
 test("starting again is taken back, also the place of the button", function()
     local ns = suite.login({ schema = 3, profiles = { Default = { x = 40, size = 90 } } })
     ns.Database:ResetProfile()

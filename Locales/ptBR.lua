@@ -27,12 +27,6 @@ ns.Locales.ptBR = {
 
     -- Options
     HEADER_LOOK = "Aparência",
-    OPTION_style = "Estilo",
-    TIP_style = "Muda toda a aparência de uma vez. Não move o botão nem muda quando ele aparece.",
-    STYLE_DISCREET = "Discreto",
-    STYLE_CLASSIC = "Clássico",
-    STYLE_LARGE = "Grande",
-    STYLE_CUSTOM = "Personalizado",
     OPTION_size = "Tamanho",
     TIP_size = "Lado do ícone.",
     OPTION_shape = "Forma",

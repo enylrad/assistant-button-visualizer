@@ -34,8 +34,6 @@ end
 
 function Editor:CreateForm()
     local form = ns.Form.Create(self.frame, FORM_WIDTH, true)
-    form:AddStyles()
-    form:AddSpace(TILES_MARGIN)
     form:AddShapes()
     form:AddSpace(TILES_MARGIN)
     form:AddBorders()

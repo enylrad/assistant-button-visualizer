@@ -69,11 +69,9 @@ end)
 
 test("a picture gives the button its look, and the page of the game says so", function()
     local interface, ns = Open()
-    interface.press("Large")
-    equal(ns.Styles.Find(ns.settings), "LARGE")
     interface.press("Circle")
     equal(ns.settings.shape, "circle")
-    equal({ interface.readRow("Style"), interface.readRow("Shape") }, { "Style | Custom", "Shape | Circle" })
+    equal(interface.readRow("Shape"), "Shape | Circle")
 end)
 
 test("what is chosen is lit, and what was before is not", function()

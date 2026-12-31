@@ -18,7 +18,7 @@ local BUTTON_HEIGHT, BUTTON_PADDING = 24, 24
 local HEADING_HEIGHT = 20
 local TILE_MARGIN = 5
 local TILE_HEIGHT, TILE_SLOT_TOP = 76, 2
-local COMPACT_SLOT_SIZE, COMPACT_TEXT_HEIGHT = 40, 26
+local COMPACT_SLOT_SIZE = 40
 local CHIP_HEIGHT, CHIP_PADDING, CHIP_MARGIN = 24, 20, 5
 local CHECK_HEIGHT, CHECK_MARGIN, CHECK_ICON_SIZE = 62, 8, 30
 local CHECK_NAME_RISE = 2 -- from the middle of the line
@@ -232,12 +232,11 @@ local function AddTooltip(button, textKey)
 end
 
 --- Creates a line of choices with a picture each, as wide as `width` between all of them.
---- @param choices table a list of what CreateChoice takes
---- @param isCompact boolean|nil whether the text of the ones with a picture is only seen under the mouse
+--- @param choices table a list of what CreateChoice takes, each one with its picture
+--- @param isCompact boolean|nil whether the text of each one is only seen under the mouse
 function Controls.CreateTiles(parent, width, choices, isCompact)
     local line = CreateFrame("Frame", nil, parent)
-    local compactHeight = choices[1].picture and COMPACT_SLOT_SIZE or COMPACT_TEXT_HEIGHT
-    local height = isCompact and compactHeight or TILE_HEIGHT
+    local height = isCompact and COMPACT_SLOT_SIZE or TILE_HEIGHT
     line:SetSize(width, height)
     local tileWidth = (width - (#choices - 1) * TILE_MARGIN) / #choices
     local tiles, pictures = {}, {}
@@ -246,17 +245,15 @@ function Controls.CreateTiles(parent, width, choices, isCompact)
         tile:SetSize(tileWidth, height)
         tile:SetPoint("LEFT", (i - 1) * (tileWidth + TILE_MARGIN), 0)
         tiles[i] = tile
-        if tile.picture then
-            pictures[i] = tile.picture
-            if isCompact then
-                tile.picture:SetPoint("CENTER")
-                tile.label:Hide()
-                AddTooltip(tile, choice.text)
-            else
-                tile.picture:SetPoint("TOP", 0, -TILE_SLOT_TOP)
-                tile.label:ClearAllPoints()
-                tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
-            end
+        pictures[i] = tile.picture
+        if isCompact then
+            tile.picture:SetPoint("CENTER")
+            tile.label:Hide()
+            AddTooltip(tile, choice.text)
+        else
+            tile.picture:SetPoint("TOP", 0, -TILE_SLOT_TOP)
+            tile.label:ClearAllPoints()
+            tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
         end
     end
     AddPictures(line, pictures, function()

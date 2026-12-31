@@ -14,7 +14,6 @@ end
 test("the page says what each option is, with the look first and the profiles last", function()
     equal(Start().readPage(), {
         "Look",
-        "Style | Classic",
         "Size | 64",
         "Shape | Square",
         "Border | Thin",
@@ -58,21 +57,6 @@ test("what is chosen is saved, and the button hears it", function()
     equal(changes, 3, "the same again changes nothing")
 end)
 
-test("a style changes the look at once, and one change by hand makes it custom", function()
-    local interface, ns = Start()
-    equal(interface.readChoices("Style"), { "Discreet", "Classic", "Large" })
-    interface.choose("Style", "Large")
-    equal(interface.readRow("Size"), "Size | 96")
-    equal(interface.readRow("Shape"), "Shape | Rounded")
-    interface.choose("Size", 97)
-    equal(interface.readRow("Style"), "Style | Custom")
-    interface.choose("Style", "Custom")
-    equal(ns.settings.size, 97)
-    interface.choose("Style", "Discreet")
-    equal(interface.readRow("Border"), "[Border | None]")
-    equal(interface.readChoices("Style"), { "Discreet", "Classic", "Large" })
-end)
-
 test("each shape has its own borders, and the one of the square comes back with it", function()
     local interface, ns = Start({ border = "blizzard" })
     equal(interface.readChoices("Border"), { "None", "Thin", "Action button" })
@@ -101,7 +85,7 @@ test("another profile is seen at once in the whole page", function()
     local interface, ns = Start({ size = 40 }, { [BRUNA] = { size = 90, shape = "circle", visibility = "COMBAT" } })
     interface.choose("Use a profile", "Per character")
     local page = interface.readPage()
-    equal({ page[3], page[4], page[8], page[21] }, {
+    equal({ page[2], page[3], page[7], page[20] }, {
         "Size | 90",
         "Shape | Circle",
         "[Opacity at rest | 60%]",

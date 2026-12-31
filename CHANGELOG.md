@@ -9,7 +9,6 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **A window to change the button**, with `/thisone` or from the addons menu of the minimap, and the same in Options > AddOns. You see it large, as it will be at rest, in combat, mounted, with an enemy or in an instance. You choose from pictures, with the look of the action bars, and you can undo what you changed.
 - **A small window beside the button while you move it**, to change its look right there.
-- **Three ready-made styles:** Discreet, Classic and Large.
 - **The cooldown over the icon**, as on the action bars. It is off until you turn it on in the signals.
 - **Why there is no suggestion:** when the game has none for your character, the options tell you the reason it gives.
 - **French, German, Portuguese and Italian.** If you see a text that sounds wrong, please tell us.
@@ -32,7 +31,6 @@ All notable changes to this project will be documented in this file.
 ### Añadido
 - **Una ventana para cambiar el botón**, con `/thisone` o desde el menú de addons del minimapa, y lo mismo en Opciones > AddOns. Lo ves en grande, como se verá en calma, en combate, en montura, con un enemigo o en una instancia. Eliges con dibujos, con el aspecto de las barras de acción, y puedes deshacer lo que cambies.
 - **Una ventana pequeña junto al botón mientras lo mueves**, para cambiar su aspecto ahí mismo.
-- **Tres estilos ya preparados:** Discreto, Clásico y Grande.
 - **La recarga sobre el icono**, como en las barras de acción. Está apagada hasta que la actives en las señales.
 - **Por qué no hay sugerencia:** cuando el juego no tiene ninguna para tu personaje, las opciones te dicen el motivo que da.
 - **Francés, alemán, portugués e italiano.** Si ves un texto que suena mal, dínoslo, por favor.
