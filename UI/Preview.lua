@@ -57,8 +57,9 @@ function Preview:CreateStage()
     return stage
 end
 
-function Preview.Create(parent)
-    local self = setmetatable({ chips = {}, spell = 0 }, Preview)
+--- Creates it. `onSpell` is told the icon of each new suggestion.
+function Preview.Create(parent, onSpell)
+    local self = setmetatable({ onSpell = onSpell, chips = {}, spell = 0 }, Preview)
     self.frame = CreateFrame("Frame", nil, parent)
     self.stage = self:CreateStage()
     self.heading = Controls.CreateText(self.frame, "GameFontNormal")
@@ -100,6 +101,7 @@ function Preview:ShowNextSpell()
     self.elapsed = 0
     self.spell = self.spell % #SPELLS + 1
     self.look:SetSpell(SPELLS[self.spell])
+    self.onSpell(SPELLS[self.spell])
 end
 
 function Preview:Tick(elapsed)

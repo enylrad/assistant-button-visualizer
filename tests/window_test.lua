@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
-    The window of the options: what it says of each situation, and how it opens
-    and closes. How it looks is only seen in the game.
+    The window of the options: what it says of each situation, what its pictures
+    and its numbers change, and how it opens and closes. How it looks is only
+    seen in the game.
 ------------------------------------------------------------------------------]]
 
 local suite = ...
@@ -64,4 +65,36 @@ test("it changes its language while it is open", function()
     ns:SetLocale("esES")
     equal(interface.reads("Prueba una situación"), true)
     equal(interface.reads("Se ve al 100 %."), true)
+end)
+
+test("a picture gives the button its look, and the page of the game says so", function()
+    local interface, ns = Open()
+    interface.press("Large")
+    equal(ns.Styles.Find(ns.settings), "LARGE")
+    interface.press("Circle")
+    equal(ns.settings.shape, "circle")
+    equal({ interface.readRow("Style"), interface.readRow("Shape") }, { "Style | Custom", "Shape | Circle" })
+end)
+
+test("a border that the shape cannot have cannot be chosen, and the window says why", function()
+    local interface, ns = Open()
+    interface.press("Action button")
+    equal(ns.settings.border, "blizzard")
+    interface.press("Rounded")
+    equal({ interface.canPress("Thin"), interface.canPress("Action button") }, { true, false })
+    equal(interface.reads("The action button one only exists for the square shape."), true)
+    interface.press("Soft circle")
+    equal({ interface.canPress("None"), interface.canPress("Thin") }, { false, false })
+    interface.press("Square")
+    equal(ns.settings.border, "blizzard", "the one of the square comes back with it")
+end)
+
+test("moving an opacity shows the button where it is used", function()
+    local interface, ns = Open()
+    interface.slide("Size", 80)
+    equal(ns.settings.size, 80)
+    interface.press("Mounted")
+    interface.slide("In combat", 0.70000001192093)
+    equal(ns.settings.alphaCombat, 0.7)
+    equal(interface.reads("Seen at 70%."), true)
 end)

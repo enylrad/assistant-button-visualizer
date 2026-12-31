@@ -23,8 +23,8 @@ ns.Locales.esES = {
 
     -- Options
     HEADER_LOOK = "Aspecto",
-    OPTION_window = "Ver el botón",
-    TIP_window = "Abre una ventana con el botón como se ve en cada situación. También con /abv.",
+    OPTION_window = "Lo mismo, con dibujos",
+    TIP_window = "Abre una ventana donde ves el botón mientras cambias su aspecto. También con /abv.",
     BUTTON_window = "Abrir",
     OPTION_style = "Estilo",
     TIP_style = "Cambia todo el aspecto de una vez. No mueve el botón ni cambia cuándo se ve.",
@@ -39,7 +39,7 @@ ns.Locales.esES = {
     SHAPE_square = "Cuadrado",
     SHAPE_rounded = "Redondeado",
     SHAPE_circle = "Círculo",
-    SHAPE_soft = "Círculo difuminado",
+    SHAPE_soft = "Difuminado",
     OPTION_border = "Borde",
     TIP_border = "El de botón de acción solo existe para la forma cuadrada.",
     BORDER_none = "Ninguno",
@@ -125,6 +125,10 @@ ns.Locales.esES = {
     HIDDEN_COMBAT = "Oculto: no estás en combate.",
     HIDDEN_HOSTILE = "Oculto: no tienes un objetivo hostil.",
     HIDDEN_INSTANCE = "Oculto: no estás en una instancia.",
+    HEADER_SIZE = "Tamaño y opacidad",
+    SLIDER_size = "Tamaño",
+    SLIDER_alphaCombat = "En combate",
+    SLIDER_alphaOutOfCombat = "En calma",
     PLACE_ON_SCREEN = "Colocar en pantalla",
     ALL_OPTIONS = "Todas las opciones",
 

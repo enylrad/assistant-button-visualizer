@@ -31,7 +31,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
   once, on the first login, and the settings stay.
 
 The options are in Options > AddOns. The addons menu of the minimap opens a window with the button large, as it is seen
-in each situation: at rest, in combat, mounted... So do the commands:
+in each situation: at rest, in combat, mounted... Beside it, the style, the shape and the border are chosen from
+pictures, and the size and the opacity with sliders. There are commands too:
 
 | Command | What it does |
 | --- | --- |

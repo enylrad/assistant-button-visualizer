@@ -156,6 +156,14 @@ function methods.IsShown(self)
     return self.isShown
 end
 
+function methods.SetEnabled(self, isEnabled)
+    self.isDimmed = not isEnabled
+end
+
+function methods.GetHeight()
+    return 1
+end
+
 function methods.GetStringWidth()
     return 1
 end
@@ -168,6 +176,23 @@ end
 local templates = {
     DefaultPanelBaseTemplate = function(frame)
         frame.TitleContainer = { TitleText = NewWidget() }
+    end,
+    MinimalSliderWithSteppersTemplate = function(frame)
+        function frame.Init(_, value, _, _, _, describe)
+            frame.value, frame.describe = value, describe[_G.MinimalSliderWithSteppersMixin.Label.Right]
+        end
+        function frame.RegisterCallback(_, _, run)
+            frame.onChange = run
+        end
+        function frame.SetValue(_, value)
+            if value ~= frame.value then
+                frame.value = value
+                frame.onChange(frame, value)
+            end
+        end
+        function frame.FormatValue(_, value)
+            frame.text = frame.describe(value)
+        end
     end,
 }
 
@@ -252,9 +277,27 @@ local function FindButton(text)
     error("there is no button called " .. text)
 end
 
+--- Whether a button of the window can be clicked now.
+function interface.canPress(text)
+    return not FindButton(text).isDimmed
+end
+
 --- Clicks a button of the window.
 function interface.press(text)
+    assert(interface.canPress(text), text .. " is dimmed")
     FindButton(text).scripts.OnClick()
+end
+
+--- Takes the slider beside a text to a number.
+function interface.slide(text, value)
+    for _, writing in ipairs(FindTexts(text)) do
+        for _, frame in ipairs(frames) do
+            if frame.parent == writing.parent and frame.onChange then
+                return frame:SetValue(value)
+            end
+        end
+    end
+    error("there is no slider called " .. text)
 end
 
 --- Fades take no time here.
@@ -424,7 +467,7 @@ function _G.CreateSettingsButtonInitializer(text, button, run, tooltip, hasSearc
     return row
 end
 
-_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 }, Event = { OnValueChanged = "OnValueChanged" } }
 _G.Settings = {
     RegisterVerticalLayoutCategory = function(name)
         page, variables, watchers = {}, {}, {}
