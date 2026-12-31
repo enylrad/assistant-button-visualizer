@@ -34,4 +34,4 @@ Read what the task needs, not everything.
   Screenshots are welcome when the interface changes, with made-up names.
 - **Nothing of another addon enters the repository**, neither code nor data, unless its license allows it here (LGPL-3)
   and is kept beside it.
-- The product speaks English and Spanish (the one of Spain).
+- The product speaks English, Spanish (the one of Spain), French, German, Portuguese (the one of Brazil) and Italian.

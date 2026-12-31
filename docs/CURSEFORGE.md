@@ -4,7 +4,7 @@
 
 The game already knows which spell to suggest: it is the one of its **Assistant Button** (Single-Button Assistant). But it shows it on your action bar, at the bottom of the screen. This addon shows that same suggestion as an icon **anywhere you want**: next to your character, under your target or in the middle of the screen.
 
-🎮 **Only for Retail (Midnight)** · 🌍 **English and Spanish** · _En español, más abajo_ ⬇️
+🎮 **Only for Retail (Midnight)** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
 ***
 
@@ -80,7 +80,7 @@ Tell us in the comments, or [on GitHub](https://github.com/enylrad/assistant-but
 
 El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero lo enseña en tu barra de acción, abajo del todo. Este addon enseña esa misma sugerencia como un icono **donde tú quieras**: junto a tu personaje, debajo de tu objetivo o en el centro de la pantalla.
 
-🎮 **Solo para Retail (Midnight)** · 🌍 **Inglés y español**
+🎮 **Solo para Retail (Midnight)** · 🌍 **Inglés, español, francés, alemán, portugués e italiano**
 
 ***
 

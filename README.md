@@ -26,7 +26,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
   and out of combat.
 - The settings are shared by every character, or are of each character or of each specialization, and a profile can be
   copied from another one or deleted.
-- It speaks English and Spanish: the one of the game, or the other one chosen in its options.
+- It speaks English, Spanish, French, German, Portuguese and Italian: the one of the game, or another one chosen in its
+  options.
 - Versions 1.x kept the spell of the Assistant Button in an action slot (88 by default). It is taken out of that slot
   once, on the first login, and the settings stay.
 
@@ -79,7 +80,7 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 ```
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
-Locales/  enUS (base) and esES (also used for esMX)
+Locales/  enUS (base), esES (also used for esMX), frFR, deDE, ptBR and itIT
 Media/    the icon of the addon, the pictures of the window, and the masks that give shape to the icon of the spell,
           written by npm run art
 UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the windows

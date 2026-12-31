@@ -66,7 +66,7 @@ Options.CHARACTER = {
 Options.GLOBAL = {
     locale = {
         default = "auto", -- the one of the game
-        choices = { "auto", "enUS", "esES" },
+        choices = { "auto", "enUS", "esES", "frFR", "deDE", "ptBR", "itIT" },
         textPrefix = "LOCALE_",
     },
 }

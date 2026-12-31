@@ -3,6 +3,10 @@
 ## Notes: Shows the Assistant Button suggestion anywhere on the screen.
 ## Notes-esES: Muestra la sugerencia del Botón Asistente en cualquier parte de la pantalla.
 ## Notes-esMX: Muestra la sugerencia del Botón Asistente en cualquier parte de la pantalla.
+## Notes-frFR: Affiche la suggestion de l'Assistant à bouton unique n'importe où sur l'écran.
+## Notes-deDE: Zeigt den Vorschlag des Einzeltasten-Assistenten an einer beliebigen Stelle des Bildschirms.
+## Notes-ptBR: Mostra a sugestão do Assistente de Rotação em qualquer lugar da tela.
+## Notes-itIT: Mostra il suggerimento dell'Assistente Monotasto in qualsiasi punto dello schermo.
 ## Author: enylrad
 ## Version: 2.0.3
 ## X-Curse-Project-ID: 1442755
@@ -27,6 +31,10 @@ Core\Client.lua
 
 Locales\enUS.lua
 Locales\esES.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\ptBR.lua
+Locales\itIT.lua
 Core\Locale.lua
 Core\Options.lua
 Core\Styles.lua

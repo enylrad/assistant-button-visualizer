@@ -23,6 +23,17 @@ to try something.** The other addons of the owner have a file like this one.
 | The suggestion is read and drawn in combat | `Once` | 2026-12-31, Retail 12.1.7.71586, with 2.0.3 | Level and class were not noted, nor whether the value was secret |
 | `C_AssistedCombat.IsAvailable()` returns whether there are suggestions, and a text with the reason if not | `Read` | `AssistedCombatDocumentation.lua` | What the text says, in which language, how long it is, and when it is empty |
 
+The game calls its assistant (`ASSISTED_COMBAT_ROTATION`) and its Edit Mode (`HUD_EDIT_MODE_MENU`) so. `Read` in its
+texts, in [wago.tools](https://wago.tools/db2/GlobalStrings) on 2026-12-31:
+
+| Client | The assistant | Edit Mode |
+| --- | --- | --- |
+| esES | Ayudante de botón único | Modo edición |
+| frFR | Assistant à bouton unique | Mode Édition |
+| deDE | Einzeltasten-Assistent | Bearbeitungsmodus |
+| ptBR | Assistente de Rotação | Modo de edição |
+| itIT | Assistente Monotasto | Modalità modifica |
+
 ## The spells
 
 | Fact | Proof | How it was tried | Not covered |
