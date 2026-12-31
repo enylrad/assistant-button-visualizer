@@ -11,7 +11,6 @@ Whatever changes how something looks or moves needs a prototype that the owner a
   the TOC and `AssistantButtonVisualizerDB` keep the old one: the game saves the settings under it, and players would
   lose them.
 - **A new command, `/thisone`**. `/abv` keeps working, for the macros and the habit of who has it.
-- **Why there is no suggestion**, said to the player.
 - **French, German, Portuguese and Italian.** Somebody who speaks them has to review them.
 - **A better page on CurseForge**, at the end, when there is something to show: pictures of the icon in a fight and of
   the options, as OMW has.

@@ -282,4 +282,5 @@ function Window:OnLogin()
     for _, message in ipairs({ "SETTINGS_CHANGED", "PROFILE_CHANGED", "PROFILE_DELETED", "LOCALE_CHANGED" }) do
         ns:RegisterMessage(ns.MESSAGES[message], Refresh)
     end
+    ns:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", Refresh) -- another one can have suggestions
 end

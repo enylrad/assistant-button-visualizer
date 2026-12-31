@@ -19,7 +19,7 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 - The icon is moved from the Edit Mode of the game, with `/abv move` or from the options, with a small window beside it
   to change its look there. The rest of the time the clicks go through it.
 - It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
-  while mounted if the player wants.
+  while mounted if the player wants. When the game has no suggestions for the character, the options say why.
 - It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
   flashes when the suggestion changes. It can also show the cooldown of the spell, as the action bars do.
 - Its look can be chosen: three ready-made styles, four shapes, the size, the border, and the opacity in

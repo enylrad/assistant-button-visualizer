@@ -108,6 +108,16 @@ function Client.GetNextCastSpell()
     return (Ask(C_AssistedCombat.GetNextCastSpell, checkForVisibleButton))
 end
 
+--- Returns why the game has no suggestions for this character, as the game writes it, or nil if it has them. The text
+--- can be empty.
+function Client.GetUnavailableReason()
+    local isAvailable, reason = Ask(C_AssistedCombat.IsAvailable)
+    if isAvailable == false then
+        return reason or ""
+    end
+    return nil
+end
+
 --- Returns the id of the Assistant Button spell itself.
 function Client.GetAssistantSpell()
     local spellID = C_AssistedCombat.GetActionSpell()

@@ -39,6 +39,18 @@ function Assist:GetSuggestion()
     return Client.GetSpellTexture(spellID), spellID
 end
 
+--- Returns why there are no suggestions, or nil. It is nil too when there could be one and there is none right now: the
+--- game gives no reason for that.
+function Assist:GetObstacle()
+    local spellID = Client.GetNextCastSpell()
+    local hasSuggestion = Client.IsSecret(spellID) or spellID ~= nil
+    local reason = Client.GetUnavailableReason()
+    if hasSuggestion or not reason then
+        return nil
+    end
+    return reason ~= "" and reason or L["NO_SUGGESTIONS_UNKNOWN"]
+end
+
 --------------------------------------------------------------------------------
 -- Clean-up of 1.x
 --------------------------------------------------------------------------------
