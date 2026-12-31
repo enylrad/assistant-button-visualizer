@@ -15,6 +15,8 @@ local Client = ns.Client
 local Assist = ns.Assist
 local Visibility = ns.Visibility
 
+local LEAST_SAMPLE = 0.2
+
 local situation = {} -- of the character: see Core/Visibility.lua
 local shown = false -- the visibility the button is heading to
 local fadeGoal = 0 -- the alpha the button is heading to
@@ -128,7 +130,13 @@ function Button:IsAllowed()
 end
 
 local function TargetAlpha()
-    return Button.moving and 1 or Visibility.GetAlpha(ns.settings, situation)
+    return Button.moving and (Button.sample or 1) or Visibility.GetAlpha(ns.settings, situation)
+end
+
+--- Shows the button with that opacity while it is moved, but never so little that it cannot be found.
+function Button:SetSample(alpha)
+    self.sample = math.max(alpha, LEAST_SAMPLE)
+    self:Update()
 end
 
 --- Fades the button to `alpha`, then hides it when `hide` is set.
@@ -209,6 +217,7 @@ end
 --- is a guide to look at, and must never be in the way of what is behind.
 function Button:SetMoving(moving)
     self.moving = moving and true or false
+    self.sample = nil
     if not self.moving then
         Drop() -- Escape can end it in the middle of a drag, and without the mouse the frame would not hear its end
     end

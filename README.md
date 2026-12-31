@@ -16,8 +16,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 ## What it does and does not do
 
 - It only shows. It never casts, and places nothing on the action bars.
-- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options. The rest of the time the
-  clicks go through it.
+- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options, with a small window beside it
+  to change its look there. The rest of the time the clicks go through it.
 - It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
   while mounted if the player wants.
 - It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
@@ -82,7 +82,7 @@ Core/     namespace, modules, events of the game, what is read from the game, lo
 Locales/  enUS (base) and esES (also used for esMX)
 Media/    the icon of the addon, the pictures of the window, and the masks that give shape to the icon of the spell,
           written by npm run art
-UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the window
+UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the windows
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, the images, and the checks of npm run check
 tooling/  the guards behind the git hooks

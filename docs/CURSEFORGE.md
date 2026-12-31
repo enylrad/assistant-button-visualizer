@@ -11,7 +11,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 ## 🚀 Get started
 
 1.  Install it. The icon starts in the center of the screen.
-2.  Type `/abv move`, or open the **Edit Mode** of the game, and drag it where you like.
+2.  Type `/abv move`, or open the **Edit Mode** of the game, and drag it where you like. A small window beside it changes its look.
 3.  Fight. The icon changes with the suggestion of the game.
 
 🤝 **Nothing is placed on your action bars**, and you do not need to have the Assistant Button on them.
@@ -86,7 +86,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 ## 🚀 Para empezar
 
 1.  Instálalo. El icono empieza en el centro de la pantalla.
-2.  Escribe `/abv move`, o abre el **Modo Edición** del juego, y arrástralo a donde te guste.
+2.  Escribe `/abv move`, o abre el **Modo Edición** del juego, y arrástralo a donde te guste. Una ventana pequeña a su lado cambia su aspecto.
 3.  Pelea. El icono cambia con la sugerencia del juego.
 
 🤝 **No pone nada en tus barras de acción**, y no hace falta que tengas en ellas el Botón Asistente.
