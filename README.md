@@ -103,3 +103,6 @@ GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for th
 the GNU GPL v3 they build on.
 
 The icon of the addon was made for it with Gemini, an image generator. It copies no art of the game.
+
+The floor behind the button in the window of the options (`Floor`) is a picture of the game. It belongs to Blizzard
+Entertainment, and is not under the license of the addon.
