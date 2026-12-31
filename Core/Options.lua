@@ -13,6 +13,8 @@
 
 local _, ns = ...
 
+local L = ns.L
+
 local Options = {}
 ns.Options = Options
 
@@ -76,15 +78,48 @@ local BORDERS_BY_SHAPE = {
     soft = { "none" },
 }
 
---- Returns the borders that a shape can have.
-function Options.GetBorders(shape)
-    return BORDERS_BY_SHAPE[shape]
-end
-
 --- Returns the border that is seen with these settings: the closest one that their shape can have.
 function Options.GetBorder(settings)
     local borders = BORDERS_BY_SHAPE[settings.shape]
     return tContains(borders, settings.border) and settings.border or borders[#borders]
+end
+
+--- Returns whether the option changes something with these settings.
+function Options.HasEffect(name, settings)
+    if name == "border" then
+        return #BORDERS_BY_SHAPE[settings.shape] > 1
+    elseif name == "alphaOutOfCombat" or name == "hideMounted" then
+        return settings.visibility ~= "COMBAT"
+    end
+    return true
+end
+
+--- Lists what can be chosen, in the order it is shown, as { value, text }.
+function Options.ListChoices(option)
+    local list = {}
+    for i, choice in ipairs(option.choices) do
+        list[i] = { value = choice, text = L[option.textPrefix .. choice] }
+    end
+    return list
+end
+
+--- Lists the borders that the shape can have. The one that is seen stands for the one that is saved, so that a border
+--- that this shape cannot have comes back with a shape that can.
+function Options.ListBorders(settings)
+    local list, seen = {}, Options.GetBorder(settings)
+    for i, border in ipairs(BORDERS_BY_SHAPE[settings.shape]) do
+        local value = border == seen and settings.border or border
+        list[i] = { value = value, text = L[Options.PROFILE.border.textPrefix .. border] }
+    end
+    return list
+end
+
+function Options.DescribePixels(value)
+    return tostring(ns.Round(value))
+end
+
+function Options.DescribePercent(value)
+    return L["PERCENT"]:format(ns.Round(value * 100))
 end
 
 --- Returns the value itself if the option can have it, the closest one if it is a number out of its limits, and the
