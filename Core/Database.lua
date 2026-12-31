@@ -5,7 +5,7 @@
 
     Layout:
       AssistantButtonVisualizerDB = {
-          schema   = <number>,
+          schema   = <number>, -- shape of the data, see MIGRATIONS
           global   = { locale },
           profiles = { [name] = { point, relativePoint, x, y, size, locked,
                                   visibility, hideMounted, hideWithoutSuggestion,
@@ -29,7 +29,7 @@ local _, ns = ...
 local Database = ns:NewModule("Database")
 local Client = ns.Client
 
-local SCHEMA_VERSION = 2
+local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
 Database.DEFAULT_PROFILE = "Default"
 Database.MIN_SIZE = 16
@@ -72,10 +72,10 @@ local LEGACY_DEFAULT_SLOT = 88
 local LEGACY_KEYS = { "point", "relativePoint", "x", "y", "locked", "visibility", "alpha", "size", "slot" }
 
 --------------------------------------------------------------------------------
--- Migration
+-- Migrations
 --------------------------------------------------------------------------------
 
---- Turns the settings of 1.x into the "Default" profile. Returns the action
+--- Turns the settings of 1.x into the "Default" profile, and keeps the action
 --- slot 1.x used, so the spell left there can be removed.
 local function MigrateFromV1(db)
     local old = type(db.settings) == "table" and db.settings or {}
@@ -113,7 +113,27 @@ local function MigrateFromV1(db)
     db.global = { locale = old.locale }
     db.profiles = { [Database.DEFAULT_PROFILE] = profile }
     db.settings = nil
-    return tonumber(old.slot) or LEGACY_DEFAULT_SLOT
+    Database.legacySlot = tonumber(old.slot) or LEGACY_DEFAULT_SLOT
+end
+
+-- Changes of the shape of the saved data, in order, as { version = <schema it leaves>, run = function(db) }. Each one
+-- runs once, before anything reads the data. One that was published is never edited: another change is another entry.
+Database.MIGRATIONS = {
+    { version = 2, run = MigrateFromV1 },
+}
+
+--- Brings the saved data to the newest shape. What a later version saved keeps its number, so that its changes are not
+--- made again when the player goes back to that version.
+local function Migrate(db)
+    if type(db.schema) ~= "number" then
+        db.schema = FIRST_SCHEMA
+    end
+    for _, migration in ipairs(Database.MIGRATIONS) do
+        if db.schema < migration.version then
+            migration.run(db)
+            db.schema = migration.version
+        end
+    end
 end
 
 --- Keeps the saved values inside the ranges the addon supports.
@@ -255,13 +275,10 @@ end
 function Database:OnInitialize()
     local db = _G.AssistantButtonVisualizerDB
     if type(db) ~= "table" then
-        db = { schema = SCHEMA_VERSION }
+        db = { schema = self.MIGRATIONS[#self.MIGRATIONS].version }
         _G.AssistantButtonVisualizerDB = db
     end
-    if (db.schema or 1) < 2 then
-        self.legacySlot = MigrateFromV1(db)
-    end
-    db.schema = SCHEMA_VERSION
+    Migrate(db)
     db.global = ns.ApplyDefaults(type(db.global) == "table" and db.global or {}, DEFAULT_GLOBAL)
     SanitizeGlobal(db.global)
     db.profiles = type(db.profiles) == "table" and db.profiles or {}

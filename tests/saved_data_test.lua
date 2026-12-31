@@ -71,6 +71,41 @@ test("what 2.0 saved stays as it was", function()
     equal(settings.border, "thin", "a setting that was missing takes its default")
 end)
 
+test("each change of the saved data is made once, in order, and only the ones that are missing", function()
+    local made = {}
+    local function Login(saved)
+        _G.AssistantButtonVisualizerDB = saved
+        local ns = suite.load()
+        for _, version in ipairs({ 3, 4 }) do
+            table.insert(ns.Database.MIGRATIONS, {
+                version = version,
+                run = function(db)
+                    equal(db.schema, version - 1)
+                    made[#made + 1] = version
+                end,
+            })
+        end
+        game.fire("ADDON_LOADED", "AssistantButtonVisualizer")
+        return _G.AssistantButtonVisualizerDB
+    end
+    equal(Login(SavedByOldest()).schema, 4)
+    equal(made, { 3, 4 }, "from 1.1")
+    made = {}
+    local db = Login({ schema = 3 })
+    equal(made, { 4 }, "from the one before the last")
+    Login(db)
+    equal(made, { 4 }, "again")
+    made = {}
+    equal(Login(nil).schema, 4)
+    equal(made, {}, "a new player has nothing to change")
+end)
+
+test("what a later version saved is not taken for older", function()
+    local ns = suite.login({ schema = 9, profiles = { Default = { size = 60 } } })
+    equal(ns.settings.size, 60)
+    equal(ns.db.schema, 9)
+end)
+
 test("a value out of its limits, or that no longer exists, is corrected", function()
     local ns = suite.login({
         schema = 2,

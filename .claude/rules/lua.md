@@ -24,9 +24,10 @@ paths:
 - **The game is read only in `Core/Client.lua`**: the settings of the client, the character, its target and the spells.
   The rest of the files only use the widgets, events and timers of the game.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
-  message with `ns:SendMessage`, and `UI/` listens.
+  message of `ns.MESSAGES` with `ns:SendMessage`, and `UI/` listens. A new message goes into that list.
 - **What is saved outlives the version.** `AssistantButtonVisualizerDB` is read by every later version: a change of its
-  shape raises `SCHEMA_VERSION` and migrates what was there. A new setting only needs its default value.
+  shape is a new entry of `Database.MIGRATIONS`, and one that was published is never edited. A new setting only needs
+  its default value.
 - **Hot paths make no garbage.** The suggestion is read about ten times per second: nothing there creates a table or a
   closure.
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why.
