@@ -31,8 +31,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
   once, on the first login, and the settings stay.
 
 The options are in Options > AddOns. The addons menu of the minimap opens a window with the button large, as it is seen
-in each situation: at rest, in combat, mounted... Beside it, the style, the shape and the border are chosen from
-pictures, and the size and the opacity with sliders. There are commands too:
+in each situation: at rest, in combat, mounted... Beside it, in tabs, are its look, its signals and when
+it is seen, with a picture of each choice. There are commands too:
 
 | Command | What it does |
 | --- | --- |
@@ -80,7 +80,7 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
-Media/    the icon of the addon, the landscape of the window, and the masks that give shape to the icon of the spell,
+Media/    the icon of the addon, the pictures of the window, and the masks that give shape to the icon of the spell,
           written by npm run art
 UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the window
 tests/    the tests of the addon, and the made-up game they run against

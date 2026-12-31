@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Window
-    Where the player gives the button its look: the button large at one side,
-    showing each change at once, and what can be chosen at the other, drawn. The
+    Where the player changes the button: it is large at one side, showing each
+    change at once, and what can be chosen is drawn at the other, in tabs. The
     page of the options of the game has every option, and a search.
 ------------------------------------------------------------------------------]]
 
@@ -22,9 +22,15 @@ local HEIGHT = 520
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 local BACKGROUND = "Interface\\FrameGeneral\\UI-Background-Rock" -- a tile, the one of the windows of the game
 local BACKGROUND_LEFT, BACKGROUND_RIGHT, BACKGROUND_BOTTOM = 6, 2, 2 -- what the frame of the game leaves
-local HEADING_HEIGHT, GROUP_MARGIN, REASON_HEIGHT = 20, 10, 14
+local HEADING_HEIGHT, GROUP_MARGIN, REASON_HEIGHT, LINE_MARGIN = 20, 10, 14, 6
+local TAB_TOP, TAB_MARGIN, TAB_ICON_SIZE = 40, 2, 32
 local TILE_ICON_SIZE = 40
 local STYLE_ICON_SIZES = { DISCREET = 28, CLASSIC = 40, LARGE = 50 } -- they say which one is larger
+
+local MEDIA = "Interface\\AddOns\\" .. ns.name .. "\\Media\\"
+local VISIBILITY_PICTURES = { ALWAYS = "Eye", COMBAT = "Swords", HOSTILE = "Reticle", INSTANCE = "Portal" }
+local VISIBILITY_SITUATIONS = { ALWAYS = "CALM", COMBAT = "COMBAT", HOSTILE = "HOSTILE", INSTANCE = "INSTANCE" }
+local STATES = { "NORMAL", "OUT_OF_RANGE", "NO_POWER", "UNUSABLE" } -- the ones of Look
 
 --- Returns the options of the active profile, with some of them changed.
 local function With(changes)
@@ -32,14 +38,17 @@ local function With(changes)
 end
 
 --------------------------------------------------------------------------------
--- The form
+-- The forms, one in each tab
 --------------------------------------------------------------------------------
 
---- Puts something under what the form has, and refreshes it from now on.
+--- Puts something under what the form has, and refreshes it from now on while its tab is open.
 function Window:Add(control, height)
     control:SetPoint("TOPLEFT", self.form, "TOPLEFT", 0, -self.formHeight)
     self.formHeight = self.formHeight + (height or control:GetHeight())
     self.controls[#self.controls + 1] = control
+    if control.SetSpell then
+        self.pictures[#self.pictures + 1] = control
+    end
 end
 
 --- Adds a line of text. `getText` is asked for it each time.
@@ -59,9 +68,9 @@ function Window:AddHeading(textKey)
 end
 
 --- Adds a drawn choice for each value of an option.
---- @param draw function(look, value) draws the button with that value
+--- @param getPicture function(value) gives the picture of that value, as Controls takes it
 --- @param isDead function(value)|nil whether it cannot be chosen now
-function Window:AddTiles(option, getChosen, choose, draw, isDead)
+function Window:AddTiles(option, getChosen, choose, getPicture, isDead)
     local choices = {}
     for i, value in ipairs(option.choices) do
         choices[i] = {
@@ -76,14 +85,22 @@ function Window:AddTiles(option, getChosen, choose, draw, isDead)
             isDead = isDead and function()
                 return isDead(value)
             end,
-            draw = function(look)
-                draw(look, value)
-            end,
+            picture = getPicture(value),
         }
     end
-    local tiles = Controls.CreateTiles(self.form, FORM_WIDTH, choices)
-    self:Add(tiles)
-    self.tiles[#self.tiles + 1] = tiles
+    self:Add(Controls.CreateTiles(self.form, FORM_WIDTH, choices))
+end
+
+--- Adds an option that is yes or no.
+--- @param onChange function|nil what to show in the large button when the player changes it
+function Window:AddCheck(name, picture, onChange)
+    self:Add(Controls.CreateCheck(self.form, FORM_WIDTH, name, picture, function()
+        if onChange then
+            onChange()
+        end
+        ns.OptionsPage:Refresh()
+    end))
+    self.formHeight = self.formHeight + LINE_MARGIN
 end
 
 --- Adds a number. Changing it puts the button in the situation where it is seen.
@@ -105,9 +122,24 @@ local function IsBorderDead(border)
     return not Options.HasEffect("border", ns.settings) or not CanHaveBorder(border)
 end
 
+local function DrawAsItIs(look)
+    look:Apply(ns.settings, TILE_ICON_SIZE)
+end
+
+--- Returns a picture of the button with some options changed, which can depend on the other ones.
+local function DrawWith(getChanges)
+    return {
+        draw = function(look)
+            look:Apply(With(getChanges()), TILE_ICON_SIZE)
+        end,
+    }
+end
+
 --- The borders that a shape cannot have are drawn over the square, which has them all.
-local function DrawBorder(look, border)
-    look:Apply(With({ border = border, shape = not CanHaveBorder(border) and "square" or nil }), TILE_ICON_SIZE)
+local function DrawBorder(border)
+    return DrawWith(function()
+        return { border = border, shape = not CanHaveBorder(border) and "square" or nil }
+    end)
 end
 
 function Window:CreateLook()
@@ -117,8 +149,12 @@ function Window:CreateLook()
     end, function(style)
         self.preview:Try("COMBAT") -- a style only has the opacity of the combat
         Styles.Apply(style)
-    end, function(look, style)
-        look:Apply(Styles.LOOKS[style], STYLE_ICON_SIZES[style])
+    end, function(style)
+        return {
+            draw = function(look)
+                look:Apply(Styles.LOOKS[style], STYLE_ICON_SIZES[style])
+            end,
+        }
     end)
 
     self:AddHeading("OPTION_shape")
@@ -126,8 +162,10 @@ function Window:CreateLook()
         return ns.settings.shape
     end, function(shape)
         Database:Set("shape", shape)
-    end, function(look, shape)
-        look:Apply(With({ shape = shape }), TILE_ICON_SIZE)
+    end, function(shape)
+        return DrawWith(function()
+            return { shape = shape }
+        end)
     end)
 
     self:AddHeading("OPTION_border")
@@ -147,6 +185,125 @@ function Window:CreateLook()
     self:AddSlider("size", Options.DescribePixels)
     self:AddSlider("alphaCombat", Options.DescribePercent, "COMBAT")
     self:AddSlider("alphaOutOfCombat", Options.DescribePercent, "CALM")
+end
+
+--- Adds the states of the spell. The one that is chosen is seen in the large button.
+function Window:AddStates()
+    local choices = {}
+    for i, state in ipairs(STATES) do
+        choices[i] = {
+            text = "STATE_" .. state,
+            choose = function()
+                self.preview:SetState(state)
+                self:Refresh()
+            end,
+            isChosen = function()
+                return self.preview.state == state
+            end,
+            isDead = function()
+                return not ns.settings.colorByState
+            end,
+        }
+    end
+    self:Add(Controls.CreateChips(self.form, FORM_WIDTH, choices))
+end
+
+function Window:CreateSignals()
+    self:AddHeading("HEADER_SIGNALS")
+    self:AddCheck("glow", {
+        draw = function(look)
+            DrawAsItIs(look)
+            look:LightUp()
+        end,
+    }, function()
+        if ns.settings.glow then
+            self.preview.look:Flash()
+        end
+    end)
+    local cropped = DrawWith(function()
+        return { cropIcon = true }
+    end)
+    self:AddCheck("cropIcon", cropped)
+    self:AddCheck("colorByState", {
+        draw = DrawAsItIs,
+        setSpell = function(look, texture)
+            look:SetSpell(texture, "OUT_OF_RANGE")
+        end,
+    })
+    self:AddStates()
+end
+
+function Window:CreateVisibility()
+    self:AddHeading("OPTION_visibility")
+    self:AddTiles(Options.PROFILE.visibility, function()
+        return ns.settings.visibility
+    end, function(visibility)
+        self.preview:Try(VISIBILITY_SITUATIONS[visibility])
+        Database:Set("visibility", visibility)
+    end, function(visibility)
+        return { file = MEDIA .. VISIBILITY_PICTURES[visibility] }
+    end)
+
+    self:AddHeading("HEADER_ALSO")
+    self:AddCheck("hideMounted", { file = MEDIA .. "Horseshoe" }, function()
+        self.preview:Try("MOUNTED")
+    end)
+    self:AddCheck("hideWithoutSuggestion", {
+        draw = DrawAsItIs,
+        setSpell = function(look)
+            look:SetEmpty()
+        end,
+    })
+
+    self:AddHeading("HEADER_FADE")
+    self:AddSlider("fade", Options.DescribeSeconds)
+end
+
+--------------------------------------------------------------------------------
+-- The tabs
+--------------------------------------------------------------------------------
+
+-- In order, each one with the key of its name, its picture and the method that fills its form.
+local TABS = {
+    { name = "HEADER_LOOK", picture = "Look", create = "CreateLook" },
+    { name = "HEADER_SIGNALS", picture = "Signals", create = "CreateSignals" },
+    { name = "HEADER_VISIBILITY", picture = "Eye", create = "CreateVisibility" },
+}
+
+--- Creates a tab of the game under the one before, and its form.
+function Window:CreateTab(description, above)
+    local button = CreateFrame("Frame", nil, self.frame, "LargeSideTabButtonTemplate")
+    if above then
+        button:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -TAB_MARGIN)
+    else
+        button:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 0, -TAB_TOP)
+    end
+    button.Icon:SetTexture(MEDIA .. description.picture)
+    button:SetFillToInterior(true, TAB_ICON_SIZE)
+
+    self.controls, self.formHeight = {}, 0
+    self.form = CreateFrame("Frame", nil, self.frame)
+    self.form:SetSize(FORM_WIDTH, HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT)
+    self.form:SetPoint("TOPRIGHT", -MARGIN, -(TITLE_HEIGHT + MARGIN))
+    self[description.create](self)
+
+    local tab = { name = description.name, button = button, form = self.form, controls = self.controls }
+    button:SetCustomOnMouseUpHandler(function(_, mouseButton, isInside)
+        if mouseButton == "LeftButton" and isInside then
+            self:Choose(tab)
+        end
+    end)
+    return tab
+end
+
+function Window:Choose(tab)
+    self.tab = tab
+    for _, other in ipairs(self.tabs) do
+        other.form:SetShown(other == tab)
+        other.button:SetChecked(other == tab)
+    end
+    self.preview:SetState("NORMAL") -- the others do not say why the icon has another color
+    self:Refresh()
 end
 
 --------------------------------------------------------------------------------
@@ -191,18 +348,16 @@ local function CreateWindow()
 end
 
 function Window:Build()
-    self.controls, self.tiles, self.formHeight = {}, {}, 0
     local frame = CreateWindow()
-    self.frame = frame
-
-    self.form = CreateFrame("Frame", nil, frame)
-    self.form:SetSize(FORM_WIDTH, HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT)
-    self.form:SetPoint("TOPRIGHT", -MARGIN, -(TITLE_HEIGHT + MARGIN))
-    self:CreateLook()
+    self.frame, self.pictures, self.tabs = frame, {}, {}
+    for i, description in ipairs(TABS) do
+        self.tabs[i] = self:CreateTab(description, i > 1 and self.tabs[i - 1].button)
+    end
+    frame:SetClampRectInsets(0, self.tabs[1].button:GetWidth(), 0, 0) -- the tabs do not leave the screen either
 
     self.preview = ns.Preview.Create(frame, function(texture)
-        for _, tiles in ipairs(self.tiles) do
-            tiles.SetSpell(texture)
+        for _, picture in ipairs(self.pictures) do
+            picture.SetSpell(texture)
         end
     end)
     self.preview.frame:SetSize(ns.Preview.WIDTH, HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT)
@@ -217,8 +372,7 @@ function Window:Build()
         ns.OptionsPage:Open()
     end)
     self.allOptions:SetPoint("BOTTOMLEFT", MARGIN, MARGIN / 2)
-    self.controls[#self.controls + 1] = self.place
-    self.controls[#self.controls + 1] = self.allOptions
+    self:Choose(self.tabs[1])
 end
 
 function Window:Refresh()
@@ -226,7 +380,12 @@ function Window:Refresh()
         return
     end
     self.preview:Refresh()
-    for _, control in ipairs(self.controls) do
+    self.place.Refresh()
+    self.allOptions.Refresh()
+    for _, tab in ipairs(self.tabs) do
+        tab.button.tooltipText = L[tab.name]
+    end
+    for _, control in ipairs(self.tab.controls) do
         control.Refresh()
     end
 end

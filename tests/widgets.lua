@@ -24,6 +24,7 @@ for _, name in ipairs({
     "SetAllPoints",
     "SetBlendMode",
     "SetClampedToScreen",
+    "SetClampRectInsets",
     "SetClipsChildren",
     "SetColorTexture",
     "SetDuration",
@@ -33,6 +34,7 @@ for _, name in ipairs({
     "SetFromAlpha",
     "SetHeight",
     "SetHorizTile",
+    "SetJustifyH",
     "SetMovable",
     "SetOrder",
     "SetSize",
@@ -164,6 +166,10 @@ function methods.GetHeight()
     return 1
 end
 
+function methods.GetWidth()
+    return 1
+end
+
 function methods.GetStringWidth()
     return 1
 end
@@ -176,6 +182,16 @@ end
 local templates = {
     DefaultPanelBaseTemplate = function(frame)
         frame.TitleContainer = { TitleText = NewWidget() }
+    end,
+    LargeSideTabButtonTemplate = function(frame)
+        frame.Icon = NewWidget()
+        function frame.SetFillToInterior() end
+        function frame.SetChecked(_, isChecked)
+            frame.isChecked = isChecked
+        end
+        function frame.SetCustomOnMouseUpHandler(_, run)
+            frame.onMouseUp = run
+        end
     end,
     MinimalSliderWithSteppersTemplate = function(frame)
         function frame.Init(_, value, _, _, _, describe)
@@ -286,6 +302,21 @@ end
 function interface.press(text)
     assert(interface.canPress(text), text .. " is dimmed")
     FindButton(text).scripts.OnClick()
+end
+
+--- Whether the mark of an option of the window is seen.
+function interface.isMarked(text)
+    return FindButton(text).mark.isShown
+end
+
+--- Opens the tab of the window that has that name under the mouse.
+function interface.openTab(name)
+    for _, frame in ipairs(frames) do
+        if frame.tooltipText == name and frame.onMouseUp then
+            return frame:onMouseUp("LeftButton", true)
+        end
+    end
+    error("there is no tab called " .. name)
 end
 
 --- Takes the slider beside a text to a number.

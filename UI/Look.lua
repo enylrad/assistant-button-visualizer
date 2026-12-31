@@ -153,6 +153,11 @@ function Look:FadeTo(alpha, seconds, onEnd)
     })
 end
 
+--- Leaves the glow lit, for a picture of it.
+function Look:LightUp()
+    self.glow:SetAlpha(1)
+end
+
 --- A short glow, which says that the spell changed.
 function Look:Flash()
     self.pulse:Stop()

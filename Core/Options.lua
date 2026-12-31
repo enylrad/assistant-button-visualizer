@@ -122,6 +122,10 @@ function Options.DescribePercent(value)
     return L["PERCENT"]:format(ns.Round(value * 100))
 end
 
+function Options.DescribeSeconds(value)
+    return L["SECONDS"]:format(value)
+end
+
 --- Returns the value itself if the option can have it, the closest one if it is a number out of its limits, and the
 --- default otherwise.
 local function CorrectValue(option, value)

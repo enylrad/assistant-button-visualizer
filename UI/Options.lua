@@ -29,10 +29,6 @@ local settings = {} -- the setting of the game of each row that has one, by its 
 -- Texts
 --------------------------------------------------------------------------------
 
-local function DescribeSeconds(value)
-    return L["SECONDS"]:format(value)
-end
-
 local function DescribeProfile(name)
     return name == Database.DEFAULT_PROFILE and L["PROFILE_SHARED"] or name
 end
@@ -303,7 +299,7 @@ function Page:Build()
     AddCheckbox("cropIcon")
     AddSlider("alphaCombat", Options.DescribePercent)
     AddSlider("alphaOutOfCombat", Options.DescribePercent)
-    AddSlider("fade", DescribeSeconds)
+    AddSlider("fade", Options.DescribeSeconds)
 
     AddHeader(L["HEADER_SIGNALS"])
     AddCheckbox("glow")

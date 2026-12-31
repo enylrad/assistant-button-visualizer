@@ -23,7 +23,6 @@ local SPELL_SECONDS = 2
 local STAGE_SIZE = 300 -- the largest button and its flash fit
 local CAPTION_HEIGHT = 30
 local CAPTION_COLOR = { 0, 0, 0, 0.7 }
-local CHIP_HEIGHT, CHIP_PADDING, CHIP_MARGIN = 24, 20, 5
 local HEADING_TOP, CHIPS_TOP = 14, 6
 
 local Preview = {}
@@ -59,13 +58,14 @@ end
 
 --- Creates it. `onSpell` is told the icon of each new suggestion.
 function Preview.Create(parent, onSpell)
-    local self = setmetatable({ onSpell = onSpell, chips = {}, spell = 0 }, Preview)
+    local self = setmetatable({ onSpell = onSpell, spell = 0 }, Preview)
     self.frame = CreateFrame("Frame", nil, parent)
     self.stage = self:CreateStage()
     self.heading = Controls.CreateText(self.frame, "GameFontNormal")
     self.heading:SetPoint("TOPLEFT", self.stage, "BOTTOMLEFT", 0, -HEADING_TOP)
+    local choices = {}
     for i, situation in ipairs(Visibility.SITUATIONS) do
-        self.chips[i] = Controls.CreateChoice(self.frame, {
+        choices[i] = {
             text = "SITUATION_" .. situation.name,
             choose = function()
                 self:Try(situation.name)
@@ -73,8 +73,10 @@ function Preview.Create(parent, onSpell)
             isChosen = function()
                 return self.situation == situation
             end,
-        })
+        }
     end
+    self.chips = Controls.CreateChips(self.frame, STAGE_SIZE, choices)
+    self.chips:SetPoint("TOPLEFT", self.heading, "BOTTOMLEFT", 0, -CHIPS_TOP)
     self:SetSituation("COMBAT")
     self:ShowNextSpell()
     self.frame:SetScript("OnUpdate", function(_, elapsed)
@@ -97,10 +99,20 @@ function Preview:Try(name)
     self:Refresh()
 end
 
+--- Says whether the spell can be used: one of the states of Look.
+function Preview:SetState(state)
+    self.state = state
+    self:Refresh()
+end
+
+function Preview:DrawSpell()
+    self.look:SetSpell(SPELLS[self.spell], ns.settings.colorByState and self.state or nil)
+end
+
 function Preview:ShowNextSpell()
     self.elapsed = 0
     self.spell = self.spell % #SPELLS + 1
-    self.look:SetSpell(SPELLS[self.spell])
+    self:DrawSpell()
     self.onSpell(SPELLS[self.spell])
 end
 
@@ -114,26 +126,12 @@ function Preview:Tick(elapsed)
     end
 end
 
---- Puts the situations in lines, as many in each one as there is room for.
-function Preview:PlaceChips()
-    local x, y = 0, 0
-    for _, chip in ipairs(self.chips) do
-        chip.Refresh()
-        local width = chip.label:GetStringWidth() + CHIP_PADDING
-        if x > 0 and x + width > STAGE_SIZE then
-            x, y = 0, y + CHIP_HEIGHT + CHIP_MARGIN
-        end
-        chip:SetSize(width, CHIP_HEIGHT)
-        chip:SetPoint("TOPLEFT", self.heading, "BOTTOMLEFT", x, -CHIPS_TOP - y)
-        x = x + width + CHIP_MARGIN
-    end
-end
-
 function Preview:Refresh()
     local settings = ns.settings
     self.look:Apply(settings)
     self.heading:SetText(L["TRY_SITUATION"])
-    self:PlaceChips()
+    self.chips.Refresh()
+    self:DrawSpell()
 
     local obstacle = Visibility.GetObstacle(settings, self.situation)
     local alpha = obstacle and 0 or Visibility.GetAlpha(settings, self.situation)
