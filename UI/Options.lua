@@ -1,20 +1,22 @@
 --[[----------------------------------------------------------------------------
-    AssistantButtonVisualizer - Options panel
+    AssistantButtonVisualizer - The page of the options
     Registered in the game's AddOns settings. Sections: profile, visibility,
     appearance, position and language. Built from the factory in UI\Widgets.lua.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
-local Options = ns:NewModule("Options")
+local Page = ns:NewModule("OptionsPage")
 local Database = ns.Database
 local Mover = ns.Mover
+local Options = ns.Options
 local Widgets = ns.Widgets
 local L = ns.L
 
 local CONTENT_WIDTH = 580
 local COLUMN = 300 -- x offset of the second column
 local LINE = 28 -- height of a checkbox row
+local DROPDOWN_WIDTH = 220
 
 --------------------------------------------------------------------------------
 -- Helpers
@@ -34,22 +36,15 @@ local function ProfileValue(key)
     end
 end
 
-local function ListOptions(values, prefix)
+--- Lists the choices of an option of Core/Options.lua, for a dropdown.
+local function ChoicesOf(option)
     return function()
-        local options = {}
-        for _, value in ipairs(values) do
-            options[#options + 1] = { value = value, label = L[prefix .. value] }
+        local entries = {}
+        for _, choice in ipairs(option.choices) do
+            entries[#entries + 1] = { value = choice, label = L[option.textPrefix .. choice] }
         end
-        return options
+        return entries
     end
-end
-
-local function LocaleOptions()
-    local options = {}
-    for _, code in ipairs(ns.AVAILABLE_LOCALES) do
-        options[#options + 1] = { value = code, label = L["LOCALE_" .. code] }
-    end
-    return options
 end
 
 local function OtherProfileOptions()
@@ -60,6 +55,10 @@ local function OtherProfileOptions()
         end
     end
     return options
+end
+
+local function Pixels(value)
+    return tostring(ns.Round(value))
 end
 
 local function Percent(value)
@@ -74,7 +73,7 @@ end
 -- Panel
 --------------------------------------------------------------------------------
 
-function Options:BuildPanel(panel)
+function Page:BuildPanel(panel)
     local widgets = {}
     self.widgets = widgets
 
@@ -118,7 +117,22 @@ function Options:BuildPanel(panel)
         local checkbox = Widgets.CreateCheckbox(content, key, getValue, setValue)
         checkbox:SetPoint("TOPLEFT", x - 4 + (offset or 0), y)
         widgets[name] = checkbox
-        return checkbox
+    end
+
+    local function Slider(name, key, describe, offset)
+        local option = Options.PROFILE[name]
+        local getValue, setValue = ProfileValue(name)
+        local slider =
+            Widgets.CreateSlider(content, key, option.min, option.max, option.step, describe, getValue, setValue)
+        slider:SetPoint("TOPLEFT", x + (offset or 0), y)
+        widgets[name] = slider
+    end
+
+    local function Dropdown(name, offset)
+        local choices = ChoicesOf(Options.PROFILE[name])
+        local dropdown = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, choices, ProfileValue(name))
+        dropdown:SetPoint("TOPLEFT", x + (offset or 0), y)
+        widgets[name] = dropdown
     end
 
     ------------------------------------------------------------------ Profile
@@ -126,13 +140,14 @@ function Options:BuildPanel(panel)
     Caption("OPT_PROFILE_MODE")
     Caption("OPT_PROFILE_COPY", COLUMN)
     y = y - 18
-    widgets.mode = Widgets.CreateDropdown(content, 220, ListOptions(Database.MODES, "PROFILE_MODE_"), function()
+    local modes = ChoicesOf(Options.CHARACTER.mode)
+    widgets.mode = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, modes, function()
         return Database:GetMode()
     end, function(value)
         Database:SetMode(value)
     end)
     widgets.mode:SetPoint("TOPLEFT", x, y)
-    widgets.copy = Widgets.CreateDropdown(content, 220, OtherProfileOptions, function()
+    widgets.copy = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, OtherProfileOptions, function()
         return nil
     end, function(value)
         Database:CopyFrom(value)
@@ -154,13 +169,7 @@ function Options:BuildPanel(panel)
     Header("SECTION_VISIBILITY")
     Caption("OPT_VISIBILITY")
     y = y - 18
-    widgets.visibility = Widgets.CreateDropdown(
-        content,
-        220,
-        ListOptions(Database.VISIBILITY_MODES, "VISIBILITY_"),
-        ProfileValue("visibility")
-    )
-    widgets.visibility:SetPoint("TOPLEFT", x, y)
+    Dropdown("visibility")
     Checkbox("hideMounted", "OPT_HIDE_MOUNTED", COLUMN)
     y = y - LINE
     Checkbox("hideWithoutSuggestion", "OPT_HIDE_EMPTY", COLUMN)
@@ -168,28 +177,17 @@ function Options:BuildPanel(panel)
 
     ------------------------------------------------------------------ Appearance
     Header("SECTION_APPEARANCE")
-    widgets.size = Widgets.CreateSlider(content, "OPT_SIZE", Database.MIN_SIZE, Database.MAX_SIZE, 1, function(value)
-        return tostring(ns.Round(value))
-    end, ProfileValue("size"))
-    widgets.size:SetPoint("TOPLEFT", x, y)
-    widgets.fade = Widgets.CreateSlider(content, "OPT_FADE", 0, Database.MAX_FADE, 0.1, Seconds, ProfileValue("fade"))
-    widgets.fade:SetPoint("TOPLEFT", x + COLUMN, y)
+    Slider("size", "OPT_SIZE", Pixels)
+    Slider("fade", "OPT_FADE", Seconds, COLUMN)
     y = y - 52
-    widgets.alphaCombat =
-        Widgets.CreateSlider(content, "OPT_ALPHA_COMBAT", 0.1, 1, 0.05, Percent, ProfileValue("alphaCombat"))
-    widgets.alphaCombat:SetPoint("TOPLEFT", x, y)
-    widgets.alphaOutOfCombat =
-        Widgets.CreateSlider(content, "OPT_ALPHA_OOC", 0, 1, 0.05, Percent, ProfileValue("alphaOutOfCombat"))
-    widgets.alphaOutOfCombat:SetPoint("TOPLEFT", x + COLUMN, y)
+    Slider("alphaCombat", "OPT_ALPHA_COMBAT", Percent)
+    Slider("alphaOutOfCombat", "OPT_ALPHA_OOC", Percent, COLUMN)
     y = y - 56
     Caption("OPT_SHAPE")
     Caption("OPT_BORDER", COLUMN)
     y = y - 18
-    widgets.shape = Widgets.CreateDropdown(content, 220, ListOptions(Database.SHAPES, "SHAPE_"), ProfileValue("shape"))
-    widgets.shape:SetPoint("TOPLEFT", x, y)
-    widgets.border =
-        Widgets.CreateDropdown(content, 220, ListOptions(Database.BORDERS, "BORDER_"), ProfileValue("border"))
-    widgets.border:SetPoint("TOPLEFT", x + COLUMN, y)
+    Dropdown("shape")
+    Dropdown("border", COLUMN)
     y = y - 30
     local shapeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_SHAPE_HELP")
     shapeHelp:SetPoint("TOPLEFT", x, y)
@@ -226,7 +224,8 @@ function Options:BuildPanel(panel)
     Header("SECTION_LANGUAGE")
     Caption("OPT_LANGUAGE")
     y = y - 18
-    widgets.language = Widgets.CreateDropdown(content, 220, LocaleOptions, function()
+    local languages = ChoicesOf(Options.GLOBAL.locale)
+    widgets.language = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, languages, function()
         return ns.global.locale
     end, function(value)
         ns.global.locale = value
@@ -238,7 +237,7 @@ function Options:BuildPanel(panel)
     content:SetHeight(-y + 16)
 end
 
-function Options:Refresh()
+function Page:Refresh()
     local widgets = self.widgets
     if not widgets then
         return
@@ -268,7 +267,7 @@ function Options:Refresh()
     widgets.move:SetText(Mover.active and L["OPT_MOVE_DONE"] or L["OPT_MOVE"])
 end
 
-function Options:OnInitialize()
+function Page:OnInitialize()
     local panel = CreateFrame("Frame")
     panel:Hide()
     panel:SetScript("OnShow", function()
@@ -295,6 +294,6 @@ function Options:OnInitialize()
 end
 
 --- Opens the game settings on this addon's page.
-function Options:Open()
+function Page:Open()
     Widgets.OpenPanel(self.category)
 end

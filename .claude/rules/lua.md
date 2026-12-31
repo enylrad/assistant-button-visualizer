@@ -26,8 +26,9 @@ paths:
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message of `ns.MESSAGES` with `ns:SendMessage`, and `UI/` listens. A new message goes into that list.
 - **What is saved outlives the version.** `AssistantButtonVisualizerDB` is read by every later version: a change of its
-  shape is a new entry of `Database.MIGRATIONS`, and one that was published is never edited. A new setting only needs
-  its default value.
+  shape is a new entry of `Database.MIGRATIONS`, and one that was published is never edited.
+- **An option is said once, in `Core/Options.lua`**: its default, its limits and its choices. A new one goes there with
+  a text for each choice, and the saved data takes it without a migration.
 - **Hot paths make no garbage.** The suggestion is read about ten times per second: nothing there creates a table or a
   closure.
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why.

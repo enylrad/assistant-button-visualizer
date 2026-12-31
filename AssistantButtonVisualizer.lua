@@ -33,7 +33,7 @@ SLASH_ASSISTANTBUTTONVISUALIZER1 = "/abv"
 SlashCmdList.ASSISTANTBUTTONVISUALIZER = function(input)
     local command = strtrim(input or ""):lower()
     if command == "" or command == "options" or command == "config" then
-        ns.Options:Open()
+        ns.OptionsPage:Open()
     elseif command == "reset" then
         ns.Database:ResetPosition()
         ns:Print(ns.L["POSITION_RESET"])
@@ -49,5 +49,5 @@ end
 --------------------------------------------------------------------------------
 
 function AssistantButtonVisualizer_OnAddonCompartmentClick()
-    ns.Options:Open()
+    ns.OptionsPage:Open()
 end
