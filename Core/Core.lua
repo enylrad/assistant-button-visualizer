@@ -81,6 +81,7 @@ end)
 ns.MESSAGES = setmetatable({
     SETTINGS_CHANGED = "ABV_SETTINGS_CHANGED", -- a setting of the active profile
     PROFILE_CHANGED = "ABV_PROFILE_CHANGED", -- name of the active one: it is another, or all its settings are
+    PROFILE_DELETED = "ABV_PROFILE_DELETED", -- name of the one that is no longer there, never the active one
     POSITION_CHANGED = "ABV_POSITION_CHANGED", -- the button goes back to the center
     LOCALE_CHANGED = "ABV_LOCALE_CHANGED", -- code of the language that the texts have now
     MOVER_CHANGED = "ABV_MOVER_CHANGED", -- whether the button is being moved

@@ -210,6 +210,27 @@ function Database:ResetProfile()
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
 end
 
+--- Returns the names of the profiles that can be deleted, sorted: neither the active one nor the shared one, which is
+--- what a character without a profile of its own starts from.
+function Database:GetDeletableProfiles()
+    local names = {}
+    for _, name in ipairs(self:GetProfileNames()) do
+        if name ~= self.activeProfile and name ~= self.DEFAULT_PROFILE then
+            names[#names + 1] = name
+        end
+    end
+    return names
+end
+
+--- Deletes a profile for good. A character that used it starts again from a copy of the shared one.
+function Database:DeleteProfile(name)
+    if not tContains(self:GetDeletableProfiles(), name) then
+        return
+    end
+    ns.db.profiles[name] = nil
+    ns:SendMessage(ns.MESSAGES.PROFILE_DELETED, name)
+end
+
 --- Returns whether the button is in the center of the screen.
 function Database:IsCentered()
     for _, name in ipairs(POSITION) do

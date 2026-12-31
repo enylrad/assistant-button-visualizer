@@ -13,8 +13,10 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 - **A new command, `/thisone`**. `/abv` keeps working, for the macros and the habit of who has it.
 - **A window beside the button** to change its look while seeing it, in Edit Mode and with `/thisone move`.
 - **Ready-made styles**, the **cooldown** on the icon, and **why there is no suggestion**.
-- **Safer profiles**: copying and resetting ask first, and the ones that are not used can be deleted.
 - **French, German, Portuguese and Italian.** Somebody who speaks them has to review them.
+- **An icon of its own**, in place of the spyglass of the game: three stones, and only the one in the middle is lit.
+- **A better page on CurseForge**, at the end, when there is something to show: pictures of the icon in a fight and of
+  the options, as OMW has.
 
 ## To be asked to the game
 

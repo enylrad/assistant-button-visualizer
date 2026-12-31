@@ -498,8 +498,9 @@ function _G.StaticPopup_AddDefinition(name, definition)
     windows[name] = definition
 end
 
-function _G.StaticPopup_Show(name)
+function _G.StaticPopup_Show(name, about)
     shownWindow = assert(windows[name], "there is no window called " .. name)
+    shownWindow.shownText = shownWindow.text:format(about)
 end
 
 function _G.StaticPopup_Hide(name)
@@ -510,7 +511,18 @@ end
 
 --- What the small window of the game says, or nil when there is none.
 function interface.readWindow()
-    return shownWindow and shownWindow.text
+    return shownWindow and shownWindow.shownText
+end
+
+--- Clicks a button of that window, which goes away.
+function interface.answer(text)
+    local window = assert(shownWindow, "there is no window")
+    if text == window.button1 then
+        window.OnAccept()
+    else
+        assert(text == window.button2, "there is no button called " .. text)
+    end
+    shownWindow = nil
 end
 
 return interface

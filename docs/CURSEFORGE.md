@@ -41,7 +41,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 ### 👥 A profile for each one
 
 *   The same for all your characters, one for each character, or **one for each specialization**, which changes with you.
-*   Copy a profile from another one, or start again.
+*   Copy a profile from another one, start again, or delete the ones you no longer use. It asks before losing anything.
 
 ***
 
@@ -115,7 +115,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 ### 👥 Un perfil para cada uno
 
 *   El mismo para todos tus personajes, uno por personaje, o **uno por especialización**, que cambia contigo.
-*   Copia un perfil de otro, o empieza de cero.
+*   Copia un perfil de otro, empieza de cero o borra los que ya no uses. Pregunta antes de perder nada.
 
 ***
 
