@@ -9,6 +9,7 @@
 
 local game = {
     ASSISTANT_SPELL = 1229376, -- the Assistant Button itself
+    time = 0, -- seconds, the same until a test lets some pass
     locale = "enUS",
     name = "Bruna",
     realm = "Sanguino",
@@ -111,6 +112,10 @@ _G.DEFAULT_CHAT_FRAME = {
         game.chat[#game.chat + 1] = text
     end,
 }
+
+function _G.GetTime()
+    return game.time
+end
 
 function _G.GetLocale()
     return game.locale

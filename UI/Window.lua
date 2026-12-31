@@ -19,10 +19,12 @@ local FORM_WIDTH = 416
 local MARGIN, TITLE_HEIGHT, FOOTER_HEIGHT = 16, 22, 40
 local WIDTH = ns.Preview.WIDTH + FORM_WIDTH + 3 * MARGIN
 local HEIGHT = 520
+local FORM_HEIGHT = HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT - MARGIN
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 local BACKGROUND = "Interface\\FrameGeneral\\UI-Background-Rock" -- a tile, the one of the windows of the game
 local BACKGROUND_LEFT, BACKGROUND_RIGHT, BACKGROUND_BOTTOM = 6, 2, 2 -- what the frame of the game leaves
 local HEADING_HEIGHT, GROUP_MARGIN, REASON_HEIGHT, LINE_MARGIN = 20, 10, 14, 6
+local BUTTON_MARGIN = 6
 local TAB_TOP, TAB_MARGIN, TAB_ICON_SIZE = 40, 2, 32
 local TILE_ICON_SIZE = 40
 local STYLE_ICON_SIZES = { DISCREET = 28, CLASSIC = 40, LARGE = 50 } -- they say which one is larger
@@ -30,6 +32,7 @@ local STYLE_ICON_SIZES = { DISCREET = 28, CLASSIC = 40, LARGE = 50 } -- they say
 local MEDIA = "Interface\\AddOns\\" .. ns.name .. "\\Media\\"
 local VISIBILITY_PICTURES = { ALWAYS = "Eye", COMBAT = "Swords", HOSTILE = "Reticle", INSTANCE = "Portal" }
 local VISIBILITY_SITUATIONS = { ALWAYS = "CALM", COMBAT = "COMBAT", HOSTILE = "HOSTILE", INSTANCE = "INSTANCE" }
+local MODE_PICTURES = { account = "People", character = "Person", spec = "Specialist" }
 local STATES = { "NORMAL", "OUT_OF_RANGE", "NO_POWER", "UNUSABLE" } -- the ones of Look
 
 --- Returns the options of the active profile, with some of them changed.
@@ -259,6 +262,20 @@ function Window:CreateVisibility()
     self:AddSlider("fade", Options.DescribeSeconds)
 end
 
+function Window:CreateProfiles()
+    self:AddHeading("OPTION_mode")
+    self:AddTiles(Options.CHARACTER.mode, function()
+        return Database:GetMode()
+    end, function(mode)
+        Database:SetMode(mode)
+    end, function(mode)
+        return { file = MEDIA .. MODE_PICTURES[mode] }
+    end)
+
+    self:AddHeading("HEADER_SAVED")
+    self:Add(ns.ProfileList.Create(self.form, FORM_WIDTH, FORM_HEIGHT - self.formHeight))
+end
+
 --------------------------------------------------------------------------------
 -- The tabs
 --------------------------------------------------------------------------------
@@ -268,6 +285,7 @@ local TABS = {
     { name = "HEADER_LOOK", picture = "Look", create = "CreateLook" },
     { name = "HEADER_SIGNALS", picture = "Signals", create = "CreateSignals" },
     { name = "HEADER_VISIBILITY", picture = "Eye", create = "CreateVisibility" },
+    { name = "TAB_PROFILES", picture = "Person", create = "CreateProfiles" },
 }
 
 --- Creates a tab of the game under the one before, and its form.
@@ -283,7 +301,7 @@ function Window:CreateTab(description, above)
 
     self.controls, self.formHeight = {}, 0
     self.form = CreateFrame("Frame", nil, self.frame)
-    self.form:SetSize(FORM_WIDTH, HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT)
+    self.form:SetSize(FORM_WIDTH, FORM_HEIGHT)
     self.form:SetPoint("TOPRIGHT", -MARGIN, -(TITLE_HEIGHT + MARGIN))
     self[description.create](self)
 
@@ -347,6 +365,30 @@ local function CreateWindow()
     return frame
 end
 
+--- Creates the buttons under everything: what goes back at the left, and what goes somewhere else at the right.
+function Window:CreateFooter()
+    local frame = self.frame
+    local undo = Controls.CreateButton(frame, "UNDO", function()
+        Database:Undo()
+    end, function()
+        return not Database:CanUndo()
+    end)
+    undo:SetPoint("BOTTOMLEFT", MARGIN, MARGIN / 2)
+    local defaults = Controls.CreateButton(frame, "DEFAULTS", ns.Dialogs.RestoreDefaults)
+    defaults:SetPoint("LEFT", undo, "RIGHT", BUTTON_MARGIN, 0)
+
+    local place = Controls.CreateButton(frame, "PLACE_ON_SCREEN", function()
+        frame:Hide()
+        ns.Mover:Start(false)
+    end)
+    place:SetPoint("BOTTOMRIGHT", -MARGIN, MARGIN / 2)
+    local allOptions = Controls.CreateButton(frame, "ALL_OPTIONS", function()
+        ns.OptionsPage:Open()
+    end)
+    allOptions:SetPoint("RIGHT", place, "LEFT", -BUTTON_MARGIN, 0)
+    self.buttons = { undo, defaults, place, allOptions }
+end
+
 function Window:Build()
     local frame = CreateWindow()
     self.frame, self.pictures, self.tabs = frame, {}, {}
@@ -360,18 +402,10 @@ function Window:Build()
             picture.SetSpell(texture)
         end
     end)
-    self.preview.frame:SetSize(ns.Preview.WIDTH, HEIGHT - TITLE_HEIGHT - FOOTER_HEIGHT)
+    self.preview.frame:SetSize(ns.Preview.WIDTH, FORM_HEIGHT)
     self.preview.frame:SetPoint("TOPLEFT", MARGIN, -(TITLE_HEIGHT + MARGIN))
 
-    self.place = Controls.CreateButton(frame, "PLACE_ON_SCREEN", function()
-        frame:Hide()
-        ns.Mover:Start(false)
-    end)
-    self.place:SetPoint("BOTTOMRIGHT", -MARGIN, MARGIN / 2)
-    self.allOptions = Controls.CreateButton(frame, "ALL_OPTIONS", function()
-        ns.OptionsPage:Open()
-    end)
-    self.allOptions:SetPoint("BOTTOMLEFT", MARGIN, MARGIN / 2)
+    self:CreateFooter()
     self:Choose(self.tabs[1])
 end
 
@@ -380,8 +414,9 @@ function Window:Refresh()
         return
     end
     self.preview:Refresh()
-    self.place.Refresh()
-    self.allOptions.Refresh()
+    for _, button in ipairs(self.buttons) do
+        button.Refresh()
+    end
     for _, tab in ipairs(self.tabs) do
         tab.button.tooltipText = L[tab.name]
     end
@@ -403,7 +438,7 @@ function Window:OnLogin()
     local function Refresh()
         self:Refresh()
     end
-    for _, message in ipairs({ "SETTINGS_CHANGED", "PROFILE_CHANGED", "LOCALE_CHANGED" }) do
+    for _, message in ipairs({ "SETTINGS_CHANGED", "PROFILE_CHANGED", "PROFILE_DELETED", "LOCALE_CHANGED" }) do
         ns:RegisterMessage(ns.MESSAGES[message], Refresh)
     end
 end

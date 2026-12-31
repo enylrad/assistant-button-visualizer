@@ -13,25 +13,17 @@ local _, ns = ...
 local Page = ns:NewModule("OptionsPage")
 local Client = ns.Client
 local Database = ns.Database
+local Dialogs = ns.Dialogs
 local Mover = ns.Mover
 local Options = ns.Options
 local Styles = ns.Styles
 local L = ns.L
 
 local PREFIX = "AssistantButtonVisualizer_" -- the game wants a name for each setting that no other addon has
-local RELOAD = "ASSISTANTBUTTONVISUALIZER_RELOAD" -- and for each window
-local CONFIRM = "ASSISTANTBUTTONVISUALIZER_CONFIRM"
+local RELOAD = "ASSISTANTBUTTONVISUALIZER_RELOAD" -- and for each question
 local NO_PROFILE = "" -- what is chosen in a list of profiles that does something with one: it keeps nothing
 
 local settings = {} -- the setting of the game of each row that has one, by its name
-
---------------------------------------------------------------------------------
--- Texts
---------------------------------------------------------------------------------
-
-local function DescribeProfile(name)
-    return name == Database.DEFAULT_PROFILE and L["PROFILE_SHARED"] or name
-end
 
 --------------------------------------------------------------------------------
 -- Rows that have no effect
@@ -170,7 +162,7 @@ local function ListProfiles(getNames)
     return function()
         local list = { { value = NO_PROFILE, text = L["PICK_PROFILE"] } }
         for _, name in ipairs(getNames()) do
-            list[#list + 1] = { value = name, text = DescribeProfile(name) }
+            list[#list + 1] = { value = name, text = Dialogs.DescribeProfile(name) }
         end
         return ToDropdown(list)
     end
@@ -179,27 +171,6 @@ end
 --------------------------------------------------------------------------------
 -- What the rows do
 --------------------------------------------------------------------------------
-
---- Asks in a small window of the game, and calls `run` if the answer is `yes`. `about` fills in the question.
-local function Ask(window, question, about, yes, no, run)
-    StaticPopup_AddDefinition(window, { -- each time, because its texts are in the language that there is now
-        text = question,
-        button1 = yes,
-        button2 = no,
-        OnAccept = function()
-            run()
-        end,
-        timeout = 0, -- it does not go away by itself
-        whileDead = true,
-        hideOnEscape = true,
-    })
-    StaticPopup_Show(window, about)
-end
-
---- Asks before losing what a profile has. The texts are the ones of the row.
-local function Confirm(name, profile, run)
-    Ask(CONFIRM, L["ASK_" .. name], DescribeProfile(profile), L["YES_" .. name], L["ASK_CANCEL"], run)
-end
 
 local function Move()
     if not Client.IsInCombat() then -- in combat the game does not let an addon close its windows
@@ -213,27 +184,6 @@ local function Center()
     ns:Print(L["POSITION_RESET"])
 end
 
-local function Copy(name)
-    Confirm("copy", name, function()
-        Database:CopyFrom(name)
-        ns:Print(L["PROFILE_COPIED"], DescribeProfile(name))
-    end)
-end
-
-local function Reset()
-    Confirm("reset", Database.activeProfile, function()
-        Database:ResetProfile()
-        ns:Print(L["PROFILE_RESET_DONE"])
-    end)
-end
-
-local function Delete(name)
-    Confirm("delete", name, function()
-        Database:DeleteProfile(name)
-        ns:Print(L["PROFILE_DELETED"], DescribeProfile(name))
-    end)
-end
-
 --- The game keeps the names of the rows as they were given. To change their language the interface has to load again: a
 --- window of the game offers it, and goes away if the player goes back to the language that the page has.
 local function OfferReload()
@@ -241,7 +191,7 @@ local function OfferReload()
         StaticPopup_Hide(RELOAD)
         return
     end
-    Ask(RELOAD, L["RELOAD_TEXT"], nil, L["RELOAD_NOW"], L["RELOAD_LATER"], ReloadUI)
+    Dialogs.Ask(RELOAD, L["RELOAD_TEXT"], nil, L["RELOAD_NOW"], L["RELOAD_LATER"], ReloadUI)
 end
 
 --------------------------------------------------------------------------------
@@ -316,7 +266,7 @@ function Page:Build()
 
     self.profileHeader = AddHeader(L["HEADER_PROFILE"])
     self.profileHeader.customNameUpdateFunc = function()
-        return L["HEADER_PROFILE"]:format(DescribeProfile(Database.activeProfile))
+        return L["HEADER_PROFILE"]:format(Dialogs.DescribeProfile(Database.activeProfile))
     end
     local mode = Register(category, "mode", "string", nil, function()
         return Database:GetMode()
@@ -324,11 +274,11 @@ function Page:Build()
         Database:SetMode(value)
     end)
     AddDropdown("mode", mode, ListChoices(Options.CHARACTER.mode))
-    AddProfiles("copy", GetOtherProfiles, Copy)
-    AddButton("reset", Reset)
+    AddProfiles("copy", GetOtherProfiles, Dialogs.CopyProfile)
+    AddButton("reset", Dialogs.ResetProfile)
     AddProfiles("delete", function()
         return Database:GetDeletableProfiles()
-    end, Delete)
+    end, Dialogs.DeleteProfile)
 
     AddHeader(L["HEADER_LANGUAGE"])
     local language = Register(category, "locale", "string", nil, function()
@@ -361,10 +311,7 @@ function Page:OnLogin()
     local function Refresh()
         self:Refresh()
     end
-    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, function()
-        StaticPopup_Hide(CONFIRM) -- it asked about the profile that was active, and would change this one
-        Refresh()
-    end)
+    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.PROFILE_DELETED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.POSITION_CHANGED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.MOVER_CHANGED, Refresh)

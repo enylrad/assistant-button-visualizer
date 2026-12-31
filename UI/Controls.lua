@@ -36,27 +36,31 @@ function Controls.CreateText(parent, font)
 end
 
 --- Creates a red button of the game, as wide as its text needs.
-function Controls.CreateButton(parent, textKey, onClick)
+--- @param isDead function|nil whether it cannot be used now
+function Controls.CreateButton(parent, textKey, onClick, isDead)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     button:SetScript("OnClick", onClick)
     function button.Refresh()
         button:SetText(L[textKey])
         button:SetSize(button:GetTextWidth() + BUTTON_PADDING, BUTTON_HEIGHT)
+        button:SetEnabled(isDead == nil or not isDead())
     end
     return button
 end
 
---- Draws the edge and the fill of a button. Returns the function that gives them the colors of PLAIN or CHOSEN.
-local function Dress(button)
-    local edge = button:CreateTexture(nil, "BACKGROUND", nil, 1)
+--- Draws the edge and the fill of a frame. Returns the function that gives them their colors, which are others for
+--- what is chosen.
+function Controls.Dress(frame)
+    local edge = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
     edge:SetAllPoints()
-    local fill = button:CreateTexture(nil, "BACKGROUND", nil, 2)
+    local fill = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
     fill:SetPoint("TOPLEFT", EDGE_WIDTH, -EDGE_WIDTH)
     fill:SetPoint("BOTTOMRIGHT", -EDGE_WIDTH, EDGE_WIDTH)
-    local light = button:CreateTexture(nil, "HIGHLIGHT")
+    local light = frame:CreateTexture(nil, "HIGHLIGHT")
     light:SetAllPoints()
     light:SetColorTexture(unpack(LIT))
-    return function(colors)
+    return function(isChosen)
+        local colors = isChosen and CHOSEN or PLAIN
         edge:SetColorTexture(unpack(colors.edge))
         fill:SetColorTexture(unpack(colors.fill))
     end
@@ -72,14 +76,14 @@ end
 ---   chosen now, and whether it cannot be chosen now
 function Controls.CreateChoice(parent, choice)
     local button = CreateFrame("Button", nil, parent)
-    local paint = Dress(button)
+    local paint = Controls.Dress(button)
     button.label = Controls.CreateText(button, PLAIN.font)
     button.label:SetPoint("CENTER")
     button:SetScript("OnClick", choice.choose)
     function button.Refresh()
-        local colors = choice.isChosen() and CHOSEN or PLAIN
-        paint(colors)
-        button.label:SetFontObject(colors.font)
+        local isChosen = choice.isChosen()
+        paint(isChosen)
+        button.label:SetFontObject((isChosen and CHOSEN or PLAIN).font)
         button.label:SetText(L[choice.text])
         SetDead(button, choice.isDead ~= nil and choice.isDead())
     end
@@ -114,7 +118,7 @@ end
 --- Creates a picture of the button, or of something else. Its center is where the caller puts it.
 --- @param picture table { file } an image, or { draw, setSpell }: draw(look) draws the button, and setSpell(look,
 ---   texture) gives it an icon, if it is not as usual
-local function CreatePicture(parent, picture)
+function Controls.CreatePicture(parent, picture)
     local frame = CreateFrame("Frame", nil, parent)
     if picture.file then
         frame:SetSize(PICTURE_SIZE, PICTURE_SIZE)
@@ -166,7 +170,7 @@ function Controls.CreateTiles(parent, width, choices)
         tile:SetPoint("LEFT", (i - 1) * (tileWidth + TILE_MARGIN), 0)
         tile.label:ClearAllPoints()
         tile.label:SetPoint("BOTTOM", 0, TILE_MARGIN)
-        local picture = CreatePicture(tile, choice.picture)
+        local picture = Controls.CreatePicture(tile, choice.picture)
         picture:SetPoint("CENTER", tile, "TOP", 0, -(TILE_MARGIN + PICTURE_SIZE / 2))
         tiles[i], pictures[i] = tile, picture
     end
@@ -185,8 +189,8 @@ end
 function Controls.CreateCheck(parent, width, name, picture, onChange)
     local line = CreateFrame("Button", nil, parent)
     line:SetSize(width, CHECK_HEIGHT)
-    local paint = Dress(line)
-    local image = CreatePicture(line, picture)
+    local paint = Controls.Dress(line)
+    local image = Controls.CreatePicture(line, picture)
     image:SetPoint("CENTER", line, "LEFT", CHECK_MARGIN + PICTURE_SIZE / 2, 0)
 
     local textLeft = PICTURE_SIZE + 2 * CHECK_MARGIN
@@ -210,7 +214,7 @@ function Controls.CreateCheck(parent, width, name, picture, onChange)
         onChange()
     end)
     AddPictures(line, { image }, function()
-        paint(PLAIN)
+        paint(false)
         text:SetText(L["OPTION_" .. name])
         tip:SetText(L["TIP_" .. name])
         line.mark:SetShown(ns.settings[name])

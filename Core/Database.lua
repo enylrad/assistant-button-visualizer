@@ -26,6 +26,7 @@ local _, ns = ...
 local Database = ns:NewModule("Database")
 local Client = ns.Client
 local Options = ns.Options
+local History = ns.History
 
 local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
@@ -162,6 +163,7 @@ local function Activate(name)
     ns.settings = profile
     Database.activeProfile = name
     if changed then
+        History:Clear() -- it was about the other one
         ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, name)
     end
 end
@@ -196,20 +198,61 @@ function Database:Set(name, value)
         value = ns.Round(value, DECIMALS)
     end
     if ns.settings[name] ~= value then
+        History:Add({ [name] = ns.settings[name] }, type(value) == "number" and name or nil)
         ns.settings[name] = value
         ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
     end
 end
 
+--- Keeps what the options of the active profile were, if they are not the same now.
+local function Remember(before)
+    local values = {}
+    for name, value in pairs(before) do
+        if ns.settings[name] ~= value then
+            values[name] = value
+        end
+    end
+    if next(values) ~= nil then
+        History:Add(values)
+    end
+end
+
+--- Changes some options of the active profile at once.
+function Database:SetAll(values)
+    local before = ns.DeepCopy(ns.settings)
+    for name, value in pairs(values) do
+        ns.settings[name] = value
+    end
+    Remember(before)
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+end
+
 --- Changes every option of the active profile. What `values` lacks takes its default.
 function Database:Replace(values)
+    local before = ns.DeepCopy(ns.settings)
     local copy = ns.DeepCopy(values)
     wipe(ns.settings)
     for key, value in pairs(copy) do
         ns.settings[key] = value
     end
     Options.Correct(Options.PROFILE, ns.settings)
+    Remember(before)
     ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
+end
+
+function Database:CanUndo()
+    return not History:IsEmpty()
+end
+
+--- Takes back the last change of the options of the active profile.
+function Database:Undo()
+    local values = History:Take()
+    if values then
+        for name, value in pairs(values) do
+            ns.settings[name] = value
+        end
+        ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
+    end
 end
 
 --- Copies another profile into the active one.
@@ -220,7 +263,21 @@ function Database:CopyFrom(name)
     end
 end
 
---- Restores the defaults of the active profile.
+--- Returns a copy of a saved profile, with a value in every option.
+function Database:GetProfile(name)
+    return Options.Correct(Options.PROFILE, ns.DeepCopy(ns.db.profiles[name]))
+end
+
+--- Restores the defaults of the active profile, and leaves the button where it is.
+function Database:RestoreDefaults()
+    local place = {}
+    for _, name in ipairs(POSITION) do
+        place[name] = ns.settings[name]
+    end
+    self:Replace(place)
+end
+
+--- Restores the defaults of the active profile, also the place of the button.
 function Database:ResetProfile()
     self:Replace({})
 end

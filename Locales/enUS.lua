@@ -101,6 +101,8 @@ ns.Locales.enUS = {
     YES_reset = "Reset",
     ASK_delete = 'Delete "%s"? This cannot be undone.',
     YES_delete = "Delete",
+    ASK_defaults = "Put the options as they come? The button does not move.",
+    YES_defaults = "Use the defaults",
     ASK_CANCEL = "Cancel",
 
     HEADER_LANGUAGE = "Language",
@@ -136,6 +138,12 @@ ns.Locales.enUS = {
     STATE_OUT_OF_RANGE = "Too far",
     STATE_NO_POWER = "No resource",
     STATE_UNUSABLE = "Not usable",
+    TAB_PROFILES = "Profiles",
+    HEADER_SAVED = "Saved",
+    PROFILE_IN_USE = "In use",
+    PROFILE_LOOK = "%s, %s px",
+    UNDO = "Undo",
+    DEFAULTS = "Defaults",
     PLACE_ON_SCREEN = "Place it on the screen",
     ALL_OPTIONS = "All the options",
 

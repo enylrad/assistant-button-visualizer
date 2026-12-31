@@ -33,8 +33,10 @@ for _, name in ipairs({
     "SetFrameStrata",
     "SetFromAlpha",
     "SetHeight",
+    "SetHideIfUnscrollable",
     "SetHorizTile",
     "SetJustifyH",
+    "SetMaxLines",
     "SetMovable",
     "SetOrder",
     "SetSize",
@@ -304,6 +306,18 @@ function interface.press(text)
     FindButton(text).scripts.OnClick()
 end
 
+--- Clicks a button of the line that says something, such as the one of a profile.
+function interface.pressIn(line, text)
+    for _, writing in ipairs(FindTexts(line)) do
+        for _, frame in ipairs(frames) do
+            if frame.parent == writing.parent and frame.text == text and IsSeen(frame) then
+                return frame.scripts.OnClick()
+            end
+        end
+    end
+    error("there is no button called " .. text .. " in " .. line)
+end
+
 --- Whether the mark of an option of the window is seen.
 function interface.isMarked(text)
     return FindButton(text).mark.isShown
@@ -331,6 +345,36 @@ function interface.slide(text, value)
     error("there is no slider called " .. text)
 end
 
+-- Lists. All their rows are made at once, where the game only makes the ones that are seen.
+_G.ScrollBoxConstants = { RetainScrollPosition = true }
+_G.ScrollUtil = {}
+
+function _G.CreateDataProvider(items)
+    return items
+end
+
+function _G.CreateScrollBoxListLinearView()
+    local view = {}
+    function view.SetElementExtent() end
+    function view.SetElementInitializer(_, kind, initialize)
+        view.kind, view.initialize = kind, initialize
+    end
+    return view
+end
+
+function _G.ScrollUtil.InitScrollBoxListWithScrollBar(box, _, view)
+    local rows = {}
+    function box.SetDataProvider(_, items)
+        for i = 1, math.max(#rows, #items) do
+            rows[i] = rows[i] or _G.CreateFrame(view.kind, nil, box)
+            rows[i]:SetShown(items[i] ~= nil)
+            if items[i] then
+                view.initialize(rows[i], items[i])
+            end
+        end
+    end
+end
+
 --- Fades take no time here.
 function _G.UIFrameFade(frame, fade)
     frame:SetAlpha(fade.endAlpha)
@@ -343,6 +387,7 @@ function _G.UIFrameFadeRemoveFrame() end
 
 --- Lets so many seconds pass. Only what is shown hears it, as in the game.
 function interface.wait(seconds)
+    game.time = game.time + seconds
     for _, frame in ipairs(frames) do
         if frame.isShown and frame.scripts.OnUpdate then
             frame.scripts.OnUpdate(frame, seconds)

@@ -26,6 +26,11 @@ function Client.GetLocale()
     return GetLocale()
 end
 
+--- Returns a time in seconds, the same for everything that happens in one frame of the screen.
+function Client.GetTime()
+    return GetTime()
+end
+
 --- Returns how many seconds the game waits between two suggestions, or nil if
 --- its setting is not a number.
 function Client.GetSuggestionInterval()
