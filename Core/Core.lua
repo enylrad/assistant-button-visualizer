@@ -8,8 +8,10 @@
 
 local ADDON_NAME, ns = ...
 
+-- The addon was called Assistant Button Visualizer until 2.1.0. Its folder, its files and what it saves keep that name:
+-- the game saves the settings under it, and players would lose them.
 ns.name = ADDON_NAME
-ns.title = "Assistant Button Visualizer"
+ns.title = "This One!"
 
 -- Expose the namespace globally for debugging (/dump AssistantButtonVisualizer)
 -- and for the addon compartment callback, which must be reachable by name.
@@ -118,7 +120,7 @@ end
 -- Output
 --------------------------------------------------------------------------------
 
-local CHAT_PREFIX = "|cff3fd47bABV|r: "
+local CHAT_PREFIX = "|cff3fd47bThis One!|r: "
 
 --- Prints a message to the default chat frame with the addon prefix.
 function ns:Print(message, ...)

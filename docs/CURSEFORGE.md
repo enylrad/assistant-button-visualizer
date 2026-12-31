@@ -1,6 +1,8 @@
-# 🎯 Assistant Button Visualizer
+# 🎯 This One!
 
 ### The next spell, right where you are looking.
+
+_Until 2.1.0 it was called Assistant Button Visualizer. It is the same addon, and your settings stay._
 
 The game already knows which spell to suggest: it is the one of its **Assistant Button** (Single-Button Assistant). But it shows it on your action bar, at the bottom of the screen. This addon shows that same suggestion as an icon **anywhere you want**: next to your character, under your target or in the middle of the screen.
 
@@ -11,7 +13,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 ## 🚀 Get started
 
 1.  Install it. The icon starts in the center of the screen.
-2.  Type `/abv move`, or open the **Edit Mode** of the game, and drag it where you like. A small window beside it changes its look.
+2.  Type `/thisone move`, or open the **Edit Mode** of the game, and drag it where you like. A small window beside it changes its look.
 3.  Fight. The icon changes with the suggestion of the game.
 
 🤝 **Nothing is placed on your action bars**, and you do not need to have the Assistant Button on them.
@@ -48,17 +50,19 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ## ⚙️ Options
 
-Type `/abv options`, or look in **Options > AddOns**. While you play, **the clicks go through the icon**, so it is never in your way.
+Type `/thisone options`, or look in **Options > AddOns**. While you play, **the clicks go through the icon**, so it is never in your way.
 
 ## ⌨️ Commands
 
 | Command | What it does |
 | --- | --- |
-| <code>/abv</code> | 🎨 Change the button, and see it in each situation |
-| <code>/abv options</code> | ⚙️ Open the options |
-| <code>/abv move</code> | ✋ Move the icon. Right-click it or press Escape to finish |
-| <code>/abv reset</code> | 🎯 Bring it back to the center |
-| <code>/abv help</code> | 📜 List the commands |
+| <code>/thisone</code> | 🎨 Change the button, and see it in each situation |
+| <code>/thisone options</code> | ⚙️ Open the options |
+| <code>/thisone move</code> | ✋ Move the icon. Right-click it or press Escape to finish |
+| <code>/thisone reset</code> | 🎯 Bring it back to the center |
+| <code>/thisone help</code> | 📜 List the commands |
+
+`/abv`, the one of before, still works.
 
 ## ⚠️ Good to know
 
@@ -70,13 +74,15 @@ Type `/abv options`, or look in **Options > AddOns**. While you play, **the clic
 
 Tell us in the comments, or [on GitHub](https://github.com/enylrad/assistant-button-visualizer/issues). The text of the error helps a lot (turn errors on with `/console scriptErrors 1`). Please hide the names of other players in your screenshots.
 
-💚 Assistant Button Visualizer is free.
+💚 This One! is free.
 
 ***
 
-# 🎯 Assistant Button Visualizer en español
+# 🎯 This One! en español
 
 ### El siguiente hechizo, justo donde estás mirando.
+
+_Hasta la 2.1.0 se llamaba Assistant Button Visualizer. Es el mismo addon, y conservas tu configuración._
 
 El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero lo enseña en tu barra de acción, abajo del todo. Este addon enseña esa misma sugerencia como un icono **donde tú quieras**: junto a tu personaje, debajo de tu objetivo o en el centro de la pantalla.
 
@@ -87,7 +93,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 ## 🚀 Para empezar
 
 1.  Instálalo. El icono empieza en el centro de la pantalla.
-2.  Escribe `/abv move`, o abre el **Modo Edición** del juego, y arrástralo a donde te guste. Una ventana pequeña a su lado cambia su aspecto.
+2.  Escribe `/thisone move`, o abre el **Modo Edición** del juego, y arrástralo a donde te guste. Una ventana pequeña a su lado cambia su aspecto.
 3.  Pelea. El icono cambia con la sugerencia del juego.
 
 🤝 **No pone nada en tus barras de acción**, y no hace falta que tengas en ellas el Botón Asistente.
@@ -124,17 +130,19 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ## ⚙️ Opciones
 
-Escribe `/abv options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
+Escribe `/thisone options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
 
 ## ⌨️ Comandos
 
 | Comando | Qué hace |
 | --- | --- |
-| <code>/abv</code> | 🎨 Cambia el botón y míralo en cada situación |
-| <code>/abv options</code> | ⚙️ Abre las opciones |
-| <code>/abv move</code> | ✋ Mueve el icono. Clic derecho en él o Escape para terminar |
-| <code>/abv reset</code> | 🎯 Lo devuelve al centro |
-| <code>/abv help</code> | 📜 Enseña los comandos |
+| <code>/thisone</code> | 🎨 Cambia el botón y míralo en cada situación |
+| <code>/thisone options</code> | ⚙️ Abre las opciones |
+| <code>/thisone move</code> | ✋ Mueve el icono. Clic derecho en él o Escape para terminar |
+| <code>/thisone reset</code> | 🎯 Lo devuelve al centro |
+| <code>/thisone help</code> | 📜 Enseña los comandos |
+
+`/abv`, el de antes, sigue funcionando.
 
 ## ⚠️ Conviene saber
 
@@ -146,4 +154,4 @@ Escribe `/abv options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **
 
 Cuéntanoslo en los comentarios o [en GitHub](https://github.com/enylrad/assistant-button-visualizer/issues). El texto del error ayuda mucho (actívalos con `/console scriptErrors 1`). Tapa los nombres de otros jugadores en tus capturas, por favor.
 
-💚 Assistant Button Visualizer es gratis.
+💚 This One! es gratis.
