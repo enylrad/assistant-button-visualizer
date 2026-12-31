@@ -22,7 +22,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
   while mounted if the player wants.
 - It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
   flashes when the suggestion changes.
-- Its look can be chosen: four shapes, the size, the border, and the opacity in and out of combat.
+- Its look can be chosen: three ready-made styles, four shapes, the size, the border, and the opacity in
+  and out of combat.
 - The settings are shared by every character, or are of each character or of each specialization, and a profile can be
   copied from another one or deleted.
 - It speaks English and Spanish: the one of the game, or the other one chosen in its options.

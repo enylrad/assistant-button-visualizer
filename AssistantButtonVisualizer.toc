@@ -29,6 +29,7 @@ Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
 Core\Options.lua
+Core\Styles.lua
 Core\Database.lua
 Core\Assist.lua
 

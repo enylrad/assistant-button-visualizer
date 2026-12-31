@@ -22,6 +22,12 @@ ns.Locales.enUS = {
 
     -- Options
     HEADER_LOOK = "Look",
+    OPTION_style = "Style",
+    TIP_style = "Changes the whole look at once. It does not move the button or change when it shows.",
+    STYLE_DISCREET = "Discreet",
+    STYLE_CLASSIC = "Classic",
+    STYLE_LARGE = "Large",
+    STYLE_CUSTOM = "Custom",
     OPTION_size = "Size",
     TIP_size = "Side of the icon.",
     OPTION_shape = "Shape",
