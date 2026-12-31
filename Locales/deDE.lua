@@ -14,6 +14,7 @@ ns.Locales.deDE = {
     PROFILE_RESET_DONE = "Das aktive Profil wurde zurückgesetzt.",
     PROFILE_DELETED = "Das Profil |cffffd200%s|r wurde gelöscht.",
     MOVER_HINT = "Zum Bewegen ziehen. Rechtsklick oder Escape zum Beenden.",
+    OPTIONS_IN_COMBAT = "Das Spiel lässt seine Optionen im Kampf nicht öffnen. Das Fenster von |cffffd200/thisone|r lässt sich öffnen.",
     NO_SUGGESTIONS = "Keine Vorschläge",
     NO_SUGGESTIONS_WHY = "Keine Vorschläge: %s",
     NO_SUGGESTIONS_UNKNOWN = "Das Spiel sagt nicht, warum.",

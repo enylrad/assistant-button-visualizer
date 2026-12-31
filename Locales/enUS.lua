@@ -14,6 +14,7 @@ ns.Locales.enUS = {
     PROFILE_RESET_DONE = "the active profile was reset.",
     PROFILE_DELETED = "deleted the profile |cffffd200%s|r.",
     MOVER_HINT = "Drag to move. Right click or Escape to finish.",
+    OPTIONS_IN_COMBAT = "the game does not let its options be opened in combat. The window of |cffffd200/thisone|r can be.",
     NO_SUGGESTIONS = "No suggestions",
     NO_SUGGESTIONS_WHY = "No suggestions: %s",
     NO_SUGGESTIONS_UNKNOWN = "the game does not say why.",

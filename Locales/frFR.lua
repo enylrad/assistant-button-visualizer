@@ -14,6 +14,7 @@ ns.Locales.frFR = {
     PROFILE_RESET_DONE = "le profil actif a été réinitialisé.",
     PROFILE_DELETED = "le profil |cffffd200%s|r a été supprimé.",
     MOVER_HINT = "Faites glisser pour déplacer. Clic droit ou Échap pour terminer.",
+    OPTIONS_IN_COMBAT = "le jeu ne permet pas d'ouvrir ses options en combat. La fenêtre de |cffffd200/thisone|r peut s'ouvrir.",
     NO_SUGGESTIONS = "Aucune suggestion",
     NO_SUGGESTIONS_WHY = "Aucune suggestion : %s",
     NO_SUGGESTIONS_UNKNOWN = "le jeu ne dit pas pourquoi.",

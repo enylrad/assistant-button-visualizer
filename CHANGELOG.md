@@ -22,6 +22,9 @@ All notable changes to this project will be documented in this file.
 - The options are now a page of the game like the others, with its search, its defaults and a help text on each one.
 - Copying a profile or starting over asks first, so nothing is lost by mistake.
 
+### Fixed
+- Opening the options in combat gave an error, because the game does not allow it. Now the chat tells you, and the new window does open.
+
 ## [2.1.0] - 2026-12-31 (Español)
 
 **Assistant Button Visualizer ahora se llama This One!** Es el mismo addon: tu botón sigue donde estaba, con su aspecto y tus perfiles.
@@ -41,6 +44,9 @@ All notable changes to this project will be documented in this file.
 - **Los clics atraviesan siempre el botón**, así que ya no existe "Bloquear posición". Para moverlo, usa el Modo Edición del juego, `/thisone move` o el botón Mover de las opciones.
 - Las opciones son ahora una página del juego como las demás, con su buscador, sus valores por defecto y una ayuda en cada una.
 - Copiar un perfil o empezar de cero pregunta antes, para que no pierdas nada por error.
+
+### Corregido
+- Abrir las opciones en combate daba un error, porque el juego no lo permite. Ahora te lo dice el chat, y la ventana nueva sí se abre.
 
 ## [2.0.3] - 2026-12-31
 
