@@ -52,6 +52,7 @@ UI\Controls.lua
 UI\Form.lua
 UI\Preview.lua
 UI\ProfileList.lua
+UI\Panel.lua
 UI\Window.lua
 UI\Editor.lua
 

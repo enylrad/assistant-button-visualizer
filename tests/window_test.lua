@@ -122,7 +122,7 @@ end)
 
 test("the cooldown is seen in the large button when it is turned on, and only in combat", function()
     local interface, ns = Open()
-    local button = ns.Window.preview.look.frame
+    local button = ns.Window.panel.preview.look.frame
     interface.openTab("Signals on the icon")
     interface.press("At rest")
     interface.press("Cooldown sweep")
@@ -138,7 +138,7 @@ end)
 
 test("the color of each state is seen in the large button, for who wants the color", function()
     local interface, ns = Open()
-    local icon = ns.Window.preview.look.icon
+    local icon = ns.Window.panel.preview.look.icon
     interface.openTab("Signals on the icon")
     interface.press("Too far")
     equal(icon.color, { 0.8, 0.1, 0.1 })

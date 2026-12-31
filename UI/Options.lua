@@ -1,11 +1,12 @@
 --[[----------------------------------------------------------------------------
-    AssistantButtonVisualizer - The page of the options
-    In Options > AddOns of the game, which draws it with its own controls and
-    gives it its search and its button for the defaults. What each option can be
-    is said in Core/Options.lua.
+    AssistantButtonVisualizer - The pages of the options
+    In Options > AddOns of the game. The first one has the drawings of the
+    window, see UI/Window.lua. Under it is the list of all the options, which the
+    game draws with its own controls and gives its search and its button for the
+    defaults. What each option can be is said in Core/Options.lua.
 
-    A row has a name, and with it its texts: OPTION_<name>, TIP_<name> and, if it
-    is a button, BUTTON_<name>.
+    A row of the list has a name, and with it its texts: OPTION_<name>,
+    TIP_<name> and, if it is a button, BUTTON_<name>.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -172,10 +173,15 @@ end
 -- What the rows do
 --------------------------------------------------------------------------------
 
-local function Move()
-    if not Client.InCombatLockdown() then -- in combat the game does not let an addon close its windows
+--- Closes the options of the game, unless the player fights: then the game does not let an addon do it.
+local function Leave()
+    if not Client.InCombatLockdown() then
         HideUIPanel(SettingsPanel)
     end
+end
+
+local function Move()
+    Leave()
     Mover:Start(false)
 end
 
@@ -199,8 +205,9 @@ end
 --------------------------------------------------------------------------------
 
 function Page:Build()
-    local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
-    self.category = category
+    self.main = Settings.RegisterCanvasLayoutCategory(ns.Window:CreatePage(Leave), ns.title)
+    local category, layout = Settings.RegisterVerticalLayoutSubcategory(self.main, L["ALL_OPTIONS"])
+    self.list = category
 
     local function AddHeader(text, tooltip)
         local header = CreateSettingsListSectionHeaderInitializer(text, tooltip)
@@ -250,9 +257,6 @@ function Page:Build()
     end)
 
     AddHeader(L["HEADER_LOOK"])
-    AddButton("window", function()
-        ns.Window:Open()
-    end)
     AddDropdown("style", RegisterStyle(category), ListStyles)
     AddSlider("size", Options.DescribePixels)
     AddChoice("shape")
@@ -301,7 +305,7 @@ function Page:Build()
     end)
     AddDropdown("locale", language, ListChoices(Options.GLOBAL.locale))
 
-    Settings.RegisterAddOnCategory(category)
+    Settings.RegisterAddOnCategory(self.main)
 end
 
 --- Shows what changed from outside of the page, or in all of it at once.
@@ -330,11 +334,21 @@ function Page:OnLogin()
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, OfferReload)
 end
 
---- Opens the options of the game on this page. In combat the game does not let an addon do it.
-function Page:Open()
+--- Opens the options of the game on a page. In combat the game does not let an addon do it.
+local function OpenPage(category)
     if Client.InCombatLockdown() then
         ns:Print(L["OPTIONS_IN_COMBAT"])
         return
     end
-    Settings.OpenToCategory(self.category:GetID())
+    Settings.OpenToCategory(category:GetID())
+end
+
+--- Opens them on the page with the drawings.
+function Page:Open()
+    OpenPage(self.main)
+end
+
+--- Opens them on the list of all the options.
+function Page:OpenList()
+    OpenPage(self.list)
 end

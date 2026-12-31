@@ -27,9 +27,6 @@ ns.Locales.ptBR = {
 
     -- Options
     HEADER_LOOK = "Aparência",
-    OPTION_window = "O mesmo, em imagens",
-    TIP_window = "Abre uma janela onde você vê o botão enquanto muda a aparência dele. Também com /thisone.",
-    BUTTON_window = "Abrir",
     OPTION_style = "Estilo",
     TIP_style = "Muda toda a aparência de uma vez. Não move o botão nem muda quando ele aparece.",
     STYLE_DISCREET = "Discreto",

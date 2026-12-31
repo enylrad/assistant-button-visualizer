@@ -27,9 +27,6 @@ ns.Locales.deDE = {
 
     -- Options
     HEADER_LOOK = "Aussehen",
-    OPTION_window = "Dasselbe in Bildern",
-    TIP_window = "Öffnet ein Fenster, in dem Ihr den Button seht, während Ihr sein Aussehen ändert. Auch mit /thisone.",
-    BUTTON_window = "Öffnen",
     OPTION_style = "Stil",
     TIP_style = "Ändert das ganze Aussehen auf einmal. Bewegt den Button nicht und ändert nicht, wann er zu sehen ist.",
     STYLE_DISCREET = "Dezent",

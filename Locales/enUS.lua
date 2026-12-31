@@ -27,9 +27,6 @@ ns.Locales.enUS = {
 
     -- Options
     HEADER_LOOK = "Look",
-    OPTION_window = "The same, drawn",
-    TIP_window = "Opens a window where you see the button while you change its look. Also with /thisone.",
-    BUTTON_window = "Open",
     OPTION_style = "Style",
     TIP_style = "Changes the whole look at once. It does not move the button or change when it shows.",
     STYLE_DISCREET = "Discreet",
