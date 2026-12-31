@@ -38,7 +38,7 @@ test("the page says what each option is, with the look first and the profiles la
         "Start over | Reset",
         "[Delete a profile | Pick a profile]",
         "Language",
-        "Addon language | Game language",
+        "Addon language | As in the game",
     })
 end)
 

@@ -105,6 +105,7 @@ ns.Locales.itIT = {
     HEADER_LANGUAGE = "Lingua",
     OPTION_locale = "Lingua dell'addon",
     TIP_locale = "I nomi di questa pagina cambiano quando si ricarica l'interfaccia.",
+    LANGUAGE = "Lingua: %s",
     LOCALE_auto = "Quella del gioco",
     LOCALE_enUS = "English",
     LOCALE_esES = "Español",

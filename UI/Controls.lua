@@ -15,6 +15,7 @@ local Controls = {}
 ns.Controls = Controls
 
 local BUTTON_HEIGHT, BUTTON_PADDING = 24, 24
+local DROPDOWN_PADDING = 40 -- the arrow, and the margin of the text
 local HEADING_HEIGHT = 20
 local TILE_MARGIN = 5
 local TILE_HEIGHT, TILE_SLOT_TOP = 76, 2
@@ -106,6 +107,27 @@ function Controls.CreateButton(parent, textKey, onClick, isDead)
         button:SetEnabled(isDead == nil or not isDead())
     end
     return button
+end
+
+--- Creates a list of the game with what an option can be, which is made anew each time it is opened. It is as wide as
+--- its text needs.
+--- @param textKey string the key of its text, which takes the name of what is chosen now
+--- @param choose function(value) what to do when the player chooses one
+function Controls.CreateDropdown(parent, option, textKey, getChosen, choose)
+    local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+    dropdown.resizeToText, dropdown.resizeToTextPadding = true, DROPDOWN_PADDING -- the template asks for them
+    local function IsChosen(value)
+        return getChosen() == value
+    end
+    dropdown:SetupMenu(function(_, menu)
+        for _, value in ipairs(option.choices) do
+            menu:CreateRadio(L[option.textPrefix .. value], IsChosen, choose, value)
+        end
+    end)
+    function dropdown.Refresh()
+        dropdown:OverrideText(L[textKey]:format(L[option.textPrefix .. getChosen()]))
+    end
+    return dropdown
 end
 
 local function SetDead(button, isDead)

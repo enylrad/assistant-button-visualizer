@@ -254,6 +254,24 @@ local templates = {
     end,
 }
 
+-- The list of the game, read in Blizzard_Menu. It is made each time it is opened, and its text is the one it is given.
+function templates.WowStyle1DropdownTemplate(frame)
+    function frame.SetupMenu(_, generate)
+        function frame.open()
+            local choices = {}
+            generate(frame, {
+                CreateRadio = function(_, text, isChosen, choose, value)
+                    choices[#choices + 1] = { text = text, isChosen = isChosen, choose = choose, value = value }
+                end,
+            })
+            return choices
+        end
+    end
+    function frame.OverrideText(_, text)
+        frame.text = text
+    end
+end
+
 local createEventFrame = _G.CreateFrame
 
 function _G.CreateFrame(kind, name, parent, template)
@@ -397,6 +415,25 @@ end
 --- Whether the mark of an option of the window is seen, or the light of the one that is chosen.
 function interface.isMarked(text)
     return FindButton(text).mark.isShown
+end
+
+--- Chooses something in the list of the window that says that now.
+function interface.chooseIn(text, wanted)
+    for _, choice in ipairs(FindButton(text).open()) do
+        if choice.text == wanted then
+            return choice.choose(choice.value)
+        end
+    end
+    error("there is no " .. wanted .. " in " .. text)
+end
+
+--- Lists what can be chosen there, with what is chosen now in brackets.
+function interface.readList(text)
+    local texts = {}
+    for i, choice in ipairs(FindButton(text).open()) do
+        texts[i] = choice.isChosen(choice.value) and "[" .. choice.text .. "]" or choice.text
+    end
+    return texts
 end
 
 --- Opens the tab of the window that has that name under the mouse.

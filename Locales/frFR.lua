@@ -105,6 +105,7 @@ ns.Locales.frFR = {
     HEADER_LANGUAGE = "Langue",
     OPTION_locale = "Langue de l'addon",
     TIP_locale = "Les noms de cette page changent quand l'interface est rechargée.",
+    LANGUAGE = "Langue : %s",
     LOCALE_auto = "Celle du jeu",
     LOCALE_enUS = "English",
     LOCALE_esES = "Español",

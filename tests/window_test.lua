@@ -67,6 +67,24 @@ test("it changes its language while it is open", function()
     equal(interface.reads("Se ve al 100 %."), true)
 end)
 
+test("the language is chosen in its list, which is then in that language", function()
+    suite.game.locale = "enUS"
+    local interface, ns = Open()
+    equal(#interface.readList("Language: As in the game"), 7)
+    interface.chooseIn("Language: As in the game", "Español")
+    equal({ ns.global.locale, interface.reads("Prueba una situación") }, { "esES", true })
+    local list = interface.readList("Idioma: Español")
+    equal({ list[1], list[3] }, { "Del juego", "[Español]" })
+    equal(suite.relog().activeLocale, "esES")
+end)
+
+test("the same language chosen by its name is said so in its list", function()
+    suite.game.locale = "enUS"
+    local interface, ns = Open()
+    interface.chooseIn("Language: As in the game", "English")
+    equal({ ns.global.locale, interface.canPress("Language: English") }, { "enUS", true })
+end)
+
 test("a picture gives the button its look, and the page of the game says so", function()
     local interface, ns = Open()
     interface.press("Circle")
