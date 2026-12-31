@@ -27,6 +27,7 @@ test("a new player gets one profile, shared by every character", function()
         cropIcon = true,
         glow = true,
         colorByState = true,
+        sweep = false,
     })
 end)
 

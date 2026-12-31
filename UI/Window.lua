@@ -94,6 +94,15 @@ function Window:CreateSignals(form)
             self.preview.look:Flash()
         end
     end)
+    form:AddCheck("sweep", {
+        draw = function(look)
+            asItIs.draw(look)
+            look:HoldSweep()
+        end,
+    }, function()
+        self.preview:Try("COMBAT")
+        self.preview:Sweep()
+    end)
     local cropped = form:Draw(function()
         return { cropIcon = true }
     end)

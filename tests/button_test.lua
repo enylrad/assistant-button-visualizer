@@ -146,6 +146,58 @@ test("it flashes when the suggestion changes, and only then", function()
     equal(interface.pulses, 1, "for who does not want it")
 end)
 
+local function GetSweep()
+    return interface.getSweep(_G.AssistantButtonVisualizerFrame)
+end
+
+test("the cooldown is drawn for who wants it, and not asked for otherwise", function()
+    game.cooldown = { "a while" }
+    local ns = Login()
+    interface.wait(A_MOMENT)
+    equal({ GetSweep() == nil, game.cooldownReads }, { true, 0 })
+    ns.Database:Set("sweep", true)
+    equal(GetSweep(), game.cooldown)
+    ns.Database:Set("sweep", false)
+    equal(GetSweep(), nil)
+end)
+
+test("the cooldown is asked again when the game says so or the spell is another one, not on each look", function()
+    game.cooldown = { "a while" }
+    Login({ sweep = true })
+    interface.wait(A_MOMENT)
+    interface.wait(A_MOMENT)
+    equal(game.cooldownReads, 1)
+    game.cooldown = { "longer" }
+    game.fire("SPELL_UPDATE_COOLDOWN")
+    interface.wait(A_MOMENT)
+    equal({ GetSweep(), game.cooldownReads }, { game.cooldown, 2 })
+    game.suggestion = RAMPAGE
+    interface.wait(A_MOMENT)
+    equal(game.cooldownReads, 3)
+end)
+
+test("without a suggestion, or with a spell that is ready, nothing covers the icon", function()
+    game.cooldown = { "a while" }
+    Login({ sweep = true, hideWithoutSuggestion = false })
+    game.suggestion = nil
+    interface.wait(A_MOMENT)
+    equal(GetSweep(), nil)
+    game.suggestion, game.cooldown = BLOODTHIRST, nil
+    interface.wait(A_MOMENT)
+    equal(GetSweep(), nil)
+end)
+
+test("the cooldown of a spell that the game hides is asked on each look", function()
+    game.suggestion, game.cooldown = game.newSecret(), { "a while" }
+    Login({ sweep = true })
+    game.cooldown = { "longer" }
+    interface.wait(A_MOMENT)
+    equal(GetSweep(), game.cooldown)
+    game.suggestion = nil
+    interface.wait(A_MOMENT)
+    equal(GetSweep(), nil, "it goes away with the suggestion")
+end)
+
 test("a spell that the game hides is drawn, without a flash", function()
     game.suggestion = game.newSecret()
     Login()

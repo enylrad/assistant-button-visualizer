@@ -31,6 +31,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 *   **Four shapes**: square, rounded, circle, or a soft circle that fades out at the edge.
 *   Any size from 16 to 128, with a thin border, the one of the action buttons, or none.
 *   A **flash** when the suggestion changes.
+*   The **cooldown** over the icon, as on the action bars, if you turn it on.
 
 ### 🚦 It tells you if you can use it
 
@@ -106,6 +107,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 *   **Cuatro formas**: cuadrado, redondeado, círculo, o un círculo difuminado en el borde.
 *   Cualquier tamaño de 16 a 128, con borde fino, el de los botones de acción o ninguno.
 *   Un **destello** cuando cambia la sugerencia.
+*   La **recarga** sobre el icono, como en las barras de acción, si la activas.
 
 ### 🚦 Te dice si puedes usarlo
 

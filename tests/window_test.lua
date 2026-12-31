@@ -120,6 +120,22 @@ test("a signal is turned on and off from its line", function()
     equal(interface.readRow("Flash on change"), "Flash on change | yes")
 end)
 
+test("the cooldown is seen in the large button when it is turned on, and only in combat", function()
+    local interface, ns = Open()
+    local button = ns.Window.preview.look.frame
+    interface.openTab("Signals on the icon")
+    interface.press("At rest")
+    interface.press("Cooldown sweep")
+    equal({ ns.settings.sweep, interface.getSweep(button) }, { true, 1.5 })
+    interface.press("At rest")
+    equal(interface.getSweep(button), nil)
+    interface.press("In combat")
+    interface.wait(2)
+    equal(interface.getSweep(button), 1.5, "each new spell starts another one")
+    interface.press("Cooldown sweep")
+    equal(interface.getSweep(button), nil)
+end)
+
 test("the color of each state is seen in the large button, for who wants the color", function()
     local interface, ns = Open()
     local icon = ns.Window.preview.look.icon

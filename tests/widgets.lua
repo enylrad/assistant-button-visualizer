@@ -18,6 +18,7 @@ local frames = {}
 -- What only changes how something looks, and no test asks about.
 for _, name in ipairs({
     "AddMaskTexture",
+    "Pause",
     "RegisterForDrag",
     "Raise",
     "RemoveMaskTexture",
@@ -27,12 +28,15 @@ for _, name in ipairs({
     "SetClampRectInsets",
     "SetClipsChildren",
     "SetColorTexture",
+    "SetDrawBling",
+    "SetDrawEdge",
     "SetDuration",
     "SetFrameLevel",
     "SetFontObject",
     "SetFrameStrata",
     "SetFromAlpha",
     "SetHeight",
+    "SetHideCountdownNumbers",
     "SetHideIfUnscrollable",
     "SetHorizTile",
     "SetJustifyH",
@@ -41,6 +45,7 @@ for _, name in ipairs({
     "SetMovable",
     "SetOrder",
     "SetSize",
+    "SetSwipeTexture",
     "SetTexCoord",
     "SetToAlpha",
     "SetToplevel",
@@ -98,6 +103,19 @@ end
 
 function methods.SetTexture(self, texture)
     self.texture = texture
+end
+
+--- What a cooldown draws: the object of the game, or its seconds.
+function methods.SetCooldownFromDurationObject(self, duration)
+    self.sweep = duration
+end
+
+function methods.SetCooldown(self, _, seconds)
+    self.sweep = seconds
+end
+
+function methods.Clear(self)
+    self.sweep = nil
 end
 
 function methods.SetDesaturated(self, isDesaturated)
@@ -222,8 +240,9 @@ local templates = {
 
 local createEventFrame = _G.CreateFrame
 
-function _G.CreateFrame(_, name, parent, template)
+function _G.CreateFrame(kind, name, parent, template)
     local frame = createEventFrame()
+    frame.kind = kind
     frame.isShown, frame.alpha, frame.parent = true, 1, parent
     if templates[template] then
         templates[template](frame)
@@ -474,6 +493,16 @@ function interface.hasMouse()
 end
 
 --- What the player sees of the button, or nil if it is hidden.
+--- Returns what the cooldown over a frame draws, or nil: see SetCooldownFromDurationObject.
+function interface.getSweep(parent)
+    for _, frame in ipairs(frames) do
+        if frame.kind == "Cooldown" and frame.parent == parent then
+            return frame.sweep
+        end
+    end
+    error("there is no cooldown over it")
+end
+
 function interface.button()
     local button = _G.AssistantButtonVisualizerFrame
     if not button.isShown then

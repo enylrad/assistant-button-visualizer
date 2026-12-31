@@ -22,6 +22,11 @@ local SHAPE_MASKS = {
     soft = MEDIA .. "SoftCircle",
 }
 
+-- The sweep, which has the shape of the icon.
+local SQUARE_SWEEP = "Interface\\Buttons\\WHITE8X8"
+local SWEEP_COLOR = { 0, 0, 0, 0.8 }
+local PICTURE_SECONDS, PICTURE_PART = 100, 0.65 -- how much is already uncovered in a picture of it
+
 -- The flash. A round one covers the icon instead of ringing it, so it is dimmer.
 local SQUARE_GLOW = { texture = "Interface\\Buttons\\UI-ActionButton-Border", color = { 1, 0.85, 0.3 }, scale = 1.9 }
 local ROUND_GLOW = { texture = MEDIA .. "SoftCircle", color = { 0.6, 0.5, 0.2 }, scale = 1.5 }
@@ -67,12 +72,24 @@ function Look.Create(frame)
         self.masks[texture] = mask
     end
 
+    self.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
+    self.cooldown:SetAllPoints()
+    self.cooldown:SetDrawEdge(false)
+    self.cooldown:SetDrawBling(false)
+    self.cooldown:SetHideCountdownNumbers(true)
+    self.cooldown.noCooldownCount = true -- what the addons that write the seconds look at
+
+    -- The sweep darkens the icon, but not its frame nor the flash, which comes just when a sweep starts.
+    local front = CreateFrame("Frame", nil, frame)
+    front:SetAllPoints()
+    front:SetFrameLevel(self.cooldown:GetFrameLevel() + 1)
+
     -- Blizzard border: the frame of the default action buttons.
-    self.border = frame:CreateTexture(nil, "OVERLAY")
+    self.border = front:CreateTexture(nil, "OVERLAY")
     self.border:SetTexture(BLIZZARD_BORDER)
     self.border:SetPoint("CENTER")
 
-    self.glow = frame:CreateTexture(nil, "OVERLAY", nil, 1)
+    self.glow = front:CreateTexture(nil, "OVERLAY", nil, 1)
     self.glow:SetBlendMode("ADD")
     self.glow:SetPoint("CENTER")
     self.glow:SetAlpha(0)
@@ -107,6 +124,7 @@ function Look:Apply(settings, size)
     local crop = settings.cropIcon and CROP or 0
     self.icon:SetTexCoord(crop, 1 - crop, crop, 1 - crop)
     self:SetMask(SHAPE_MASKS[settings.shape])
+    self.cooldown:SetSwipeTexture(SHAPE_MASKS[settings.shape] or SQUARE_SWEEP, unpack(SWEEP_COLOR))
 
     local border = ns.Options.GetBorder(settings)
     self.background:SetShown(border == "thin")
@@ -131,6 +149,27 @@ end
 function Look:SetEmpty()
     self:SetSpell(EMPTY_ICON)
     self.icon:SetDesaturated(true)
+end
+
+--- Covers the icon and uncovers it until the spell is ready.
+--- @param duration table|nil what Client.GetSpellCooldown gives; nil leaves the icon uncovered
+function Look:SetSweep(duration)
+    if duration then
+        self.cooldown:SetCooldownFromDurationObject(duration)
+    else
+        self.cooldown:Clear()
+    end
+end
+
+--- Covers the icon and uncovers it in that time, to show how it is.
+function Look:Sweep(seconds)
+    self.cooldown:SetCooldown(ns.Client.GetTime(), seconds)
+end
+
+--- Leaves the sweep in the middle of its way, for a picture of it.
+function Look:HoldSweep()
+    self.cooldown:SetCooldown(ns.Client.GetTime() - PICTURE_SECONDS * PICTURE_PART, PICTURE_SECONDS)
+    self.cooldown:Pause()
 end
 
 --- Fades all of it to `alpha`, and calls `onEnd`, if there is one, when it is done.

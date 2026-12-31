@@ -20,6 +20,7 @@ local SPELLS = { -- of several classes: any player knows what a spell looks like
     "Interface\\Icons\\Spell_Nature_Lightning",
 }
 local SPELL_SECONDS = 2
+local SWEEP_SECONDS = 1.5 -- the global cooldown
 local STAGE_SIZE = 300 -- the largest button and its flash fit
 local CAPTION_HEIGHT = 30
 local CAPTION_COLOR = { 0, 0, 0, 0.7 }
@@ -110,6 +111,18 @@ function Preview:DrawSpell()
     self.look:SetSpell(SPELLS[self.spell], ns.settings.colorByState and self.state or nil)
 end
 
+--- Whether the cooldown is drawn: only in combat is something cast.
+function Preview:HasSweep()
+    return ns.settings.sweep and self.situation.inCombat
+end
+
+--- Shows how the cooldown is drawn, as if a spell had just been cast.
+function Preview:Sweep()
+    if self:HasSweep() then
+        self.look:Sweep(SWEEP_SECONDS)
+    end
+end
+
 function Preview:ShowNextSpell()
     self.elapsed = 0
     self.spell = self.spell % #SPELLS + 1
@@ -121,6 +134,7 @@ function Preview:Tick(elapsed)
     self.elapsed = self.elapsed + elapsed
     if self.situation.inCombat and self.elapsed >= SPELL_SECONDS then
         self:ShowNextSpell()
+        self:Sweep()
         if ns.settings.glow then
             self.look:Flash()
         end
@@ -133,6 +147,9 @@ function Preview:Refresh()
     self.heading:SetText(L["TRY_SITUATION"])
     self.chips.Refresh()
     self:DrawSpell()
+    if not self:HasSweep() then
+        self.look:SetSweep(nil)
+    end
 
     local obstacle = Visibility.GetObstacle(settings, self.situation)
     local alpha = obstacle and 0 or Visibility.GetAlpha(settings, self.situation)

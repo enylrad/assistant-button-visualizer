@@ -57,6 +57,8 @@ ns.Locales.enUS = {
     HEADER_SIGNALS = "Signals on the icon",
     OPTION_glow = "Flash on change",
     TIP_glow = "A short glow when the suggested spell changes.",
+    OPTION_sweep = "Cooldown sweep",
+    TIP_sweep = "Uncovers the icon as the action bars do. It is mostly the global cooldown.",
     OPTION_colorByState = "Color by usability",
     TIP_colorByState = "Red when too far, blue without enough power and grey when it cannot be used.",
 

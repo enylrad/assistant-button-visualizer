@@ -26,6 +26,7 @@ test("the page says what each option is, with the look first and the profiles la
         "Signals on the icon",
         "Flash on change | yes",
         "Color by usability | yes",
+        "Cooldown sweep | no",
         "When it shows",
         "Show the button | Always",
         "Hide while mounted | no",
@@ -101,7 +102,7 @@ test("another profile is seen at once in the whole page", function()
     local interface, ns = Start({ size = 40 }, { [BRUNA] = { size = 90, shape = "circle", visibility = "COMBAT" } })
     interface.choose("Use a profile", "Per character")
     local page = interface.readPage()
-    equal({ page[4], page[5], page[9], page[21] }, {
+    equal({ page[4], page[5], page[9], page[22] }, {
         "Size | 90",
         "Shape | Circle",
         "[Opacity at rest | 60%]",
