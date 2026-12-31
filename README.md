@@ -24,7 +24,7 @@ With the CurseForge app, or by hand: download the zip of the newest file from
   flashes when the suggestion changes.
 - Its look can be chosen: four shapes, the size, the border, and the opacity in and out of combat.
 - The settings are shared by every character, or are of each character or of each specialization, and a profile can be
-  copied from another one.
+  copied from another one or deleted.
 - It speaks English and Spanish: the one of the game, or the other one chosen in its options.
 - Versions 1.x kept the spell of the Assistant Button in an action slot (88 by default). It is taken out of that slot
   once, on the first login, and the settings stay.

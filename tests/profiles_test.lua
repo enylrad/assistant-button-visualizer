@@ -122,6 +122,25 @@ test("resetting changes only the active profile", function()
     equal(ns.db.profiles.Default.size, 40)
 end)
 
+test("neither the active profile nor the shared one can be deleted, nor one that does not exist", function()
+    local ns = suite.login({ schema = 3, profiles = { Zoe = {}, Ana = {} } })
+    ns.Database:SetMode("character")
+    equal(ns.Database:GetDeletableProfiles(), { "Ana", "Zoe" })
+    for _, name in ipairs({ "Bruna-Sanguino", "Default", "Nobody", "Ana" }) do
+        ns.Database:DeleteProfile(name)
+    end
+    equal(ns.Database:GetProfileNames(), { "Bruna-Sanguino", "Default", "Zoe" })
+end)
+
+test("a character whose profile was deleted starts from the shared one", function()
+    Login("Zoe").Database:SetMode("character")
+    local ns = Login("Bruna")
+    ns.settings.size = 40
+    ns.Database:DeleteProfile("Zoe-Sanguino")
+    ns = Login("Zoe")
+    equal({ ns.Database.activeProfile, ns.settings.size }, { "Zoe-Sanguino", 40 })
+end)
+
 test("centering the button keeps its look", function()
     local ns = suite.login()
     ns.settings.point, ns.settings.x, ns.settings.y, ns.settings.size = "TOPLEFT", 300, -20, 40

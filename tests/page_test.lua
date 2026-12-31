@@ -35,6 +35,7 @@ test("the page says what each option is, with the look first and the profiles la
         "Use a profile | Shared by all",
         "[Copy from another | Pick a profile]",
         "Start over | Reset",
+        "[Delete a profile | Pick a profile]",
         "Language",
         "Addon language | Game language",
     })
@@ -92,13 +93,49 @@ test("another profile is seen at once in the whole page", function()
     equal(ns.db.profiles.Default.size, 40)
 end)
 
-test("copying from another profile takes all of it, and the list is ready to choose again", function()
+test("copying from another profile asks, and then takes all of it", function()
     local interface, ns = Start({ size = 40 }, { Zoe = { size = 90, x = 12 } })
     equal(interface.readChoices("Copy from another"), { "Pick a profile", "Zoe" })
     interface.choose("Copy from another", "Zoe")
+    equal(interface.readWindow(), 'Copy "Zoe" into the active profile? What it has now is lost.')
+    equal(interface.readRow("Copy from another"), "Copy from another | Pick a profile", "it can be picked again")
+    interface.answer("Cancel")
+    equal(ns.settings.size, 40)
+    interface.choose("Copy from another", "Zoe")
+    interface.answer("Copy")
     equal({ ns.settings.size, ns.settings.x }, { 90, 12 })
     equal(interface.readRow("Size"), "Size | 90")
-    equal(interface.readRow("Copy from another"), "Copy from another | Pick a profile")
+end)
+
+test("starting over asks, and then the whole page is as new", function()
+    local interface, ns = Start({ size = 40, x = 12 })
+    interface.click("Start over")
+    equal(interface.readWindow(), 'Reset "Shared"? The button goes back to the center with the default look.')
+    equal(ns.settings.size, 40)
+    interface.answer("Reset")
+    equal({ ns.settings.size, ns.settings.x, interface.readRow("Size") }, { 64, 0, "Size | 64" })
+end)
+
+test("deleting a profile asks, and then it is in no list", function()
+    local interface, ns = Start({}, { Zoe = {} })
+    interface.choose("Delete a profile", "Zoe")
+    equal(interface.readWindow(), 'Delete "Zoe"? This cannot be undone.')
+    interface.answer("Cancel")
+    equal(ns.Database:GetProfileNames(), { "Default", "Zoe" })
+    interface.choose("Delete a profile", "Zoe")
+    interface.answer("Delete")
+    equal(ns.Database:GetProfileNames(), { "Default" })
+    equal(interface.readRow("Copy from another"), "[Copy from another | Pick a profile]")
+    equal(interface.readTip("Delete a profile"):match("There is.*"), "There is none that can be deleted.")
+end)
+
+test("a question about a profile goes away when another one becomes active", function()
+    local interface, ns = Start()
+    ns.Database:SetMode("spec")
+    interface.click("Start over")
+    game.specialization = "Arms"
+    game.fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+    equal(interface.readWindow(), nil)
 end)
 
 test("the defaults of the game change neither the place, nor the profile in use, nor the language", function()
