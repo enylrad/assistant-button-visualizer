@@ -5,13 +5,16 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded.
 
-## 2.1.0
+## When 2.1.0 is published
 
 - **The project on CurseForge changes its name to This One!** with this version. The owner does it, in its settings.
-- **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of
-  the client, and nobody has read them in the game.
 - **A better page on CurseForge**, at the end, when there is something to show: pictures of the icon in a fight and of
   the options, as OMW has.
+
+## Later
+
+- **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of
+  the client, and nobody has read them in the game.
 
 ## To be asked to the game
 

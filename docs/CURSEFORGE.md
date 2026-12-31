@@ -30,6 +30,8 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ### 🎨 With your look
 
+*   **A window where you see it before you play**: large, and as it will be at rest, in combat, mounted, with an enemy or in an instance. You choose from pictures, and you can undo what you changed.
+*   **Three ready-made styles**: Discreet, Classic and Large. Start from one and change what you like.
 *   **Four shapes**: square, rounded, circle, or a soft circle that fades out at the edge.
 *   Any size from 16 to 128, with a thin border, the one of the action buttons, or none.
 *   A **flash** when the suggestion changes.
@@ -50,7 +52,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ## ⚙️ Options
 
-Type `/thisone options`, or look in **Options > AddOns**. While you play, **the clicks go through the icon**, so it is never in your way.
+Type `/thisone` for the window, or `/thisone options` for the page in **Options > AddOns**. The addons menu of the minimap opens the window too. While you play, **the clicks go through the icon**, so it is never in your way.
 
 ## ⌨️ Commands
 
@@ -110,6 +112,8 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ### 🎨 A tu gusto
 
+*   **Una ventana donde lo ves antes de jugar**: en grande, y como se verá en calma, en combate, en montura, con un enemigo o en una instancia. Eliges con dibujos, y puedes deshacer lo que cambies.
+*   **Tres estilos ya preparados**: Discreto, Clásico y Grande. Empieza por uno y cambia lo que quieras.
 *   **Cuatro formas**: cuadrado, redondeado, círculo, o un círculo difuminado en el borde.
 *   Cualquier tamaño de 16 a 128, con borde fino, el de los botones de acción o ninguno.
 *   Un **destello** cuando cambia la sugerencia.
@@ -130,7 +134,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ## ⚙️ Opciones
 
-Escribe `/thisone options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
+Escribe `/thisone` para la ventana, o `/thisone options` para la página en **Opciones > AddOns**. El menú de addons del minimapa también abre la ventana. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
 
 ## ⌨️ Comandos
 
