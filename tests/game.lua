@@ -19,6 +19,7 @@ local game = {
     isInInstance = false,
     target = nil, -- of the player: { isDead, canAttack }
     suggestion = nil, -- the spell that the assisted combat suggests
+    unavailableReason = nil, -- why the game has no suggestions for the character, or nil if it has them
     isInRange = nil, -- whether the target is, or nil for a spell that has no range
     isUsable = true,
     lacksPower = false,
@@ -199,6 +200,9 @@ end
 _G.C_AssistedCombat = {
     GetNextCastSpell = function()
         return game.suggestion
+    end,
+    IsAvailable = function()
+        return game.unavailableReason == nil, game.unavailableReason or ""
     end,
     GetActionSpell = function()
         return game.ASSISTANT_SPELL

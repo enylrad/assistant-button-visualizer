@@ -21,6 +21,7 @@ local Options = ns.Options
 local FORM_WIDTH = 336
 local MARGIN, FOOTER_HEIGHT, BUTTON_MARGIN = 12, 40, 4
 local TILES_MARGIN = 6
+local TOP = Controls.TITLE_HEIGHT + MARGIN
 local WIDTH = FORM_WIDTH + 2 * MARGIN
 local DISTANCE = 120 -- from the center of the button: the largest one and its hint fit
 
@@ -33,7 +34,6 @@ end
 
 function Editor:CreateForm()
     local form = ns.Form.Create(self.frame, FORM_WIDTH, true)
-    form.frame:SetPoint("TOPLEFT", MARGIN, -(Controls.TITLE_HEIGHT + MARGIN))
     form:AddStyles()
     form:AddSpace(TILES_MARGIN)
     form:AddShapes()
@@ -84,8 +84,9 @@ function Editor:Build()
     self.frame = Controls.CreateWindow(WIDTH, 1, function()
         self:Close()
     end)
+    self.notice = Controls.CreateNotice(self.frame, FORM_WIDTH)
+    self.notice:SetPoint("TOPLEFT", MARGIN, -TOP)
     self.form = self:CreateForm()
-    self.frame:SetHeight(Controls.TITLE_HEIGHT + MARGIN + self.form.height + FOOTER_HEIGHT)
     self:CreateFooter()
 end
 
@@ -101,8 +102,17 @@ function Editor:Place()
     end
 end
 
+--- Puts the form under the notice, or in its place when there is none.
+function Editor:Arrange()
+    local noticeHeight = self.notice.Refresh()
+    local formTop = TOP + (noticeHeight > 0 and noticeHeight + TILES_MARGIN or 0)
+    self.form.frame:SetPoint("TOPLEFT", MARGIN, -formTop)
+    self.frame:SetHeight(formTop + self.form.height + FOOTER_HEIGHT)
+end
+
 function Editor:Refresh()
     if self.frame and self.frame:IsShown() then
+        self:Arrange()
         self.form:Refresh()
         for _, button in ipairs(self.buttons) do
             button.Refresh()
@@ -164,6 +174,7 @@ function Editor:OnLogin()
     end
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Refresh)
+    ns:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", Refresh) -- another one can have suggestions
     local function Follow()
         if self.frame and self.frame:IsShown() then
             self:Place()

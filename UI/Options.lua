@@ -202,8 +202,8 @@ function Page:Build()
     local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
     self.category = category
 
-    local function AddHeader(text)
-        local header = CreateSettingsListSectionHeaderInitializer(text)
+    local function AddHeader(text, tooltip)
+        local header = CreateSettingsListSectionHeaderInitializer(text, tooltip)
         layout:AddInitializer(header)
         return header
     end
@@ -237,6 +237,17 @@ function Page:Build()
         WatchObstacle(initializer, name)
         layout:AddInitializer(initializer)
     end
+
+    -- First of all, and only when there is something to say. A long reason is cut, and is whole under the mouse.
+    local notice = AddHeader(L["NO_SUGGESTIONS"], function()
+        return ns.Assist:GetObstacle() or ""
+    end)
+    notice.customNameUpdateFunc = function()
+        return ns.Controls.DescribeObstacle() or ""
+    end
+    notice:AddShownPredicate(function()
+        return ns.Assist:GetObstacle() ~= nil
+    end)
 
     AddHeader(L["HEADER_LOOK"])
     AddButton("window", function()

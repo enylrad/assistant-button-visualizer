@@ -63,7 +63,7 @@ Type `/abv options`, or look in **Options > AddOns**. While you play, **the clic
 ## ⚠️ Good to know
 
 *   **It only shows.** It never casts for you: you press the key.
-*   The suggestion is the one of the game, not ours. If your specialization has none, there is nothing to show.
+*   The suggestion is the one of the game, not ours. If your specialization has none, there is nothing to show, and the options tell you why.
 *   **Coming from 1.x?** It kept the spell of the Assistant Button in a slot of your action bars (the 88, unless you changed it). The addon takes it out once, the first time you log in, and touches nothing else. Your settings stay.
 
 ## 🐞 Found a bug? Have an idea?
@@ -139,7 +139,7 @@ Escribe `/abv options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **
 ## ⚠️ Conviene saber
 
 *   **Solo enseña.** Nunca lanza nada por ti: la tecla la pulsas tú.
-*   La sugerencia es la del juego, no nuestra. Si tu especialización no tiene, no hay nada que enseñar.
+*   La sugerencia es la del juego, no nuestra. Si tu especialización no tiene, no hay nada que enseñar, y las opciones te dicen por qué.
 *   **¿Vienes de la 1.x?** Guardaba el hechizo del Botón Asistente en una casilla de tus barras (la 88, si no la cambiaste). El addon lo quita una vez, la primera vez que entras, y no toca nada más. Tu configuración se queda.
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?

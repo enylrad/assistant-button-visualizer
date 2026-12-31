@@ -32,6 +32,8 @@ local PLAIN = { edge = { 0.44, 0.4, 0.35 }, fill = { 0.13, 0.11, 0.1 }, font = "
 local CHOSEN = { edge = { 1, 0.82, 0 }, fill = { 0.29, 0.23, 0.06 }, font = "GameFontNormalSmall" }
 local LIT = { 1, 1, 1, 0.08 } -- over the one that the mouse is on
 
+local NOTICE = "|cffffb070%s: %s|r" -- orange, as what does not work
+
 Controls.TITLE_HEIGHT = 22 -- of a window
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 local BACKGROUND = "Interface\\FrameGeneral\\UI-Background-Rock" -- a tile, the one of the windows of the game
@@ -74,6 +76,26 @@ end
 
 function Controls.CreateText(parent, font)
     return parent:CreateFontString(nil, "ARTWORK", font)
+end
+
+--- Returns the line that says why there are no suggestions, or nil when there is nothing to say.
+function Controls.DescribeObstacle()
+    local reason = ns.Assist:GetObstacle()
+    return reason and NOTICE:format(L["NO_SUGGESTIONS"], reason) or nil
+end
+
+--- Creates the text that says why there are no suggestions, as many lines as it needs.
+function Controls.CreateNotice(parent, width)
+    local notice = Controls.CreateText(parent, "GameFontHighlightSmall")
+    notice:SetWidth(width)
+    notice:SetJustifyH("LEFT")
+    --- Returns how much it takes up: nothing when there is nothing to say.
+    function notice.Refresh()
+        local text = Controls.DescribeObstacle()
+        notice:SetText(text or "")
+        return text and notice:GetStringHeight() or 0
+    end
+    return notice
 end
 
 --- Creates a red button of the game, as wide as its text needs.

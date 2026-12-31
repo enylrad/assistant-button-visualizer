@@ -196,6 +196,10 @@ function methods.GetWidth()
     return 1
 end
 
+function methods.GetStringHeight()
+    return 12
+end
+
 function methods.GetStringWidth()
     return 1
 end
@@ -572,6 +576,9 @@ local function NewRow(kind, text, tooltip, content)
         table.insert(self.conditions, condition)
         self:Evaluate()
     end
+    function row:AddShownPredicate(condition)
+        self.isWanted = condition
+    end
     function row:AddEvaluateStateCVar(variable)
         Listen(variable, function()
             self:Evaluate()
@@ -614,8 +621,8 @@ local function AddControl(kind)
     end
 end
 
-function _G.CreateSettingsListSectionHeaderInitializer(text)
-    return NewRow("header", text)
+function _G.CreateSettingsListSectionHeaderInitializer(text, tooltip)
+    return NewRow("header", text, tooltip)
 end
 
 function _G.CreateSettingsButtonInitializer(text, button, run, tooltip, hasSearch)
@@ -712,23 +719,26 @@ local function FindRow(text)
     error("there is no row called " .. text)
 end
 
---- What the page says: a text for each row, with what is chosen in it, and in brackets if it is dimmed.
+local function DescribeRow(row)
+    local text = row.kind == "header" and row.shown or row.text .. " | " .. row.shown
+    return row.isDimmed and "[" .. text .. "]" or text
+end
+
+--- What the page says: a text for each row, with what is chosen in it, and in brackets if it is dimmed. The game leaves
+--- out the ones that do not want to be seen.
 function interface.readPage()
     local texts = {}
-    for i, row in ipairs(page) do
-        local text = row.kind == "header" and row.shown or row.text .. " | " .. row.shown
-        texts[i] = row.isDimmed and "[" .. text .. "]" or text
+    for _, row in ipairs(page) do
+        if not row.isWanted or row.isWanted() then
+            texts[#texts + 1] = DescribeRow(row)
+        end
     end
     return texts
 end
 
 --- The same, of one row.
 function interface.readRow(text)
-    for i, row in ipairs(page) do
-        if row.text == text then
-            return interface.readPage()[i]
-        end
-    end
+    return DescribeRow(FindRow(text))
 end
 
 --- What the row says with the mouse over it.
