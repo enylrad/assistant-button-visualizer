@@ -54,12 +54,12 @@ local DEFAULT_PROFILE = {
     hideWithoutSuggestion = true,
     alphaCombat = 1,
     alphaOutOfCombat = 0.6,
-    fade = 0.2,             -- seconds; 0 shows and hides at once
-    shape = "square",       -- square, rounded, circle or soft (a circle that fades out)
+    fade = 0.2, -- seconds; 0 shows and hides at once
+    shape = "square", -- square, rounded, circle or soft (a circle that fades out)
     border = "thin",
     cropIcon = true,
-    glow = true,            -- pulse when the suggestion changes
-    colorByState = true,    -- tint when out of range or not usable
+    glow = true, -- pulse when the suggestion changes
+    colorByState = true, -- tint when out of range or not usable
 }
 
 local DEFAULT_GLOBAL = {
@@ -90,7 +90,17 @@ local function MigrateFromV1(db)
     end
 
     local profile = {}
-    for _, key in ipairs({ "point", "relativePoint", "x", "y", "size", "locked", "visibility", "hideMounted", "colorByState" }) do
+    for _, key in ipairs({
+        "point",
+        "relativePoint",
+        "x",
+        "y",
+        "size",
+        "locked",
+        "visibility",
+        "hideMounted",
+        "colorByState",
+    }) do
         profile[key] = old[key]
     end
     if old.alpha then
@@ -108,7 +118,8 @@ end
 
 --- Keeps the saved values inside the ranges the addon supports.
 local function SanitizeProfile(profile)
-    profile.size = ns.Clamp(math.floor(tonumber(profile.size) or DEFAULT_PROFILE.size), Database.MIN_SIZE, Database.MAX_SIZE)
+    profile.size =
+        ns.Clamp(math.floor(tonumber(profile.size) or DEFAULT_PROFILE.size), Database.MIN_SIZE, Database.MAX_SIZE)
     profile.alphaCombat = ns.Clamp(tonumber(profile.alphaCombat) or DEFAULT_PROFILE.alphaCombat, 0.1, 1)
     profile.alphaOutOfCombat = ns.Clamp(tonumber(profile.alphaOutOfCombat) or DEFAULT_PROFILE.alphaOutOfCombat, 0, 1)
     profile.fade = ns.Clamp(tonumber(profile.fade) or DEFAULT_PROFILE.fade, 0, Database.MAX_FADE)

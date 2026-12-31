@@ -1,0 +1,65 @@
+# Publishes a version: a v* tag (v2.0.3, v2.1.0...) packages the addon and uploads it to CurseForge and to the releases
+# of GitHub. What was uploaded cannot be taken back, so nothing is until the tag passed every check. See
+# docs/RELEASING.md.
+#
+# .pkgmeta says what ships, and the X-Curse-Project-ID line of the TOC to which project of CurseForge. It needs the
+# secret CF_API_KEY of the repository: a CurseForge API token (CurseForge > account settings > API Tokens).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  # On a tag, `npm run check` also refuses one that is not the version of the TOC and of the changelog.
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # To create the release of GitHub.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the packager names the build after its tag, and the next step looks for it in main.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is in main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not in main, which holds every released version."
+            exit 1
+          fi
+      # Without the key the packager leaves CurseForge out and says nothing.
+      - name: There is a key of CurseForge
+        env:
+          HAS_KEY: ${{ secrets.CF_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != true ]; then
+            echo "::error::The secret CF_API_KEY is missing: see docs/RELEASING.md."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Keep only the notes of this version
+        run: node tools/release-notes.mjs
+      # Zip file AssistantButtonVisualizer-v2.0.3.zip, shown on CurseForge as "ABV v2.0.3", as the versions before.
+      # Only this step is given the secrets.
+      - name: Package and upload
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -n "{package-name}-{project-version}:ABV {project-version}"
+          pandoc: false
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+          GH_API_TOKEN: ${{ github.token }}

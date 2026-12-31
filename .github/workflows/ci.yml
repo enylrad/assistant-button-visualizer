@@ -1,0 +1,96 @@
+# The same checks as the hooks (.githooks), on a clean machine, for every pull request and on the protected branches.
+# It also packages the addon as a release would, without publishing it, and keeps the zip so that it can be tried in
+# the game before a version is tagged.
+#
+# `checks` is the status check the rulesets of develop and main (.github/rulesets) require before a merge.
+name: CI
+
+on:
+  # No branch filter: a stacked pull request, based on another feature branch, is checked too. When that branch is
+  # merged GitHub moves it to `develop` without starting a run, so the one it already has is what lets it merge.
+  pull_request:
+    # `edited` looks again at a title that changed. `closed` only cancels the run in progress; see `concurrency`.
+    types: [opened, synchronize, reopened, edited, closed]
+  push:
+    branches: [develop, main]
+  # The release runs these same checks on the tag before it publishes.
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A pull request's runs share a group by its number, so a new push or closing it cancels the run in progress.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  LUACHECK_VERSION: 1.2.0
+  # SHA-256 of the Linux program published in that release. Update it together with the version, and with the
+  # Windows one in tools/setup.ps1.
+  LUACHECK_SHA256: d68da17fca0697d9e2fb04201f3884abd259fa558b3a449bccaed47f1390defc
+
+jobs:
+  checks:
+    name: checks
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the messages of the pull request's commits are read from it, and the packager names
+          # the build after the last tag.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # A squash merge takes its message from the title or from the commits, so both are looked at. A pull request
+      # from a fork is left out: its author is not bound by the conventions of this repository, and the owner
+      # chooses the message when merging it. A release brings to main the commits that develop already has, which
+      # cannot change any more, so only its title is.
+      - name: Commit messages and title
+        if: github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE_BRANCH: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          failed=0
+          node tooling/bin/check-commit-message.ts <(printf '%s' "$TITLE") || failed=1
+          if [ "$BASE_BRANCH" != main ]; then
+            for commit in $(git rev-list "$BASE..$HEAD"); do
+              node tooling/bin/check-commit-message.ts <(git log -1 --format=%B "$commit") || failed=1
+            done
+          fi
+          exit "$failed"
+      - name: Install luacheck
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/luacheck" \
+            "https://github.com/lunarmodules/luacheck/releases/download/v$LUACHECK_VERSION/luacheck"
+          echo "$LUACHECK_SHA256  $RUNNER_TEMP/luacheck" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/luacheck"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: npm ci
+      - name: Every check
+        run: npm run check
+      - name: Keep only the notes of this version
+        run: node tools/release-notes.mjs
+      # -d packages without uploading anywhere, so it needs no secret and is safe on a pull request from a fork.
+      - name: Package the addon, without publishing
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d
+          pandoc: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AssistantButtonVisualizer
+          path: .release/*.zip
+          # The packager writes into .release, and a folder that starts with a dot is skipped unless this is set.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

@@ -16,7 +16,7 @@ local Assist = ns.Assist
 
 local EMPTY_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 local BLIZZARD_BORDER = "Interface\\Buttons\\UI-Quickslot2"
-local BLIZZARD_BORDER_SCALE = 64 / 36   -- the art is drawn for a 36 px button
+local BLIZZARD_BORDER_SCALE = 64 / 36 -- the art is drawn for a 36 px button
 local GLOW_TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border"
 local CROP = 0.08
 
@@ -37,9 +37,9 @@ local COLOR_NO_POWER = { 0.5, 0.5, 1 }
 local COLOR_UNUSABLE = { 0.4, 0.4, 0.4 }
 
 local inCombat = false
-local shown = false          -- the visibility the button is heading to
-local fadeGoal = 0           -- the alpha the button is heading to
-local lastSuggestion = nil   -- spell id or texture of the last suggestion
+local shown = false -- the visibility the button is heading to
+local fadeGoal = 0 -- the alpha the button is heading to
+local lastSuggestion = nil -- spell id or texture of the last suggestion
 
 --------------------------------------------------------------------------------
 -- Frame
@@ -191,10 +191,16 @@ end
 
 -- Visibility modes: return true when the button may be shown.
 local VISIBILITY_TESTS = {
-    ALWAYS = function() return true end,
-    COMBAT = function() return inCombat end,
+    ALWAYS = function()
+        return true
+    end,
+    COMBAT = function()
+        return inCombat
+    end,
     HOSTILE = HasHostileTarget,
-    INSTANCE = function() return IsInInstance() == true end,
+    INSTANCE = function()
+        return IsInInstance() == true
+    end,
 }
 
 --- Returns true when the visibility rules allow the button. Whether there is

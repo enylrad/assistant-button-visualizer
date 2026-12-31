@@ -1,3 +1,16 @@
-* text=auto eol=crlf
+# Text is stored with LF and checked out as each platform prefers. The packager converts what ships to CRLF by itself.
+* text=auto
+
+# StyLua writes LF and refuses anything else, so the code is LF on every machine.
+*.lua text eol=lf
+
+# Run by a POSIX shell or on a Linux runner: a CRLF would break the shebang.
+.githooks/* text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+
+# Windows PowerShell reads these.
+*.ps1 text eol=crlf
+
 *.blp binary
 *.tga binary

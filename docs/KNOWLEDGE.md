@@ -1,0 +1,38 @@
+# What we know of the game
+
+What the game answered, and how good the proof is, so that nothing is tried twice. **Look here before asking the owner
+to try something.** The other addons of the owner have a file like this one.
+
+| Proof | It means |
+| --- | --- |
+| `Solid` | Seen in the game several times, or in two ways that agree |
+| `Once` | Seen in the game one time |
+| `Read` | It is in the source of the client, and nobody has seen it work |
+| `Told` | A guide or another source says it |
+| `Guess` | We suppose it, and it is still to be tuned |
+
+"Source" is the `live` branch of [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/live), read on
+2026-12-31, when it had Retail 12.1.7.71586. No names of players, characters or accounts.
+
+## The suggestion
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `C_AssistedCombat.GetNextCastSpell(checkForVisibleButton)` returns the number of the spell, or `nil`. Nothing in its documentation marks it as secret | `Read` | `AssistedCombatDocumentation.lua`. The client compares it with the last one in `AssistedCombatManager.lua` | That it is never secret for an addon in combat |
+| No event tells that the suggestion changed. The client asks again every `assistedCombatIconUpdateRate` seconds, from 0 to 1 | `Read` | `AssistedCombatManager.lua` | |
+| `C_AssistedCombat.IsAvailable()` returns whether there are suggestions, and a text with the reason if not | `Read` | `AssistedCombatDocumentation.lua` | What the text says, in which language, how long it is, and when it is empty |
+
+## The spells
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `C_Spell.GetSpellTexture`, `IsSpellUsable` and `IsSpellInRange` take a secret spell from an addon | `Read` | `SpellDocumentation.lua`: `AllowedWhenTainted` | |
+| `C_Spell.GetSpellCooldown` answers secret values while the cooldowns are restricted. `GetSpellCooldownDuration` gives an object with the duration instead, and can leave out the global cooldown | `Read` | `SpellDocumentation.lua` | |
+| `Cooldown:SetCooldownFromDurationObject` draws that object. Its documentation marks it as a protected function | `Read` | `FrameAPICooldownDocumentation.lua` | Whether an addon can call it in combat, on a frame of its own that is not protected |
+
+## The interface
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `EventRegistry` tells `EditMode.Enter` and `EditMode.Exit` | `Read` | `EditModeManager.lua` | |
+| A page of `Settings` can have buttons (`CreateSettingsButtonInitializer`), and an option can depend on another one (`SetParentInitializer`) | `Read` | `Blizzard_SettingControls.lua` | How they look |
