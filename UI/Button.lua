@@ -332,15 +332,7 @@ function Button:ApplyStyle()
     SetMask(icon, iconMask, maskFile)
     SetMask(background, backgroundMask, maskFile)
 
-    -- The action button frame only fits a square: other shapes get the thin
-    -- border instead. The soft circle fades out, so it has no border at all.
-    local border = settings.border
-    if shape ~= "square" and border == "blizzard" then
-        border = "thin"
-    end
-    if shape == "soft" then
-        border = "none"
-    end
+    local border = ns.Options.GetBorder(settings)
     background:SetShown(border == "thin")
     blizzardBorder:SetShown(border == "blizzard")
     blizzardBorder:SetSize(size * BLIZZARD_BORDER_SCALE, size * BLIZZARD_BORDER_SCALE)

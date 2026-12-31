@@ -69,6 +69,14 @@ test("what is of another kind takes the default", function()
     equal(Corrected("shape", "star"), "square")
 end)
 
+test("a border that the shape cannot have is the closest one", function()
+    local GetBorder = suite.load().Options.GetBorder
+    equal(GetBorder({ shape = "square", border = "blizzard" }), "blizzard")
+    equal(GetBorder({ shape = "circle", border = "blizzard" }), "thin")
+    equal(GetBorder({ shape = "rounded", border = "none" }), "none")
+    equal(GetBorder({ shape = "soft", border = "thin" }), "none")
+end)
+
 test("a language that is not one of the choices goes back to the one of the game", function()
     suite.game.locale = "esES"
     local ns = suite.login({ schema = 2, global = { locale = "xxXX" } })
