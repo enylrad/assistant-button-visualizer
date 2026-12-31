@@ -5,10 +5,6 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded.
 
-## 2.0.3
-
-- **The number of the current game** in the TOC, which is behind, so the game shows the addon as out of date.
-
 ## Structure
 
 - **Retail only**: the code for Classic and Forever goes out, and what is read from the game stays in one file.

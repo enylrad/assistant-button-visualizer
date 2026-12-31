@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.3] - 2026-12-31
+
+### Fixed
+- In 12.1.7, the game no longer shows the addon as out of date.
+
+## [2.0.3] - 2026-12-31 (Español)
+
+### Corregido
+- En la 12.1.7, el juego ya no marca el addon como desactualizado.
+
 ## [2.0.2] - 2026-10-05
 
 ### Removed
