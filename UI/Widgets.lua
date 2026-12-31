@@ -146,7 +146,9 @@ end
 local SLIDER_BACKDROP = {
     bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
     edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
-    tile = true, tileSize = 8, edgeSize = 8,
+    tile = true,
+    tileSize = 8,
+    edgeSize = 8,
     insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
@@ -224,10 +226,11 @@ local function CreateModernDropdown(parent, width, buildOptions, getValue, setVa
             root:SetScrollMode(380)
         end
         for _, option in ipairs(buildOptions()) do
-            root:CreateRadio(option.label,
-                function(value) return getValue() == value end,
-                function(value) setValue(value) end,
-                option.value)
+            root:CreateRadio(option.label, function(value)
+                return getValue() == value
+            end, function(value)
+                setValue(value)
+            end, option.value)
         end
     end)
     dropdown.Refresh = function(self)
@@ -242,7 +245,9 @@ end
 local MENU_BACKDROP = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    tile = true, tileSize = 16, edgeSize = 16,
+    tile = true,
+    tileSize = 16,
+    edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
 local ITEM_HEIGHT = 18

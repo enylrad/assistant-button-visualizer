@@ -14,7 +14,7 @@ local Compat = ns.Compat
 local L = ns.L
 
 local DEFAULT_INTERVAL = 0.1
-local LOGIN_DELAY = 2   -- the action bars are not ready right at login
+local LOGIN_DELAY = 2 -- the action bars are not ready right at login
 
 -- Slot of 1.x waiting for combat to end before it is emptied.
 local pendingClear = nil
