@@ -27,12 +27,6 @@ ns.Locales.itIT = {
 
     -- Options
     HEADER_LOOK = "Aspetto",
-    OPTION_style = "Stile",
-    TIP_style = "Cambia tutto l'aspetto in una volta. Non sposta il pulsante e non cambia quando si vede.",
-    STYLE_DISCREET = "Discreto",
-    STYLE_CLASSIC = "Classico",
-    STYLE_LARGE = "Grande",
-    STYLE_CUSTOM = "Personalizzato",
     OPTION_size = "Dimensione",
     TIP_size = "Lato dell'icona.",
     OPTION_shape = "Forma",

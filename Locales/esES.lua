@@ -27,12 +27,6 @@ ns.Locales.esES = {
 
     -- Options
     HEADER_LOOK = "Aspecto",
-    OPTION_style = "Estilo",
-    TIP_style = "Cambia todo el aspecto de una vez. No mueve el botón ni cambia cuándo se ve.",
-    STYLE_DISCREET = "Discreto",
-    STYLE_CLASSIC = "Clásico",
-    STYLE_LARGE = "Grande",
-    STYLE_CUSTOM = "Personalizado",
     OPTION_size = "Tamaño",
     TIP_size = "Lado del icono.",
     OPTION_shape = "Forma",

@@ -27,12 +27,6 @@ ns.Locales.frFR = {
 
     -- Options
     HEADER_LOOK = "Apparence",
-    OPTION_style = "Style",
-    TIP_style = "Change toute l'apparence d'un coup. Ne déplace pas le bouton et ne change pas quand il s'affiche.",
-    STYLE_DISCREET = "Discret",
-    STYLE_CLASSIC = "Classique",
-    STYLE_LARGE = "Grand",
-    STYLE_CUSTOM = "Personnalisé",
     OPTION_size = "Taille",
     TIP_size = "Côté de l'icône.",
     OPTION_shape = "Forme",

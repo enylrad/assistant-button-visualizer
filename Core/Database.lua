@@ -217,16 +217,6 @@ local function Remember(before)
     end
 end
 
---- Changes some options of the active profile at once.
-function Database:SetAll(values)
-    local before = ns.DeepCopy(ns.settings)
-    for name, value in pairs(values) do
-        ns.settings[name] = value
-    end
-    Remember(before)
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
-end
-
 --- Changes every option of the active profile. What `values` lacks takes its default.
 function Database:Replace(values)
     local before = ns.DeepCopy(ns.settings)

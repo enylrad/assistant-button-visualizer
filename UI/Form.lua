@@ -10,12 +10,10 @@ local _, ns = ...
 local Controls = ns.Controls
 local Database = ns.Database
 local Options = ns.Options
-local Styles = ns.Styles
 
 local GROUP_MARGIN, LINE_MARGIN = 10, 6
 local TILE_ICON_SIZE = 36
 local COMPACT_ICON_SIZE = 26
-local STYLE_ICON_SIZES = { DISCREET = 26, CLASSIC = 36, LARGE = ns.Skin.SLOT_ROOM } -- they say which one is larger
 
 local Form = {}
 Form.__index = Form
@@ -145,27 +143,6 @@ function Form:Draw(getChanges)
             look:Apply(With(getChanges and getChanges() or {}), self.iconSize)
         end,
     }
-end
-
---- @param onChoose function|nil what else to do when the player chooses one
-function Form:AddStyles(onChoose)
-    self:AddTiles({ choices = Styles.ORDER, textPrefix = "STYLE_" }, function()
-        return Styles.Find(ns.settings)
-    end, function(style)
-        if onChoose then
-            onChoose()
-        end
-        Styles.Apply(style)
-    end, function(style)
-        if self.isCompact then
-            return nil -- so small, all of them would look alike
-        end
-        return {
-            draw = function(look)
-                look:Apply(Styles.LOOKS[style], STYLE_ICON_SIZES[style])
-            end,
-        }
-    end)
 end
 
 function Form:AddShapes()

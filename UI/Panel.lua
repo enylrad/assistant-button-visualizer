@@ -52,8 +52,6 @@ function Panel:Trying(situation)
 end
 
 function Panel:CreateLook(form)
-    form:AddHeading("OPTION_style")
-    form:AddStyles(self:Trying("COMBAT")) -- a style only has the opacity of the combat
     form:AddHeading("OPTION_shape")
     form:AddShapes()
     form:AddHeading("OPTION_border")

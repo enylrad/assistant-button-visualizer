@@ -37,7 +37,6 @@ Locales\ptBR.lua
 Locales\itIT.lua
 Core\Locale.lua
 Core\Options.lua
-Core\Styles.lua
 Core\Visibility.lua
 Core\History.lua
 Core\Database.lua

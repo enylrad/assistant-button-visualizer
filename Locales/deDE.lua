@@ -27,12 +27,6 @@ ns.Locales.deDE = {
 
     -- Options
     HEADER_LOOK = "Aussehen",
-    OPTION_style = "Stil",
-    TIP_style = "Ändert das ganze Aussehen auf einmal. Bewegt den Button nicht und ändert nicht, wann er zu sehen ist.",
-    STYLE_DISCREET = "Dezent",
-    STYLE_CLASSIC = "Klassisch",
-    STYLE_LARGE = "Groß",
-    STYLE_CUSTOM = "Eigener",
     OPTION_size = "Größe",
     TIP_size = "Seitenlänge des Symbols.",
     OPTION_shape = "Form",
