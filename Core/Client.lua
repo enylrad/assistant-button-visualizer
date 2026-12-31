@@ -8,7 +8,7 @@
     an error. What may be secret says so here; the rest is safe to use.
 ------------------------------------------------------------------------------]]
 
-local ADDON_NAME, ns = ...
+local _, ns = ...
 
 local Client = {}
 ns.Client = Client
@@ -19,11 +19,6 @@ local ASSISTANT_SPELL = 1229376
 --- Returns true when the game hides the value from addon code.
 function Client.IsSecret(value)
     return issecretvalue(value)
-end
-
---- Reads a TOC metadata field of this addon.
-function Client.GetAddOnMetadata(field)
-    return C_AddOns.GetAddOnMetadata(ADDON_NAME, field)
 end
 
 --- Returns the language of the game, such as "esES".

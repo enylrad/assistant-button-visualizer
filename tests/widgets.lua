@@ -25,12 +25,14 @@ for _, name in ipairs({
     "SetClampedToScreen",
     "SetColorTexture",
     "SetDuration",
+    "SetFrameLevel",
     "SetFromAlpha",
     "SetMovable",
     "SetOrder",
     "SetSize",
     "SetTexCoord",
     "SetToAlpha",
+    "SetWidth",
     "Stop",
 }) do
     methods[name] = function() end
@@ -41,9 +43,32 @@ local function NewWidget()
 end
 
 methods.CreateTexture = NewWidget
+methods.CreateFontString = NewWidget
 methods.CreateMaskTexture = NewWidget
 methods.CreateAnimationGroup = NewWidget
 methods.CreateAnimation = NewWidget
+
+function methods.GetFrameLevel()
+    return 1
+end
+
+function methods.GetName(self)
+    return self.name
+end
+
+function methods.HookScript(self, script, handler)
+    local before = self.scripts[script]
+    self.scripts[script] = function(...)
+        if before then
+            before(...)
+        end
+        handler(...)
+    end
+end
+
+function methods.SetText(self, text)
+    self.text = text
+end
 
 function methods.Play()
     interface.pulses = interface.pulses + 1
@@ -103,7 +128,11 @@ function methods.Show(self)
 end
 
 function methods.Hide(self)
+    local wasShown = self.isShown
     self.isShown = false
+    if wasShown and self.scripts.OnHide then
+        self.scripts.OnHide(self)
+    end
 end
 
 function methods.IsShown(self)
@@ -117,12 +146,35 @@ function _G.CreateFrame(_, name)
     frame.isShown, frame.alpha = true, 1
     frames[#frames + 1] = setmetatable(frame, metatable)
     if name then
+        frame.name = name
         _G[name] = frame
     end
     return frame
 end
 
 _G.UIParent = NewWidget()
+_G.UISpecialFrames = {}
+_G.tinsert = table.insert
+
+local gameCallbacks = {} -- what the game tells through EventRegistry, such as entering Edit Mode
+
+_G.EventRegistry = {
+    RegisterCallback = function(_, name, run)
+        gameCallbacks[name] = run
+    end,
+}
+
+--- Enters or leaves the Edit Mode of the game.
+function interface.setEditMode(isEditing)
+    gameCallbacks[isEditing and "EditMode.Enter" or "EditMode.Exit"]()
+end
+
+--- Presses Escape, which hides the special frames.
+function interface.pressEscape()
+    for _, name in ipairs(_G.UISpecialFrames) do
+        _G[name]:Hide()
+    end
+end
 
 --- Fades take no time here.
 function _G.UIFrameFade(frame, fade)
@@ -186,6 +238,279 @@ end
 function interface.setCombat(isInCombat)
     game.isInCombat = isInCombat
     game.fire(isInCombat and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
+end
+
+--------------------------------------------------------------------------------
+-- The options of the game
+--
+-- Written after Blizzard_Settings_Shared. As there, a row keeps what it showed
+-- until its setting tells a change, and stays dimmed or not until the setting
+-- it was told to follow does.
+--------------------------------------------------------------------------------
+
+local page, variables, watchers -- the rows of the page of the addon, the name of each setting, and who hears it
+
+local function Listen(variable, run)
+    watchers[variable] = watchers[variable] or {}
+    table.insert(watchers[variable], run)
+end
+
+local function NewSetting(variable, kind, text, default, get, set)
+    assert(default == nil or type(default) == kind, "the default is of another type")
+    local setting = { text = text, default = default, kind = kind, GetValue = get }
+    function setting.NotifyUpdate()
+        for _, run in ipairs(watchers[variable] or {}) do
+            run()
+        end
+    end
+    function setting:SetValue(value)
+        assert(type(value) == kind, "the value is of another type")
+        if self.isLocked then
+            return
+        end
+        if get() ~= value then
+            self.isLocked = true
+            set(value)
+            self.isLocked = false
+        end
+        self.NotifyUpdate()
+    end
+    return setting
+end
+
+local function NewRow(kind, text, tooltip, content)
+    local row = { kind = kind, text = text, tooltip = tooltip, content = content, conditions = {}, data = {} }
+    function row:Evaluate()
+        self.isDimmed = false
+        for _, condition in ipairs(self.conditions) do
+            self.isDimmed = self.isDimmed or not condition()
+        end
+    end
+    function row:AddModifyPredicate(condition)
+        table.insert(self.conditions, condition)
+        self:Evaluate()
+    end
+    function row:AddEvaluateStateCVar(variable)
+        Listen(variable, function()
+            self:Evaluate()
+        end)
+    end
+    return row
+end
+
+local function DescribeValue(row)
+    local value = row.setting:GetValue()
+    if row.kind == "slider" then
+        return row.content.describe(value)
+    elseif row.kind == "checkbox" then
+        return value and "yes" or "no"
+    end
+    local chosen = {}
+    for _, choice in ipairs(row.content()) do
+        if choice.value == value then
+            chosen[#chosen + 1] = choice.label
+        end
+    end
+    assert(#chosen == 1, row.text .. " has to have one thing chosen")
+    return chosen[1]
+end
+
+local function AddControl(kind)
+    return function(_, setting, content, tooltip)
+        if kind == "checkbox" then
+            tooltip = content
+        end
+        local row = NewRow(kind, setting.text, tooltip, content)
+        row.setting = setting
+        local function Show()
+            row.shown = DescribeValue(row)
+        end
+        Listen(variables[setting], Show)
+        Show()
+        page[#page + 1] = row
+        return row
+    end
+end
+
+function _G.CreateSettingsListSectionHeaderInitializer(text)
+    return NewRow("header", text)
+end
+
+function _G.CreateSettingsButtonInitializer(text, button, run, tooltip, hasSearch)
+    assert(type(button) == "string" and type(hasSearch) == "boolean", "the search needs the text of the button")
+    local row = NewRow("button", text, tooltip, run)
+    row.shown = button
+    return row
+end
+
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.Settings = {
+    RegisterVerticalLayoutCategory = function(name)
+        page, variables, watchers = {}, {}, {}
+        local category = {
+            GetID = function()
+                return name
+            end,
+        }
+        return category,
+            {
+                AddInitializer = function(_, row)
+                    page[#page + 1] = row
+                end,
+            }
+    end,
+    RegisterProxySetting = function(_, variable, ...)
+        assert(variable:find("^AssistantButtonVisualizer_"), "the name of a setting is shared with every addon")
+        assert(not _G.tContains(variables, variable), "two settings cannot have the same name")
+        local setting = NewSetting(variable, ...)
+        variables[setting] = variable
+        return setting
+    end,
+    RegisterAddOnCategory = function()
+        for _, row in ipairs(page) do
+            if row.kind == "header" then
+                row.shown = row.customNameUpdateFunc and row.customNameUpdateFunc() or row.text
+            end
+        end
+    end,
+    OpenToCategory = function(name)
+        interface.openPage = name
+    end,
+    CreateCheckbox = AddControl("checkbox"),
+    CreateSlider = AddControl("slider"),
+    CreateDropdown = AddControl("dropdown"),
+    CreateSliderOptions = function()
+        return {
+            SetLabelFormatter = function(options, _, describe)
+                options.describe = describe
+            end,
+        }
+    end,
+    CreateControlTextContainer = function()
+        local choices = {}
+        return {
+            Add = function(_, value, label)
+                choices[#choices + 1] = { value = value, label = label }
+            end,
+            GetData = function()
+                return choices
+            end,
+        }
+    end,
+}
+
+_G.SettingsPanel = {
+    GetSettingsList = function()
+        return {
+            ScrollBox = {
+                FindFrame = function(_, row)
+                    return {
+                        OnEvent = function(_, event)
+                            assert(event == "SETTINGS_HEADER_TEXT_UPDATE")
+                            row.shown = row.customNameUpdateFunc()
+                        end,
+                    }
+                end,
+            },
+        }
+    end,
+}
+
+function _G.HideUIPanel(panel)
+    assert(panel == _G.SettingsPanel and not game.isInCombat, "an addon cannot close that now")
+    interface.openPage = nil
+end
+
+local function FindRow(text)
+    for _, row in ipairs(page) do
+        if row.text == text then
+            return row
+        end
+    end
+    error("there is no row called " .. text)
+end
+
+--- What the page says: a text for each row, with what is chosen in it, and in brackets if it is dimmed.
+function interface.readPage()
+    local texts = {}
+    for i, row in ipairs(page) do
+        local text = row.kind == "header" and row.shown or row.text .. " | " .. row.shown
+        texts[i] = row.isDimmed and "[" .. text .. "]" or text
+    end
+    return texts
+end
+
+--- The same, of one row.
+function interface.readRow(text)
+    for i, row in ipairs(page) do
+        if row.text == text then
+            return interface.readPage()[i]
+        end
+    end
+end
+
+--- What the row says with the mouse over it.
+function interface.readTip(text)
+    return FindRow(text).tooltip()
+end
+
+--- What can be chosen in a list.
+function interface.readChoices(text)
+    local labels = {}
+    for i, choice in ipairs(FindRow(text).content()) do
+        labels[i] = choice.label
+    end
+    return labels
+end
+
+--- Changes a row: with true or false, with a number, or with the text of what is chosen in a list.
+function interface.choose(text, wanted)
+    local row = FindRow(text)
+    assert(not row.isDimmed, text .. " is dimmed")
+    for _, choice in ipairs(row.kind == "dropdown" and row.content() or {}) do
+        if choice.label == wanted then
+            wanted = choice.value
+            break
+        end
+    end
+    row.setting:SetValue(wanted)
+end
+
+--- Clicks the button of a row.
+function interface.click(text)
+    local row = FindRow(text)
+    assert(not row.isDimmed, text .. " is dimmed")
+    row.content()
+end
+
+--- Clicks the button of the game for the defaults. A setting without one is left alone.
+function interface.setDefaults()
+    for _, row in ipairs(page) do
+        if row.setting and row.setting.default ~= nil then
+            row.setting:SetValue(row.setting.default)
+        end
+    end
+end
+
+local windows, shownWindow = {}, nil -- the small ones of the game, which ask something
+
+function _G.StaticPopup_AddDefinition(name, definition)
+    windows[name] = definition
+end
+
+function _G.StaticPopup_Show(name)
+    shownWindow = assert(windows[name], "there is no window called " .. name)
+end
+
+function _G.StaticPopup_Hide(name)
+    if shownWindow == windows[name] then
+        shownWindow = nil
+    end
+end
+
+--- What the small window of the game says, or nil when there is none.
+function interface.readWindow()
+    return shownWindow and shownWindow.text
 end
 
 return interface

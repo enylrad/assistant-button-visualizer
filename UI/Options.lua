@@ -1,296 +1,338 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - The page of the options
-    Registered in the game's AddOns settings. Sections: profile, visibility,
-    appearance, position and language. Built from the factory in UI\Widgets.lua.
+    In Options > AddOns of the game, which draws it with its own controls and
+    gives it its search and its button for the defaults. What each option can be
+    is said in Core/Options.lua.
+
+    A row has a name, and with it its texts: OPTION_<name>, TIP_<name> and, if it
+    is a button, BUTTON_<name>.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Page = ns:NewModule("OptionsPage")
+local Client = ns.Client
 local Database = ns.Database
 local Mover = ns.Mover
 local Options = ns.Options
-local Widgets = ns.Widgets
 local L = ns.L
 
-local CONTENT_WIDTH = 580
-local COLUMN = 300 -- x offset of the second column
-local LINE = 28 -- height of a checkbox row
-local DROPDOWN_WIDTH = 220
+local PREFIX = "AssistantButtonVisualizer_" -- the game wants a name for each setting that no other addon has
+local RELOAD = "ASSISTANTBUTTONVISUALIZER_RELOAD" -- and for each window
+local NO_PROFILE = "" -- what is chosen in the list of profiles to copy: it is an action, and keeps nothing
+local DECIMALS = 2 -- a slider gives 0.6000000238 for 0.6
+
+local settings = {} -- the setting of the game of each row that has one, by its name
 
 --------------------------------------------------------------------------------
--- Helpers
+-- Texts
 --------------------------------------------------------------------------------
 
-local function Notify()
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
-end
-
---- Getter and setter of a profile setting.
-local function ProfileValue(key)
-    return function()
-        return ns.settings[key]
-    end, function(value)
-        ns.settings[key] = value
-        Notify()
-    end
-end
-
---- Lists the choices of an option of Core/Options.lua, for a dropdown.
-local function ChoicesOf(option)
-    return function()
-        local entries = {}
-        for _, choice in ipairs(option.choices) do
-            entries[#entries + 1] = { value = choice, label = L[option.textPrefix .. choice] }
-        end
-        return entries
-    end
-end
-
-local function OtherProfileOptions()
-    local options = {}
-    for _, name in ipairs(Database:GetProfileNames()) do
-        if name ~= Database.activeProfile then
-            options[#options + 1] = { value = name, label = name }
-        end
-    end
-    return options
-end
-
-local function Pixels(value)
+local function DescribePixels(value)
     return tostring(ns.Round(value))
 end
 
-local function Percent(value)
-    return ("%d%%"):format(ns.Round(value * 100))
+local function DescribePercent(value)
+    return L["PERCENT"]:format(ns.Round(value * 100))
 end
 
-local function Seconds(value)
-    return ("%.1f s"):format(value)
+local function DescribeSeconds(value)
+    return L["SECONDS"]:format(value)
+end
+
+local function DescribeProfile(name)
+    return name == Database.DEFAULT_PROFILE and L["PROFILE_SHARED"] or name
 end
 
 --------------------------------------------------------------------------------
--- Panel
+-- Rows that have no effect
 --------------------------------------------------------------------------------
 
-function Page:BuildPanel(panel)
-    local widgets = {}
-    self.widgets = widgets
-
-    local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "ScrollFrameTemplate")
-    scrollFrame:SetPoint("TOPLEFT", 0, -4)
-    scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
-    local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(CONTENT_WIDTH + 32, 900)
-    scrollFrame:SetScrollChild(content)
-
-    local x = 16
-    local y = -12
-
-    local title = Widgets.CreateText(content, "GameFontNormalHuge")
-    title:SetPoint("TOPLEFT", x, y)
-    title:SetText(ns.coloredTitle)
-    local version = Widgets.CreateText(content, "GameFontDisable")
-    version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
-    version:SetText("v" .. ns.Client.GetAddOnMetadata("Version"))
-
-    local subtitle = Widgets.CreateText(content, "GameFontHighlightSmall", "OPTIONS_SUBTITLE")
-    subtitle:SetPoint("TOPLEFT", x, y - 30)
-    subtitle:SetWidth(CONTENT_WIDTH)
-    subtitle:SetWordWrap(true)
-    y = y - 70
-
-    local function Header(key)
-        local header = Widgets.CreateHeader(content, key)
-        header:SetPoint("TOPLEFT", x, y)
-        y = y - 28
+local function GetOtherProfiles()
+    local names = {}
+    for _, name in ipairs(Database:GetProfileNames()) do
+        if name ~= Database.activeProfile then
+            names[#names + 1] = name
+        end
     end
+    return names
+end
 
-    local function Caption(key, offset)
-        local caption = Widgets.CreateText(content, "GameFontNormal", key)
-        caption:SetPoint("TOPLEFT", x + (offset or 0), y)
-        return caption
+local function ExplainOnlyInCombat()
+    return ns.settings.visibility == "COMBAT" and L["NO_EFFECT_ONLY_COMBAT"] or nil
+end
+
+-- When a row does nothing, it is dimmed and says why. `why` gives the reason, or nil if the row has its effect, and it
+-- is asked again when the option called `after` changes.
+local OBSTACLES = {
+    border = {
+        after = "shape",
+        why = function()
+            return ns.settings.shape == "soft" and L["NO_EFFECT_SOFT"] or nil
+        end,
+    },
+    alphaOutOfCombat = { after = "visibility", why = ExplainOnlyInCombat },
+    hideMounted = { after = "visibility", why = ExplainOnlyInCombat },
+    center = {
+        after = "mode",
+        why = function()
+            return Database:IsCentered() and L["NO_EFFECT_CENTERED"] or nil
+        end,
+    },
+    copy = {
+        after = "mode",
+        why = function()
+            return #GetOtherProfiles() == 0 and L["NO_EFFECT_NO_PROFILES"] or nil
+        end,
+    },
+}
+
+--- What the row says with the mouse over it. It is a function because the reason of an obstacle comes and goes.
+local function GetTip(name)
+    local obstacle = OBSTACLES[name]
+    return function()
+        local reason = obstacle and obstacle.why()
+        return reason and L["TIP_" .. name] .. "\n\n" .. reason or L["TIP_" .. name]
     end
+end
 
-    local function Checkbox(name, key, offset)
-        local getValue, setValue = ProfileValue(name)
-        local checkbox = Widgets.CreateCheckbox(content, key, getValue, setValue)
-        checkbox:SetPoint("TOPLEFT", x - 4 + (offset or 0), y)
-        widgets[name] = checkbox
+local function WatchObstacle(initializer, name)
+    local obstacle = OBSTACLES[name]
+    if not obstacle then
+        return
     end
+    initializer:AddModifyPredicate(function()
+        return not obstacle.why()
+    end)
+    -- It says CVar, and it takes the name of any setting. A parent would do the same, and would indent the row.
+    initializer:AddEvaluateStateCVar(PREFIX .. obstacle.after)
+end
 
-    local function Slider(name, key, describe, offset)
+--------------------------------------------------------------------------------
+-- Settings of the game
+--------------------------------------------------------------------------------
+
+--- Makes the setting of the game that reads and changes one of the addon. Without a default, the button of the game for
+--- the defaults leaves it alone.
+local function Register(category, name, kind, default, get, set)
+    local text = L["OPTION_" .. name]
+    settings[name] = Settings.RegisterProxySetting(category, PREFIX .. name, kind, text, default, get, set)
+    return settings[name]
+end
+
+--- Registers an option of the active profile.
+local function RegisterOption(category, name)
+    local default = Options.PROFILE[name].default
+    return Register(category, name, type(default), default, function()
+        return ns.settings[name]
+    end, function(value)
+        if type(value) == "number" then
+            value = ns.Round(value, DECIMALS)
+        end
+        if ns.settings[name] == value then
+            return
+        end
+        ns.settings[name] = value
+        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+        if name == "shape" then
+            settings.border:NotifyUpdate() -- each shape has its own borders
+        end
+    end)
+end
+
+--- Lists the choices of an option of Core/Options.lua, for a dropdown.
+local function ListChoices(option)
+    return function()
+        local list = Settings.CreateControlTextContainer()
+        for _, choice in ipairs(option.choices) do
+            list:Add(choice, L[option.textPrefix .. choice])
+        end
+        return list:GetData()
+    end
+end
+
+--- Lists the borders of the shape. The one that is seen stands for the one that is saved, so that a border that this
+--- shape cannot have comes back with a shape that can.
+local function ListBorders()
+    local list = Settings.CreateControlTextContainer()
+    local seen = Options.GetBorder(ns.settings)
+    for _, border in ipairs(Options.GetBorders(ns.settings.shape)) do
+        list:Add(border == seen and ns.settings.border or border, L[Options.PROFILE.border.textPrefix .. border])
+    end
+    return list:GetData()
+end
+
+local function ListOtherProfiles()
+    local list = Settings.CreateControlTextContainer()
+    list:Add(NO_PROFILE, L["PICK_PROFILE"])
+    for _, name in ipairs(GetOtherProfiles()) do
+        list:Add(name, DescribeProfile(name))
+    end
+    return list:GetData()
+end
+
+--------------------------------------------------------------------------------
+-- What the rows do
+--------------------------------------------------------------------------------
+
+local function Move()
+    if not Client.IsInCombat() then -- in combat the game does not let an addon close its windows
+        HideUIPanel(SettingsPanel)
+    end
+    Mover:Start(false)
+end
+
+local function Center()
+    Database:ResetPosition()
+    ns:Print(L["POSITION_RESET"])
+end
+
+local function Copy(name)
+    if name ~= NO_PROFILE then
+        Database:CopyFrom(name)
+        ns:Print(L["PROFILE_COPIED"], DescribeProfile(name))
+    end
+end
+
+local function Reset()
+    Database:ResetProfile()
+    ns:Print(L["PROFILE_RESET_DONE"])
+end
+
+--- The game keeps the names of the rows as they were given. To change their language the interface has to load again: a
+--- window of the game offers it, and goes away if the player goes back to the language that the page has.
+local function OfferReload()
+    if ns.activeLocale == Page.language then
+        StaticPopup_Hide(RELOAD)
+        return
+    end
+    StaticPopup_AddDefinition(RELOAD, { -- each time, because its texts are in the language that was just chosen
+        text = L["RELOAD_TEXT"],
+        button1 = L["RELOAD_NOW"],
+        button2 = L["RELOAD_LATER"],
+        OnAccept = function()
+            ReloadUI()
+        end,
+        timeout = 0, -- it does not go away by itself
+        whileDead = true,
+        hideOnEscape = true,
+    })
+    StaticPopup_Show(RELOAD)
+end
+
+--------------------------------------------------------------------------------
+-- The page
+--------------------------------------------------------------------------------
+
+function Page:Build()
+    local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
+    self.category = category
+
+    local function AddHeader(text)
+        local header = CreateSettingsListSectionHeaderInitializer(text)
+        layout:AddInitializer(header)
+        return header
+    end
+    local function AddCheckbox(name)
+        WatchObstacle(Settings.CreateCheckbox(category, RegisterOption(category, name), GetTip(name)), name)
+    end
+    local function AddSlider(name, describe)
         local option = Options.PROFILE[name]
-        local getValue, setValue = ProfileValue(name)
-        local slider =
-            Widgets.CreateSlider(content, key, option.min, option.max, option.step, describe, getValue, setValue)
-        slider:SetPoint("TOPLEFT", x + (offset or 0), y)
-        widgets[name] = slider
+        local slider = Settings.CreateSliderOptions(option.min, option.max, option.step)
+        slider:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, describe)
+        WatchObstacle(Settings.CreateSlider(category, RegisterOption(category, name), slider, GetTip(name)), name)
+    end
+    local function AddDropdown(name, setting, list)
+        local dropdown = Settings.CreateDropdown(category, setting, list, GetTip(name))
+        WatchObstacle(dropdown, name)
+        return dropdown
+    end
+    local function AddChoice(name, list)
+        AddDropdown(name, RegisterOption(category, name), list or ListChoices(Options.PROFILE[name]))
+    end
+    local function AddButton(name, run)
+        local text, button = L["OPTION_" .. name], L["BUTTON_" .. name]
+        local initializer = CreateSettingsButtonInitializer(text, button, run, GetTip(name), true)
+        WatchObstacle(initializer, name)
+        layout:AddInitializer(initializer)
     end
 
-    local function Dropdown(name, offset)
-        local choices = ChoicesOf(Options.PROFILE[name])
-        local dropdown = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, choices, ProfileValue(name))
-        dropdown:SetPoint("TOPLEFT", x + (offset or 0), y)
-        widgets[name] = dropdown
-    end
+    AddHeader(L["HEADER_LOOK"])
+    AddSlider("size", DescribePixels)
+    AddChoice("shape")
+    AddChoice("border", ListBorders)
+    AddCheckbox("cropIcon")
+    AddSlider("alphaCombat", DescribePercent)
+    AddSlider("alphaOutOfCombat", DescribePercent)
+    AddSlider("fade", DescribeSeconds)
 
-    ------------------------------------------------------------------ Profile
-    Header("SECTION_PROFILE")
-    Caption("OPT_PROFILE_MODE")
-    Caption("OPT_PROFILE_COPY", COLUMN)
-    y = y - 18
-    local modes = ChoicesOf(Options.CHARACTER.mode)
-    widgets.mode = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, modes, function()
+    AddHeader(L["HEADER_SIGNALS"])
+    AddCheckbox("glow")
+    AddCheckbox("colorByState")
+
+    AddHeader(L["HEADER_VISIBILITY"])
+    AddChoice("visibility")
+    AddCheckbox("hideMounted")
+    AddCheckbox("hideWithoutSuggestion")
+
+    AddHeader(L["HEADER_POSITION"])
+    AddButton("move", Move)
+    AddButton("center", Center)
+
+    self.profileHeader = AddHeader(L["HEADER_PROFILE"])
+    self.profileHeader.customNameUpdateFunc = function()
+        return L["HEADER_PROFILE"]:format(DescribeProfile(Database.activeProfile))
+    end
+    local mode = Register(category, "mode", "string", nil, function()
         return Database:GetMode()
     end, function(value)
         Database:SetMode(value)
     end)
-    widgets.mode:SetPoint("TOPLEFT", x, y)
-    widgets.copy = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, OtherProfileOptions, function()
-        return nil
-    end, function(value)
-        Database:CopyFrom(value)
-        ns:Print(L["PROFILE_COPIED"], value)
-    end)
-    widgets.copy:SetPoint("TOPLEFT", x + COLUMN, y)
-    Widgets.SetPlaceholder(widgets.copy, "OPT_PROFILE_COPY_PICK")
-    y = y - 32
-    widgets.activeProfile = Widgets.CreateText(content, "GameFontHighlightSmall")
-    widgets.activeProfile:SetPoint("TOPLEFT", x, y - 4)
-    widgets.resetProfile = Widgets.CreateButton(content, 180, "OPT_PROFILE_RESET", function()
-        Database:ResetProfile()
-        ns:Print(L["PROFILE_RESET_DONE"])
-    end)
-    widgets.resetProfile:SetPoint("TOPLEFT", x + COLUMN, y)
-    y = y - 40
+    AddDropdown("mode", mode, ListChoices(Options.CHARACTER.mode))
+    local copy = Register(category, "copy", "string", nil, function()
+        return NO_PROFILE
+    end, Copy)
+    AddDropdown("copy", copy, ListOtherProfiles).data.forceSteppersHidden = true -- an arrow would copy the next one
+    AddButton("reset", Reset)
 
-    ------------------------------------------------------------------ Visibility
-    Header("SECTION_VISIBILITY")
-    Caption("OPT_VISIBILITY")
-    y = y - 18
-    Dropdown("visibility")
-    Checkbox("hideMounted", "OPT_HIDE_MOUNTED", COLUMN)
-    y = y - LINE
-    Checkbox("hideWithoutSuggestion", "OPT_HIDE_EMPTY", COLUMN)
-    y = y - LINE - 12
-
-    ------------------------------------------------------------------ Appearance
-    Header("SECTION_APPEARANCE")
-    Slider("size", "OPT_SIZE", Pixels)
-    Slider("fade", "OPT_FADE", Seconds, COLUMN)
-    y = y - 52
-    Slider("alphaCombat", "OPT_ALPHA_COMBAT", Percent)
-    Slider("alphaOutOfCombat", "OPT_ALPHA_OOC", Percent, COLUMN)
-    y = y - 56
-    Caption("OPT_SHAPE")
-    Caption("OPT_BORDER", COLUMN)
-    y = y - 18
-    Dropdown("shape")
-    Dropdown("border", COLUMN)
-    y = y - 30
-    local shapeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_SHAPE_HELP")
-    shapeHelp:SetPoint("TOPLEFT", x, y)
-    shapeHelp:SetWidth(CONTENT_WIDTH)
-    shapeHelp:SetWordWrap(true)
-    y = y - 22
-    Checkbox("cropIcon", "OPT_CROP")
-    Checkbox("glow", "OPT_GLOW", COLUMN)
-    y = y - LINE
-    Checkbox("colorByState", "OPT_COLOR_BY_STATE")
-    y = y - LINE - 12
-
-    ------------------------------------------------------------------ Position
-    Header("SECTION_POSITION")
-    widgets.move = Widgets.CreateButton(content, 180, nil, function()
-        Mover:Toggle()
-    end)
-    widgets.move:SetPoint("TOPLEFT", x, y)
-    widgets.center = Widgets.CreateButton(content, 180, "OPT_RESET_POSITION", function()
-        Database:ResetPosition()
-        ns:Print(L["POSITION_RESET"])
-    end)
-    widgets.center:SetPoint("LEFT", widgets.move, "RIGHT", 10, 0)
-    y = y - 28
-    local editModeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_EDIT_MODE_HELP")
-    editModeHelp:SetPoint("TOPLEFT", x, y)
-    editModeHelp:SetWidth(CONTENT_WIDTH)
-    editModeHelp:SetWordWrap(true)
-    y = y - 36
-
-    ------------------------------------------------------------------ Language
-    Header("SECTION_LANGUAGE")
-    Caption("OPT_LANGUAGE")
-    y = y - 18
-    local languages = ChoicesOf(Options.GLOBAL.locale)
-    widgets.language = Widgets.CreateDropdown(content, DROPDOWN_WIDTH, languages, function()
+    AddHeader(L["HEADER_LANGUAGE"])
+    local language = Register(category, "locale", "string", nil, function()
         return ns.global.locale
     end, function(value)
         ns.global.locale = value
         ns:SetLocale(value)
     end)
-    widgets.language:SetPoint("TOPLEFT", x, y)
-    y = y - 40
+    AddDropdown("locale", language, ListChoices(Options.GLOBAL.locale))
 
-    content:SetHeight(-y + 16)
+    Settings.RegisterAddOnCategory(category)
 end
 
+--- Shows what changed from outside of the page, or in all of it at once.
 function Page:Refresh()
-    local widgets = self.widgets
-    if not widgets then
-        return
+    for _, setting in pairs(settings) do
+        setting:NotifyUpdate()
     end
-    Widgets.RefreshTexts()
-    for _, name in ipairs({
-        "mode",
-        "copy",
-        "visibility",
-        "hideMounted",
-        "hideWithoutSuggestion",
-        "size",
-        "fade",
-        "alphaCombat",
-        "alphaOutOfCombat",
-        "shape",
-        "border",
-        "cropIcon",
-        "glow",
-        "colorByState",
-        "language",
-    }) do
-        widgets[name]:Refresh()
+    -- The game only reads the name of a header again with an event of its own.
+    local header = SettingsPanel:GetSettingsList().ScrollBox:FindFrame(self.profileHeader)
+    if header then
+        header:OnEvent("SETTINGS_HEADER_TEXT_UPDATE")
     end
-    widgets.activeProfile:SetText(L["PROFILE_ACTIVE"]:format(Database.activeProfile or "?"))
-    widgets.move:SetText(Mover.active and L["OPT_MOVE_DONE"] or L["OPT_MOVE"])
 end
 
-function Page:OnInitialize()
-    local panel = CreateFrame("Frame")
-    panel:Hide()
-    panel:SetScript("OnShow", function()
-        if not self.widgets then
-            self:BuildPanel(panel)
-        end
+function Page:OnLogin()
+    self.language = ns.activeLocale
+    self:Build()
+
+    local function Refresh()
         self:Refresh()
-    end)
-    self.category = Widgets.RegisterPanel(panel, ns.title)
-
-    local function RefreshIfShown()
-        if panel:IsShown() then
-            self:Refresh()
-        end
     end
-    for _, message in ipairs({
-        ns.MESSAGES.SETTINGS_CHANGED,
-        ns.MESSAGES.LOCALE_CHANGED,
-        ns.MESSAGES.PROFILE_CHANGED,
-        ns.MESSAGES.MOVER_CHANGED,
-    }) do
-        ns:RegisterMessage(message, RefreshIfShown)
-    end
+    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.POSITION_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.MOVER_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, OfferReload)
 end
 
---- Opens the game settings on this addon's page.
+--- Opens the options of the game on this page.
 function Page:Open()
-    Widgets.OpenPanel(self.category)
+    Settings.OpenToCategory(self.category:GetID())
 end

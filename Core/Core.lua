@@ -10,7 +10,6 @@ local ADDON_NAME, ns = ...
 
 ns.name = ADDON_NAME
 ns.title = "Assistant Button Visualizer"
-ns.coloredTitle = "|cff3fd47bAssistant Button|r Visualizer"
 
 -- Expose the namespace globally for debugging (/dump AssistantButtonVisualizer)
 -- and for the addon compartment callback, which must be reachable by name.

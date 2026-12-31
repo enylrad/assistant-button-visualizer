@@ -69,6 +69,19 @@ test("what is of another kind takes the default", function()
     equal(Corrected("shape", "star"), "square")
 end)
 
+test("each option that is on the page has its name and its help in every language", function()
+    local ns = suite.load()
+    local isPlace = { point = true, relativePoint = true, x = true, y = true }
+    EachOption(ns, function(_, path)
+        local name = path:match("%.(.+)")
+        for language, texts in pairs(ns.Locales) do
+            for _, prefix in ipairs(isPlace[name] and {} or { "OPTION_", "TIP_" }) do
+                equal(type(texts[prefix .. name]), "string", prefix .. name .. " in " .. language)
+            end
+        end
+    end)
+end)
+
 test("a border that the shape cannot have is the closest one", function()
     local GetBorder = suite.load().Options.GetBorder
     equal(GetBorder({ shape = "square", border = "blizzard" }), "blizzard")

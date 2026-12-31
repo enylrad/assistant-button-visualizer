@@ -19,11 +19,13 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "C_AddOns", "C_AssistedCombat", "C_SpecializationInfo", "C_Spell", "C_Timer", "ClearCursor", "CreateFrame",
-    "DEFAULT_CHAT_FRAME", "EventRegistry", "GetActionInfo", "GetCVar", "GetLocale", "GetRealmName",
-    "InCombatLockdown", "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction", "Settings",
-    "UIFrameFade", "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat", "UnitCanAttack",
-    "UnitExists", "UnitIsDeadOrGhost", "UnitName", "issecretvalue", "strtrim", "tContains", "tinsert", "wipe",
+    "C_AssistedCombat", "C_SpecializationInfo", "C_Spell", "C_Timer", "ClearCursor", "CreateFrame",
+    "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME",
+    "EventRegistry", "GetActionInfo", "GetCVar", "GetLocale", "GetRealmName", "HideUIPanel", "InCombatLockdown",
+    "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction", "ReloadUI", "Settings",
+    "SettingsPanel", "StaticPopup_AddDefinition", "StaticPopup_Hide", "StaticPopup_Show", "UIFrameFade",
+    "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat", "UnitCanAttack", "UnitExists",
+    "UnitIsDeadOrGhost", "UnitName", "issecretvalue", "strtrim", "tContains", "tinsert", "wipe",
 }
 
 -- Translated texts are one string per line, however long.
