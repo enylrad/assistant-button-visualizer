@@ -1,47 +1,42 @@
 # Assistant Button Visualizer
 
-Shows the spell Blizzard's **Assistant Button** (Single-Button Assistant) suggests anywhere
-on your screen, as a free icon you can place where your eyes already are.
+An addon for **World of Warcraft Retail** (Midnight) that shows, anywhere on the screen, the spell that the Assistant
+Button of the game (Single-Button Assistant) suggests.
 
-Supports **World of Warcraft retail** (Midnight).
+The game shows its suggestion on the action bar, far from where the player looks. The addon asks the assisted combat
+system of the game which spell comes next, and shows its icon next to the character, under the target or wherever the
+player puts it.
 
-## How it works
+## Install
 
-The addon asks the game's assisted combat system which spell it suggests next and shows
-its icon. Nothing is placed on your action bars.
+With the CurseForge app, or by hand: download the zip of the newest file from
+[CurseForge](https://www.curseforge.com/wow/addons/assistant-button-visualizer) and unpack it in
+`_retail_\Interface\AddOns`. The icon starts in the center of the screen.
 
-> [!NOTE]
-> Versions 1.x kept the Assistant Button spell in an action slot (88 by default). 2.0
-> removes it from that slot once, on the first login, if it is still there.
+## What it does and does not do
 
-## Features
+- It only shows. It never casts, and places nothing on the action bars.
+- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options, and can be locked so that the
+  clicks go through it.
+- It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
+  while mounted if the player wants.
+- It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
+  flashes when the suggestion changes.
+- Its look can be chosen: four shapes, the size, the border, and the opacity in and out of combat.
+- The settings are shared by every character, or are of each character or of each specialization, and a profile can be
+  copied from another one.
+- It speaks English and Spanish: the one of the game, or the other one chosen in its options.
+- Versions 1.x kept the spell of the Assistant Button in an action slot (88 by default). It is taken out of that slot
+  once, on the first login, and the settings stay.
 
-- **Movable button**: from the game's Edit Mode, with `/abv move` or the *Move*
-  button in the options. Lock it to let clicks go through.
-- **Profiles**: one shared by every character, one per character or one per
-  specialization, with copy and reset.
-- **Visibility**: always, in combat, with a hostile target or in instances; optionally
-  hidden while mounted and when there is no suggestion.
-- **Look**: icon shape (square, rounded, circle or a soft circle that fades out), icon
-  size, opacity in and out of combat, fade time, thin or action button border, cropped
-  icon edges and a flash when the suggestion changes.
-- **Range and usability tint**: red out of range, blue without enough power and grey
-  when it cannot be used, like the default action buttons.
-- **Addon language**: game language, English or Spanish.
+The options are in Options > AddOns, in the addons menu of the minimap, or with a command:
 
-## Options
-
-`/abv` (or Game Menu → Options → AddOns → Assistant Button Visualizer, or the minimap
-addons menu).
-
-## Commands
-
-| Command | Description |
+| Command | What it does |
 | --- | --- |
-| `/abv` | Open the options. |
-| `/abv move` | Move the button; right click it or press Escape to finish. |
-| `/abv reset` | Move the button back to the center of the screen. |
-| `/abv help` | List the commands. |
+| `/abv` | Opens the options |
+| `/abv move` | Moves the icon; right-click it or press Escape to finish |
+| `/abv reset` | Brings it back to the center of the screen |
+| `/abv help` | Lists the commands |
 
 ## Development
 
@@ -53,10 +48,19 @@ Once after cloning, install the tools and turn on the git hooks (needs Node.js, 
 ./tools/setup.ps1
 ```
 
-`npm run check` runs every check: the linter (luacheck), the formatter (StyLua), the TOC, the texts, the tests of the
-tools and the ones of the addon. The CI runs the same ones on every pull request, and keeps the packaged addon.
+Then every check runs with one command, and `npm run format` formats the code:
 
-To load the working copy in the game, link it into the AddOns folder of Retail, and `/reload` after each change:
+```powershell
+npm run check
+```
+
+It runs the linter (luacheck), the formatter (StyLua), the checks of the texts and the TOC, the tests of the tools, and
+the tests of the addon, in Lua 5.1 and against a made-up game (`npm run test:core`). The hooks in `.githooks` run the
+formatter and the linter on each commit, and every check on each push. The CI runs them again on every pull request, and
+keeps the packaged addon.
+
+To load the working copy in the game, link it into the AddOns folder of Retail, and `/reload` after each change. A new
+file needs the game started again, and `/console scriptErrors 1` shows the errors:
 
 ```powershell
 ./tools/link-wow.ps1                                   # the default WoW folder
@@ -64,47 +68,24 @@ To load the working copy in the game, link it into the AddOns folder of Retail, 
 ./tools/link-wow.ps1 -Remove                           # remove the link
 ```
 
-How a change is made is in [docs/WORKFLOW.md](docs/WORKFLOW.md), what the game answers in
-[docs/KNOWLEDGE.md](docs/KNOWLEDGE.md), and what is still to be done in [docs/ROADMAP.md](docs/ROADMAP.md).
+### Structure
+
+`AssistantButtonVisualizer.toc` lists every file in the order the game loads it.
+
+```
+Core/     namespace, modules, events of the game, localization, what differs between clients, saved variables with the
+          profiles, and the suggestion of the game
+Locales/  enUS (base) and esES (also used for esMX)
+Media/    the masks that give the icon its shape, made by tools/make-masks.ps1
+UI/       the button, how it is moved, and the page of the options
+tests/    the tests of the addon, and the made-up game they run against
+tools/    linking into the game, setup, the masks, and the checks of npm run check
+tooling/  the guards behind the git hooks
+docs/     how a change is made (WORKFLOW.md), what the game answered and how good the proof is (KNOWLEDGE.md), what is
+          still to be done (ROADMAP.md), and the description of the addon on CurseForge (CURSEFORGE.md)
+```
 
 ## License
 
-GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on.
-
----
-
-## Español
-
-Muestra en cualquier parte de la pantalla el hechizo que sugiere el **Botón Asistente**
-de Blizzard, como un icono que puedes colocar donde ya miras.
-
-Compatible con **World of Warcraft retail** (Midnight).
-
-El addon pregunta al sistema de combate asistido del juego qué hechizo sugiere y muestra
-su icono, sin colocar nada en tus barras. Las versiones 1.x guardaban el hechizo en una
-casilla de acción (la 88 por defecto); la 2.0 lo quita de esa casilla una vez, al
-conectar, si sigue ahí.
-
-### Características
-
-- **Botón movible**: desde el Modo Edición del juego, con `/abv move` o con el
-  botón *Mover* de las opciones. Bloquéalo para que los clics lo atraviesen.
-- **Perfiles**: uno compartido, uno por personaje o uno por especialización, con copiar
-  y restablecer.
-- **Visibilidad**: siempre, en combate, con un objetivo hostil o en instancias; opcional
-  ocultarlo en montura y cuando no hay sugerencia.
-- **Aspecto**: forma del icono (cuadrado, redondeado, círculo o círculo difuminado),
-  tamaño, opacidad dentro y fuera de combate, tiempo de fundido, borde fino o de botón de
-  acción, icono recortado y destello al cambiar la sugerencia.
-- **Color según alcance y uso**: rojo fuera de alcance, azul sin recurso suficiente y gris
-  cuando no se puede usar.
-- **Idioma del addon**: el del juego, inglés o español.
-
-### Comandos
-
-| Comando | Descripción |
-| --- | --- |
-| `/abv` | Abre las opciones. |
-| `/abv move` | Mueve el botón; clic derecho o Escape para terminar. |
-| `/abv reset` | Devuelve el botón al centro de la pantalla. |
-| `/abv help` | Muestra los comandos. |
+GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for
+the GNU GPL v3 they build on.

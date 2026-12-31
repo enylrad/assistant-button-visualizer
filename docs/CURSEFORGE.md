@@ -1,0 +1,145 @@
+# 🎯 Assistant Button Visualizer
+
+### The next spell, right where you are looking.
+
+The game already knows which spell to suggest: it is the one of its **Assistant Button** (Single-Button Assistant). But it shows it on your action bar, at the bottom of the screen. This addon shows that same suggestion as an icon **anywhere you want**: next to your character, under your target or in the middle of the screen.
+
+🎮 **Only for Retail (Midnight)** · 🌍 **English and Spanish** · _En español, más abajo_ ⬇️
+
+***
+
+## 🚀 Get started
+
+1.  Install it. The icon starts in the center of the screen.
+2.  Type `/abv move`, or open the **Edit Mode** of the game, and drag it where you like.
+3.  Fight. The icon changes with the suggestion of the game.
+
+🤝 **Nothing is placed on your action bars**, and you do not need to have the Assistant Button on them.
+
+***
+
+## ✨ What you get
+
+### 👀 Only when you want it
+
+*   Always, **in combat**, **with a hostile target** or **in instances**.
+*   Hidden when there is no suggestion, and also while mounted if you like.
+*   One opacity in combat and another one out of it, with a soft fade.
+
+### 🎨 With your look
+
+*   **Four shapes**: square, rounded, circle, or a soft circle that fades out at the edge.
+*   Any size from 16 to 128, with a thin border, the one of the action buttons, or none.
+*   A **flash** when the suggestion changes.
+
+### 🚦 It tells you if you can use it
+
+*   🔴 **Red**: the target is out of range.
+*   🔵 **Blue**: you do not have enough power.
+*   ⚪ **Gray**: it cannot be used now.
+
+### 👥 A profile for each one
+
+*   The same for all your characters, one for each character, or **one for each specialization**, which changes with you.
+*   Copy a profile from another one, or start again.
+
+***
+
+## ⚙️ Options
+
+Type `/abv`, or look in **Options > AddOns**, or in the addons menu of the minimap. When the icon is where you want it, **lock it** and the clicks go through.
+
+## ⌨️ Commands
+
+| Command | What it does |
+| --- | --- |
+| <code>/abv</code> | ⚙️ Open the options |
+| <code>/abv move</code> | ✋ Move the icon. Right-click it or press Escape to finish |
+| <code>/abv reset</code> | 🎯 Bring it back to the center |
+| <code>/abv help</code> | 📜 List the commands |
+
+## ⚠️ Good to know
+
+*   **It only shows.** It never casts for you: you press the key.
+*   The suggestion is the one of the game, not ours. If your specialization has none, there is nothing to show.
+*   **Coming from 1.x?** It kept the spell of the Assistant Button in a slot of your action bars (the 88, unless you changed it). The addon takes it out once, the first time you log in, and touches nothing else. Your settings stay.
+
+## 🐞 Found a bug? Have an idea?
+
+Tell us in the comments, or [on GitHub](https://github.com/enylrad/assistant-button-visualizer/issues). The text of the error helps a lot (turn errors on with `/console scriptErrors 1`). Please hide the names of other players in your screenshots.
+
+💚 Assistant Button Visualizer is free.
+
+***
+
+# 🎯 Assistant Button Visualizer en español
+
+### El siguiente hechizo, justo donde estás mirando.
+
+El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero lo enseña en tu barra de acción, abajo del todo. Este addon enseña esa misma sugerencia como un icono **donde tú quieras**: junto a tu personaje, debajo de tu objetivo o en el centro de la pantalla.
+
+🎮 **Solo para Retail (Midnight)** · 🌍 **Inglés y español**
+
+***
+
+## 🚀 Para empezar
+
+1.  Instálalo. El icono empieza en el centro de la pantalla.
+2.  Escribe `/abv move`, o abre el **Modo Edición** del juego, y arrástralo a donde te guste.
+3.  Pelea. El icono cambia con la sugerencia del juego.
+
+🤝 **No pone nada en tus barras de acción**, y no hace falta que tengas en ellas el Botón Asistente.
+
+***
+
+## ✨ Qué trae
+
+### 👀 Solo cuando quieres
+
+*   Siempre, **en combate**, **con un objetivo hostil** o **en instancias**.
+*   Se oculta si no hay sugerencia, y también en montura si quieres.
+*   Una opacidad en combate y otra fuera, con un fundido suave.
+
+### 🎨 A tu gusto
+
+*   **Cuatro formas**: cuadrado, redondeado, círculo, o un círculo difuminado en el borde.
+*   Cualquier tamaño de 16 a 128, con borde fino, el de los botones de acción o ninguno.
+*   Un **destello** cuando cambia la sugerencia.
+
+### 🚦 Te dice si puedes usarlo
+
+*   🔴 **Rojo**: el objetivo está fuera de alcance.
+*   🔵 **Azul**: no tienes suficiente recurso.
+*   ⚪ **Gris**: ahora no se puede usar.
+
+### 👥 Un perfil para cada uno
+
+*   El mismo para todos tus personajes, uno por personaje, o **uno por especialización**, que cambia contigo.
+*   Copia un perfil de otro, o empieza de cero.
+
+***
+
+## ⚙️ Opciones
+
+Escribe `/abv`, o búscalo en **Opciones > AddOns** o en el menú de addons del minimapa. Cuando el icono esté en su sitio, **bloquéalo** y los clics lo atraviesan.
+
+## ⌨️ Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| <code>/abv</code> | ⚙️ Abre las opciones |
+| <code>/abv move</code> | ✋ Mueve el icono. Clic derecho en él o Escape para terminar |
+| <code>/abv reset</code> | 🎯 Lo devuelve al centro |
+| <code>/abv help</code> | 📜 Enseña los comandos |
+
+## ⚠️ Conviene saber
+
+*   **Solo enseña.** Nunca lanza nada por ti: la tecla la pulsas tú.
+*   La sugerencia es la del juego, no nuestra. Si tu especialización no tiene, no hay nada que enseñar.
+*   **¿Vienes de la 1.x?** Guardaba el hechizo del Botón Asistente en una casilla de tus barras (la 88, si no la cambiaste). El addon lo quita una vez, la primera vez que entras, y no toca nada más. Tu configuración se queda.
+
+## 🐞 ¿Has visto un fallo? ¿Tienes una idea?
+
+Cuéntanoslo en los comentarios o [en GitHub](https://github.com/enylrad/assistant-button-visualizer/issues). El texto del error ayuda mucho (actívalos con `/console scriptErrors 1`). Tapa los nombres de otros jugadores en tus capturas, por favor.
+
+💚 Assistant Button Visualizer es gratis.
