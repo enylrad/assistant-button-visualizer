@@ -47,7 +47,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ## ⚙️ Options
 
-Type `/abv`, or look in **Options > AddOns**, or in the addons menu of the minimap. When the icon is where you want it, **lock it** and the clicks go through.
+Type `/abv`, or look in **Options > AddOns**, or in the addons menu of the minimap. While you play, **the clicks go through the icon**, so it is never in your way.
 
 ## ⌨️ Commands
 
@@ -121,7 +121,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ## ⚙️ Opciones
 
-Escribe `/abv`, o búscalo en **Opciones > AddOns** o en el menú de addons del minimapa. Cuando el icono esté en su sitio, **bloquéalo** y los clics lo atraviesan.
+Escribe `/abv`, o búscalo en **Opciones > AddOns** o en el menú de addons del minimapa. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
 
 ## ⌨️ Comandos
 

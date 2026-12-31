@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Mover
-    Lets the player place the button, even when it is locked or hidden.
+    Lets the player place the button, even when it is hidden. It is the only
+    moment when the mouse reaches it.
 
     - Entering the game's Edit Mode turns the mover on and leaving it turns it
       off, like the default frames.

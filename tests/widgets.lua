@@ -31,9 +31,7 @@ for _, name in ipairs({
     "SetSize",
     "SetTexCoord",
     "SetToAlpha",
-    "StartMoving",
     "Stop",
-    "StopMovingOrSizing",
 }) do
     methods[name] = function() end
 end
@@ -73,6 +71,14 @@ end
 
 function methods.EnableMouse(self, isEnabled)
     self.hasMouse = isEnabled
+end
+
+function methods.StartMoving(self)
+    self.isPicked = true
+end
+
+function methods.StopMovingOrSizing(self)
+    self.isPicked = false
 end
 
 function methods.SetPoint(self, ...)
@@ -137,12 +143,29 @@ function interface.wait(seconds)
     end
 end
 
---- Leaves the button in another place, as a player who drags it.
-function interface.drag(...)
+--- Takes the button to another place with the mouse, without leaving it there yet.
+function interface.pick(...)
     local button = _G.AssistantButtonVisualizerFrame
+    assert(button.hasMouse, "the game does not let a frame without the mouse be dragged")
     button.scripts.OnDragStart(button)
     button.place = { ... }
+end
+
+--- Leaves the button in another place, as a player who drags it.
+function interface.drag(...)
+    interface.pick(...)
+    local button = _G.AssistantButtonVisualizerFrame
     button.scripts.OnDragStop(button)
+end
+
+--- Whether the button goes with the mouse.
+function interface.isPicked()
+    return _G.AssistantButtonVisualizerFrame.isPicked == true
+end
+
+--- Whether the button hears the mouse. If not, clicks go through it.
+function interface.hasMouse()
+    return _G.AssistantButtonVisualizerFrame.hasMouse
 end
 
 --- What the player sees of the button, or nil if it is hidden.

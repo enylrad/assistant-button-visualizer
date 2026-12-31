@@ -97,19 +97,28 @@ fadeOut:SetToAlpha(0)
 fadeOut:SetDuration(0.35)
 fadeOut:SetOrder(2)
 
+-- The mouse only reaches the frame while it is being moved: see Button:SetMoving.
+local isDragged = false
+
 frame:SetScript("OnDragStart", function(self)
-    if Button.moving or not ns.settings.locked then
-        self:StartMoving()
-    end
+    isDragged = true
+    self:StartMoving()
 end)
 
-frame:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-    local point, _, relativePoint, x, y = self:GetPoint()
+--- Leaves the button where it is, and saves the place.
+local function Drop()
+    if not isDragged then
+        return
+    end
+    isDragged = false
+    frame:StopMovingOrSizing()
+    local point, _, relativePoint, x, y = frame:GetPoint()
     local settings = ns.settings
     settings.point, settings.relativePoint = point, relativePoint
     settings.x, settings.y = ns.Round(x, 1), ns.Round(y, 1)
-end)
+end
+
+frame:SetScript("OnDragStop", Drop)
 
 --------------------------------------------------------------------------------
 -- Suggestion
@@ -353,13 +362,17 @@ end
 function Button:ApplySettings()
     self.interval = Assist:GetInterval()
     self:ApplyStyle()
-    frame:EnableMouse(self.moving or not ns.settings.locked)
     self:Update()
 end
 
---- Lets the button be dragged and keeps it visible (used by the mover).
+--- Lets the button be dragged and keeps it visible (used by the mover). The rest of the time clicks go through it: it
+--- is a guide to look at, and must never be in the way of what is behind.
 function Button:SetMoving(moving)
     self.moving = moving and true or false
+    if not self.moving then
+        Drop() -- Escape can end it in the middle of a drag, and without the mouse the frame would not hear its end
+    end
+    frame:EnableMouse(self.moving)
     self:ApplySettings()
 end
 
@@ -368,6 +381,7 @@ end
 --------------------------------------------------------------------------------
 
 function Button:OnLogin()
+    frame:EnableMouse(false)
     inCombat = Client.IsInCombat()
     self:ApplyPosition()
     self:ApplySettings()

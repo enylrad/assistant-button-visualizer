@@ -81,10 +81,20 @@ local function MigrateFromV1(db)
     Database.legacySlot = tonumber(old.slot) or LEGACY_DEFAULT_SLOT
 end
 
+--- Up to 2.0 the button could be locked, so that clicks went through it. Now they always do.
+local function ForgetLock(db)
+    for _, profile in pairs(type(db.profiles) == "table" and db.profiles or {}) do
+        if type(profile) == "table" then
+            profile.locked = nil
+        end
+    end
+end
+
 -- Changes of the shape of the saved data, in order, as { version = <schema it leaves>, run = function(db) }. Each one
 -- runs once, before anything reads the data. One that was published is never edited: another change is another entry.
 Database.MIGRATIONS = {
     { version = 2, run = MigrateFromV1 },
+    { version = 3, run = ForgetLock },
 }
 
 --- Brings the saved data to the newest shape. What a later version saved keeps its number, so that its changes are not
