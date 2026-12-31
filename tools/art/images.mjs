@@ -11,25 +11,10 @@ export const MEDIA_FOLDER = fileURLToPath(new URL('../../Media/', import.meta.ur
 /** Reads a picture that is beside this file. */
 const read = (name) => readTga(readFileSync(new URL(`${name}.tga`, import.meta.url)));
 
-/** The pictures of the window of the options. */
-const GLYPHS = [
-    'Look',
-    'Signals',
-    'Eye',
-    'Swords',
-    'Reticle',
-    'Portal',
-    'Horseshoe',
-    'People',
-    'Person',
-    'Specialist',
-];
-
 /** Each image of Media/, as { width, height, pixels }, by its name. */
 export const IMAGES = {
     Icon: read('Icon'),
     Floor: read('Floor'),
-    ...Object.fromEntries(GLYPHS.map((name) => [name, read(name)])),
     ...Object.fromEntries(Object.entries(SHAPES).map(([name, getOpacity]) => [name, draw(getOpacity)])),
 };
 

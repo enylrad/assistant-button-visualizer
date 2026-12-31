@@ -179,15 +179,15 @@ function Controls.CreateChips(parent, width, choices)
 end
 
 --- Creates a picture of the button, or of something else. Its center is where the caller puts it.
---- @param picture table { file } an image, or { draw, setSpell }: draw(look) draws the button, and setSpell(look,
----   texture) gives it an icon, if it is not as usual
+--- @param picture table { icon } the file of an icon, or { draw, setSpell }: draw(look) draws the button, and
+---   setSpell(look, texture) gives it an icon, if it is not as usual
 function Controls.CreatePicture(parent, picture)
     local frame = CreateFrame("Frame", nil, parent)
-    if picture.file then
+    if picture.icon then
         frame:SetSize(PICTURE_SIZE, PICTURE_SIZE)
         local image = frame:CreateTexture(nil, "ARTWORK")
         image:SetAllPoints()
-        image:SetTexture(picture.file)
+        image:SetTexture(picture.icon)
         return frame
     end
     local look = ns.Look.Create(frame)
