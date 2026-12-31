@@ -31,6 +31,46 @@ local PLAIN = { edge = { 0.44, 0.4, 0.35 }, fill = { 0.13, 0.11, 0.1 }, font = "
 local CHOSEN = { edge = { 1, 0.82, 0 }, fill = { 0.29, 0.23, 0.06 }, font = "GameFontNormalSmall" }
 local LIT = { 1, 1, 1, 0.08 } -- over the one that the mouse is on
 
+Controls.TITLE_HEIGHT = 22 -- of a window
+local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
+local BACKGROUND = "Interface\\FrameGeneral\\UI-Background-Rock" -- a tile, the one of the windows of the game
+local BACKGROUND_LEFT, BACKGROUND_RIGHT, BACKGROUND_BOTTOM = 6, 2, 2 -- what the frame of the game leaves
+
+--- Creates a hidden window as the ones of the game, which can be dragged from anywhere that does nothing else.
+--- @param close function what its cross does
+--- @param name string|nil a global one, which the game asks for to close it with Escape
+function Controls.CreateWindow(width, height, close, name)
+    local frame = CreateFrame("Frame", name, UIParent, "DefaultPanelBaseTemplate")
+    frame:Hide()
+    frame:SetSize(width, height)
+    frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true) -- a click brings it over the options of the game
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function()
+        frame:StartMoving()
+    end)
+    frame:SetScript("OnDragStop", function()
+        frame:StopMovingOrSizing()
+    end)
+    frame.TitleContainer.TitleText:SetText(ns.title)
+
+    local background = frame:CreateTexture(nil, "BACKGROUND")
+    background:SetTexture(BACKGROUND, "REPEAT", "REPEAT")
+    background:SetHorizTile(true)
+    background:SetVertTile(true)
+    background:SetPoint("TOPLEFT", BACKGROUND_LEFT, -Controls.TITLE_HEIGHT)
+    background:SetPoint("BOTTOMRIGHT", -BACKGROUND_RIGHT, BACKGROUND_BOTTOM)
+
+    local cross = CreateFrame("Button", nil, frame, "UIPanelCloseButtonNoScripts")
+    cross:SetSize(CLOSE_BUTTON_SIZE, CLOSE_BUTTON_SIZE)
+    cross:SetPoint("TOPRIGHT", 0, CLOSE_BUTTON_RISE)
+    cross:SetScript("OnClick", close)
+    return frame
+end
+
 function Controls.CreateText(parent, font)
     return parent:CreateFontString(nil, "ARTWORK", font)
 end

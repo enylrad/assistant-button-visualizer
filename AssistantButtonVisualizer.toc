@@ -41,6 +41,7 @@ UI\Mover.lua
 UI\Dialogs.lua
 UI\Options.lua
 UI\Controls.lua
+UI\Form.lua
 UI\Preview.lua
 UI\ProfileList.lua
 UI\Window.lua
