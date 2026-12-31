@@ -16,8 +16,8 @@ local Widgets = ns.Widgets
 local L = ns.L
 
 local CONTENT_WIDTH = 580
-local COLUMN = 300          -- x offset of the second column
-local LINE = 28             -- height of a checkbox row
+local COLUMN = 300 -- x offset of the second column
+local LINE = 28 -- height of a checkbox row
 
 --------------------------------------------------------------------------------
 -- Helpers
@@ -29,8 +29,12 @@ end
 
 --- Getter and setter of a profile setting.
 local function ProfileValue(key)
-    return function() return ns.settings[key] end,
-        function(value) ns.settings[key] = value; Notify() end
+    return function()
+        return ns.settings[key]
+    end, function(value)
+        ns.settings[key] = value
+        Notify()
+    end
 end
 
 local function ListOptions(values, prefix)
@@ -77,7 +81,8 @@ function Options:BuildPanel(panel)
     local widgets = {}
     self.widgets = widgets
 
-    local scrollTemplate = Widgets.HasTemplate("ScrollFrameTemplate") and "ScrollFrameTemplate" or "UIPanelScrollFrameTemplate"
+    local scrollTemplate = Widgets.HasTemplate("ScrollFrameTemplate") and "ScrollFrameTemplate"
+        or "UIPanelScrollFrameTemplate"
     local scrollFrame = CreateFrame("ScrollFrame", nil, panel, scrollTemplate)
     scrollFrame:SetPoint("TOPLEFT", 0, -4)
     scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
@@ -126,16 +131,18 @@ function Options:BuildPanel(panel)
     Caption("OPT_PROFILE_MODE")
     Caption("OPT_PROFILE_COPY", COLUMN)
     y = y - 18
-    widgets.mode = Widgets.CreateDropdown(content, 220, ListOptions(Database.MODES, "PROFILE_MODE_"),
-        function() return Database:GetMode() end,
-        function(value) Database:SetMode(value) end)
+    widgets.mode = Widgets.CreateDropdown(content, 220, ListOptions(Database.MODES, "PROFILE_MODE_"), function()
+        return Database:GetMode()
+    end, function(value)
+        Database:SetMode(value)
+    end)
     widgets.mode:SetPoint("TOPLEFT", x, y)
-    widgets.copy = Widgets.CreateDropdown(content, 220, OtherProfileOptions,
-        function() return nil end,
-        function(value)
-            Database:CopyFrom(value)
-            ns:Print(L["PROFILE_COPIED"], value)
-        end)
+    widgets.copy = Widgets.CreateDropdown(content, 220, OtherProfileOptions, function()
+        return nil
+    end, function(value)
+        Database:CopyFrom(value)
+        ns:Print(L["PROFILE_COPIED"], value)
+    end)
     widgets.copy:SetPoint("TOPLEFT", x + COLUMN, y)
     Widgets.SetPlaceholder(widgets.copy, "OPT_PROFILE_COPY_PICK")
     y = y - 32
@@ -152,8 +159,12 @@ function Options:BuildPanel(panel)
     Header("SECTION_VISIBILITY")
     Caption("OPT_VISIBILITY")
     y = y - 18
-    widgets.visibility = Widgets.CreateDropdown(content, 220, ListOptions(Database.VISIBILITY_MODES, "VISIBILITY_"),
-        ProfileValue("visibility"))
+    widgets.visibility = Widgets.CreateDropdown(
+        content,
+        220,
+        ListOptions(Database.VISIBILITY_MODES, "VISIBILITY_"),
+        ProfileValue("visibility")
+    )
     widgets.visibility:SetPoint("TOPLEFT", x, y)
     Checkbox("hideMounted", "OPT_HIDE_MOUNTED", COLUMN)
     y = y - LINE
@@ -162,15 +173,18 @@ function Options:BuildPanel(panel)
 
     ------------------------------------------------------------------ Appearance
     Header("SECTION_APPEARANCE")
-    widgets.size = Widgets.CreateSlider(content, "OPT_SIZE", Database.MIN_SIZE, Database.MAX_SIZE, 1,
-        function(value) return tostring(ns.Round(value)) end, ProfileValue("size"))
+    widgets.size = Widgets.CreateSlider(content, "OPT_SIZE", Database.MIN_SIZE, Database.MAX_SIZE, 1, function(value)
+        return tostring(ns.Round(value))
+    end, ProfileValue("size"))
     widgets.size:SetPoint("TOPLEFT", x, y)
     widgets.fade = Widgets.CreateSlider(content, "OPT_FADE", 0, Database.MAX_FADE, 0.1, Seconds, ProfileValue("fade"))
     widgets.fade:SetPoint("TOPLEFT", x + COLUMN, y)
     y = y - 52
-    widgets.alphaCombat = Widgets.CreateSlider(content, "OPT_ALPHA_COMBAT", 0.1, 1, 0.05, Percent, ProfileValue("alphaCombat"))
+    widgets.alphaCombat =
+        Widgets.CreateSlider(content, "OPT_ALPHA_COMBAT", 0.1, 1, 0.05, Percent, ProfileValue("alphaCombat"))
     widgets.alphaCombat:SetPoint("TOPLEFT", x, y)
-    widgets.alphaOutOfCombat = Widgets.CreateSlider(content, "OPT_ALPHA_OOC", 0, 1, 0.05, Percent, ProfileValue("alphaOutOfCombat"))
+    widgets.alphaOutOfCombat =
+        Widgets.CreateSlider(content, "OPT_ALPHA_OOC", 0, 1, 0.05, Percent, ProfileValue("alphaOutOfCombat"))
     widgets.alphaOutOfCombat:SetPoint("TOPLEFT", x + COLUMN, y)
     y = y - 56
     Caption("OPT_SHAPE")
@@ -178,7 +192,8 @@ function Options:BuildPanel(panel)
     y = y - 18
     widgets.shape = Widgets.CreateDropdown(content, 220, ListOptions(Database.SHAPES, "SHAPE_"), ProfileValue("shape"))
     widgets.shape:SetPoint("TOPLEFT", x, y)
-    widgets.border = Widgets.CreateDropdown(content, 220, ListOptions(Database.BORDERS, "BORDER_"), ProfileValue("border"))
+    widgets.border =
+        Widgets.CreateDropdown(content, 220, ListOptions(Database.BORDERS, "BORDER_"), ProfileValue("border"))
     widgets.border:SetPoint("TOPLEFT", x + COLUMN, y)
     y = y - 30
     local shapeHelp = Widgets.CreateText(content, "GameFontDisableSmall", "OPT_SHAPE_HELP")
@@ -219,12 +234,12 @@ function Options:BuildPanel(panel)
     Header("SECTION_LANGUAGE")
     Caption("OPT_LANGUAGE")
     y = y - 18
-    widgets.language = Widgets.CreateDropdown(content, 220, LocaleOptions,
-        function() return ns.global.locale end,
-        function(value)
-            ns.global.locale = value
-            ns:SetLocale(value)
-        end)
+    widgets.language = Widgets.CreateDropdown(content, 220, LocaleOptions, function()
+        return ns.global.locale
+    end, function(value)
+        ns.global.locale = value
+        ns:SetLocale(value)
+    end)
     widgets.language:SetPoint("TOPLEFT", x, y)
     y = y - 40
 
@@ -238,9 +253,22 @@ function Options:Refresh()
     end
     Widgets.RefreshTexts()
     for _, name in ipairs({
-        "mode", "copy", "visibility", "hideMounted", "hideWithoutSuggestion", "size", "fade",
-        "alphaCombat", "alphaOutOfCombat", "shape", "border", "cropIcon", "glow", "colorByState",
-        "locked", "language",
+        "mode",
+        "copy",
+        "visibility",
+        "hideMounted",
+        "hideWithoutSuggestion",
+        "size",
+        "fade",
+        "alphaCombat",
+        "alphaOutOfCombat",
+        "shape",
+        "border",
+        "cropIcon",
+        "glow",
+        "colorByState",
+        "locked",
+        "language",
     }) do
         widgets[name]:Refresh()
     end
@@ -267,7 +295,10 @@ function Options:OnInitialize()
         end
     end
     for _, message in ipairs({
-        "ABV_SETTINGS_CHANGED", "ABV_LOCALE_CHANGED", "ABV_PROFILE_CHANGED", "ABV_MOVER_CHANGED",
+        "ABV_SETTINGS_CHANGED",
+        "ABV_LOCALE_CHANGED",
+        "ABV_PROFILE_CHANGED",
+        "ABV_MOVER_CHANGED",
     }) do
         ns:RegisterMessage(message, RefreshIfShown)
     end

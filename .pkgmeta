@@ -4,5 +4,6 @@ package-as: AssistantButtonVisualizer
 ignore:
   - tools
   - README.md
+  - stylua.toml
   - .gitattributes
   - .gitignore
