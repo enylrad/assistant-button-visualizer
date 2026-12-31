@@ -15,6 +15,7 @@ local Client = ns.Client
 local Database = ns.Database
 local Mover = ns.Mover
 local Options = ns.Options
+local Styles = ns.Styles
 local L = ns.L
 
 local PREFIX = "AssistantButtonVisualizer_" -- the game wants a name for each setting that no other addon has
@@ -123,8 +124,24 @@ local function RegisterOption(category, name)
         return ns.settings[name]
     end, function(value)
         Database:Set(name, value)
+        settings.style:NotifyUpdate()
         if name == "shape" then
             settings.border:NotifyUpdate() -- each shape has its own borders
+        end
+    end)
+end
+
+--- Registers the style, which is none of the options and changes several.
+local function RegisterStyle(category)
+    return Register(category, "style", "string", Styles.ORIGINAL, function()
+        return Styles.Find(ns.settings) or Styles.CUSTOM
+    end, function(value)
+        if value == Styles.CUSTOM then
+            return
+        end
+        Styles.Apply(value)
+        for option in pairs(Styles.LOOKS[value]) do
+            settings[option]:NotifyUpdate()
         end
     end)
 end
@@ -146,6 +163,10 @@ end
 
 local function ListBorders()
     return ToDropdown(Options.ListBorders(ns.settings))
+end
+
+local function ListStyles()
+    return ToDropdown(Styles.List(ns.settings))
 end
 
 --- Lists the profiles that `getNames` gives, for a dropdown that does something with the one that is picked.
@@ -272,6 +293,7 @@ function Page:Build()
     end
 
     AddHeader(L["HEADER_LOOK"])
+    AddDropdown("style", RegisterStyle(category), ListStyles)
     AddSlider("size", Options.DescribePixels)
     AddChoice("shape")
     AddChoice("border", ListBorders)
