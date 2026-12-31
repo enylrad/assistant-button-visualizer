@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { toBlp } from './blp.mjs';
 import { IMAGES, MEDIA_FOLDER } from './images.mjs';
 
-const LARGEST_IMAGE = 32 * 1024;
+const LARGEST_IMAGE = 48 * 1024;
 const TOC = new URL('../../AssistantButtonVisualizer.toc', import.meta.url);
 const ICON_LINE = /^## IconTexture: Interface\\AddOns\\AssistantButtonVisualizer\\Media\\(\w+)\r?$/m;
 

@@ -30,11 +30,13 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 - Versions 1.x kept the spell of the Assistant Button in an action slot (88 by default). It is taken out of that slot
   once, on the first login, and the settings stay.
 
-The options are in Options > AddOns, in the addons menu of the minimap, or with a command:
+The options are in Options > AddOns. The addons menu of the minimap opens a window with the button large, as it is seen
+in each situation: at rest, in combat, mounted... So do the commands:
 
 | Command | What it does |
 | --- | --- |
-| `/abv` | Opens the options |
+| `/abv` | Opens that window |
+| `/abv options` | Opens the options of the game on the page of the addon |
 | `/abv move` | Moves the icon; right-click it or press Escape to finish |
 | `/abv reset` | Brings it back to the center of the screen |
 | `/abv help` | Lists the commands |
@@ -77,8 +79,9 @@ file needs the game started again, and `/console scriptErrors 1` shows the error
 Core/     namespace, modules, events of the game, what is read from the game, localization, the list of options, saved
           variables with the profiles, and the suggestion
 Locales/  enUS (base) and esES (also used for esMX)
-Media/    the icon of the addon and the masks that give shape to the one of the spell, written by npm run art
-UI/       how the icon is drawn, the button, how it is moved, and the page of the options
+Media/    the icon of the addon, the landscape of the window, and the masks that give shape to the icon of the spell,
+          written by npm run art
+UI/       how the icon is drawn, the button, how it is moved, the page of the options, and the window
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, the images, and the checks of npm run check
 tooling/  the guards behind the git hooks

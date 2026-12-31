@@ -102,6 +102,10 @@ _G.C_Timer = {
 --------------------------------------------------------------------------------
 
 _G.SlashCmdList = {}
+
+function _G.strtrim(text)
+    return text:match("^%s*(.-)%s*$")
+end
 _G.DEFAULT_CHAT_FRAME = {
     AddMessage = function(_, text)
         game.chat[#game.chat + 1] = text

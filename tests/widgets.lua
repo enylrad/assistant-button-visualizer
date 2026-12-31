@@ -19,19 +19,27 @@ local frames = {}
 for _, name in ipairs({
     "AddMaskTexture",
     "RegisterForDrag",
+    "Raise",
     "RemoveMaskTexture",
     "SetAllPoints",
     "SetBlendMode",
     "SetClampedToScreen",
+    "SetClipsChildren",
     "SetColorTexture",
     "SetDuration",
     "SetFrameLevel",
+    "SetFontObject",
+    "SetFrameStrata",
     "SetFromAlpha",
+    "SetHeight",
+    "SetHorizTile",
     "SetMovable",
     "SetOrder",
     "SetSize",
     "SetTexCoord",
     "SetToAlpha",
+    "SetToplevel",
+    "SetVertTile",
     "SetWidth",
     "Stop",
 }) do
@@ -43,7 +51,16 @@ local function NewWidget()
 end
 
 methods.CreateTexture = NewWidget
-methods.CreateFontString = NewWidget
+
+local writings = {} -- every text that a frame can show
+
+function methods.CreateFontString(self)
+    local writing = NewWidget()
+    writing.parent = self
+    writings[#writings + 1] = writing
+    return writing
+end
+
 methods.CreateMaskTexture = NewWidget
 methods.CreateAnimationGroup = NewWidget
 methods.CreateAnimation = NewWidget
@@ -139,11 +156,29 @@ function methods.IsShown(self)
     return self.isShown
 end
 
+function methods.GetStringWidth()
+    return 1
+end
+
+function methods.GetTextWidth()
+    return 1
+end
+
+-- What the templates of the game give a frame, read in Blizzard_SharedXML.
+local templates = {
+    DefaultPanelBaseTemplate = function(frame)
+        frame.TitleContainer = { TitleText = NewWidget() }
+    end,
+}
+
 local createEventFrame = _G.CreateFrame
 
-function _G.CreateFrame(_, name)
+function _G.CreateFrame(_, name, parent, template)
     local frame = createEventFrame()
-    frame.isShown, frame.alpha = true, 1
+    frame.isShown, frame.alpha, frame.parent = true, 1, parent
+    if templates[template] then
+        templates[template](frame)
+    end
     frames[#frames + 1] = setmetatable(frame, metatable)
     if name then
         frame.name = name
@@ -174,6 +209,52 @@ function interface.pressEscape()
     for _, name in ipairs(_G.UISpecialFrames) do
         _G[name]:Hide()
     end
+end
+
+local function IsSeen(widget)
+    while widget do
+        if not widget.isShown then
+            return false
+        end
+        widget = widget.parent
+    end
+    return true
+end
+
+--- Lists the places where the player reads that.
+local function FindTexts(text)
+    local found = {}
+    for _, writing in ipairs(writings) do
+        if writing.text == text and IsSeen(writing) then
+            found[#found + 1] = writing
+        end
+    end
+    return found
+end
+
+--- Whether the player reads that somewhere in the window of the addon.
+function interface.reads(text)
+    return #FindTexts(text) > 0
+end
+
+--- Returns the button with that text, its own or one written over it.
+local function FindButton(text)
+    for _, writing in ipairs(FindTexts(text)) do
+        if writing.parent.scripts.OnClick then
+            return writing.parent
+        end
+    end
+    for _, frame in ipairs(frames) do
+        if frame.text == text and IsSeen(frame) then
+            return frame
+        end
+    end
+    error("there is no button called " .. text)
+end
+
+--- Clicks a button of the window.
+function interface.press(text)
+    FindButton(text).scripts.OnClick()
 end
 
 --- Fades take no time here.

@@ -47,13 +47,14 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ## ⚙️ Options
 
-Type `/abv`, or look in **Options > AddOns**, or in the addons menu of the minimap. While you play, **the clicks go through the icon**, so it is never in your way.
+Type `/abv options`, or look in **Options > AddOns**. While you play, **the clicks go through the icon**, so it is never in your way.
 
 ## ⌨️ Commands
 
 | Command | What it does |
 | --- | --- |
-| <code>/abv</code> | ⚙️ Open the options |
+| <code>/abv</code> | 👀 See the button in each situation |
+| <code>/abv options</code> | ⚙️ Open the options |
 | <code>/abv move</code> | ✋ Move the icon. Right-click it or press Escape to finish |
 | <code>/abv reset</code> | 🎯 Bring it back to the center |
 | <code>/abv help</code> | 📜 List the commands |
@@ -121,13 +122,14 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ## ⚙️ Opciones
 
-Escribe `/abv`, o búscalo en **Opciones > AddOns** o en el menú de addons del minimapa. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
+Escribe `/abv options`, o búscalo en **Opciones > AddOns**. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
 
 ## ⌨️ Comandos
 
 | Comando | Qué hace |
 | --- | --- |
-| <code>/abv</code> | ⚙️ Abre las opciones |
+| <code>/abv</code> | 👀 Enseña el botón en cada situación |
+| <code>/abv options</code> | ⚙️ Abre las opciones |
 | <code>/abv move</code> | ✋ Mueve el icono. Clic derecho en él o Escape para terminar |
 | <code>/abv reset</code> | 🎯 Lo devuelve al centro |
 | <code>/abv help</code> | 📜 Enseña los comandos |

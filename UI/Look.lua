@@ -133,12 +133,14 @@ function Look:SetEmpty()
     self.icon:SetDesaturated(true)
 end
 
---- Fades all of it to `alpha`, and calls `onEnd` then.
+--- Fades all of it to `alpha`, and calls `onEnd`, if there is one, when it is done.
 function Look:FadeTo(alpha, seconds, onEnd)
     UIFrameFadeRemoveFrame(self.frame)
     if seconds <= 0 then
         self.frame:SetAlpha(alpha)
-        onEnd()
+        if onEnd then
+            onEnd()
+        end
         return
     end
     local from = self.frame:GetAlpha()

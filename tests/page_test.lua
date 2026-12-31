@@ -14,6 +14,7 @@ end
 test("the page says what each option is, with the look first and the profiles last", function()
     equal(Start().readPage(), {
         "Look",
+        "See the button | Open",
         "Style | Classic",
         "Size | 64",
         "Shape | Square",
@@ -100,7 +101,7 @@ test("another profile is seen at once in the whole page", function()
     local interface, ns = Start({ size = 40 }, { [BRUNA] = { size = 90, shape = "circle", visibility = "COMBAT" } })
     interface.choose("Use a profile", "Per character")
     local page = interface.readPage()
-    equal({ page[3], page[4], page[8], page[20] }, {
+    equal({ page[4], page[5], page[9], page[21] }, {
         "Size | 90",
         "Shape | Circle",
         "[Opacity at rest | 60%]",
