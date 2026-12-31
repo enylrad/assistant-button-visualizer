@@ -31,15 +31,18 @@ Core\Locale.lua
 Core\Options.lua
 Core\Styles.lua
 Core\Visibility.lua
+Core\History.lua
 Core\Database.lua
 Core\Assist.lua
 
 UI\Look.lua
 UI\Button.lua
 UI\Mover.lua
+UI\Dialogs.lua
 UI\Options.lua
 UI\Controls.lua
 UI\Preview.lua
+UI\ProfileList.lua
 UI\Window.lua
 
 AssistantButtonVisualizer.lua

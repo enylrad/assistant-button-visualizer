@@ -64,8 +64,5 @@ end
 
 --- Gives the active profile the look of a style.
 function Styles.Apply(name)
-    for option, value in pairs(Styles.LOOKS[name]) do
-        ns.settings[option] = value
-    end
-    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+    ns.Database:SetAll(Styles.LOOKS[name])
 end

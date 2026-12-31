@@ -101,6 +101,8 @@ ns.Locales.esES = {
     YES_reset = "Restablecer",
     ASK_delete = "¿Borrar «%s»? No se puede deshacer.",
     YES_delete = "Borrar",
+    ASK_defaults = "¿Poner las opciones de serie? El botón no se mueve de sitio.",
+    YES_defaults = "Poner por defecto",
     ASK_CANCEL = "Cancelar",
 
     HEADER_LANGUAGE = "Idioma",
@@ -136,6 +138,12 @@ ns.Locales.esES = {
     STATE_OUT_OF_RANGE = "Lejos",
     STATE_NO_POWER = "Sin recurso",
     STATE_UNUSABLE = "No usable",
+    TAB_PROFILES = "Perfiles",
+    HEADER_SAVED = "Guardados",
+    PROFILE_IN_USE = "En uso",
+    PROFILE_LOOK = "%s, %s px",
+    UNDO = "Deshacer",
+    DEFAULTS = "Por defecto",
     PLACE_ON_SCREEN = "Colocar en pantalla",
     ALL_OPTIONS = "Todas las opciones",
 

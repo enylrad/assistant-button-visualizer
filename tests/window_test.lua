@@ -151,3 +151,62 @@ test("with the button only in combat, the mount has nothing to hide", function()
     interface.openTab("When it shows")
     equal(interface.canPress("Hide while mounted"), false)
 end)
+
+test("the last change is taken back, and with none the button is dimmed", function()
+    local interface, ns = Open()
+    equal(interface.canPress("Undo"), false)
+    interface.press("Circle")
+    interface.press("Undo")
+    equal({ ns.settings.shape, interface.canPress("Undo") }, { "square", false })
+    equal(interface.readRow("Shape"), "Shape | Square")
+end)
+
+test("the defaults ask first", function()
+    local interface, ns = Open({ size = 90, x = 40 })
+    interface.press("Defaults")
+    equal(ns.settings.size, 90)
+    interface.answer("Use the defaults")
+    equal({ ns.settings.size, ns.settings.x }, { 64, 40 })
+end)
+
+--- Opens the window on the tab of the profiles, with another saved one.
+local function OpenProfiles()
+    local interface = suite.useInterface()
+    local ns = suite.login({
+        schema = 3,
+        profiles = { Default = {}, ["Bruna-Sanguino"] = { size = 90, shape = "circle" }, ["Tirso-Sanguino"] = {} },
+    })
+    ns.Window:Open()
+    interface.openTab("Profiles")
+    return interface, ns
+end
+
+test("each profile says how its button is, and which one is in use", function()
+    local interface = OpenProfiles()
+    equal({ interface.reads("Shared"), interface.reads("In use") }, { true, true })
+    equal({ interface.reads("Bruna-Sanguino"), interface.reads("Circle, 90 px") }, { true, true })
+end)
+
+test("a profile is copied and deleted from its line, after asking", function()
+    local interface, ns = OpenProfiles()
+    interface.pressIn("Bruna-Sanguino", "Copy")
+    equal(ns.settings.size, 64)
+    interface.answer("Copy")
+    equal(ns.settings.size, 90)
+    interface.pressIn("Tirso-Sanguino", "Delete")
+    interface.answer("Delete")
+    equal(interface.reads("Tirso-Sanguino"), false)
+    interface.pressIn("Shared", "Reset")
+    interface.answer("Reset")
+    equal(ns.settings.size, 64)
+end)
+
+test("the profile that is chosen is the one in use, and the shared one cannot be deleted", function()
+    local interface, ns = OpenProfiles()
+    interface.press("Per character")
+    equal({ ns.Database.activeProfile, ns.settings.size }, { "Bruna-Sanguino", 90 })
+    equal(pcall(interface.pressIn, "Shared", "Delete"), false)
+    interface.pressIn("Shared", "Copy")
+    interface.answer("Copy")
+    equal(ns.settings.size, 64)
+end)
