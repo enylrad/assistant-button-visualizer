@@ -26,7 +26,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Assistant Button Visualizer version
+      label: This One! version
       description: The list of addons of the game shows it.
       placeholder: "2.0.3"
     validations:

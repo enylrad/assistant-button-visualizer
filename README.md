@@ -1,4 +1,4 @@
-# Assistant Button Visualizer
+# This One!
 
 An addon for **World of Warcraft Retail** (Midnight) that shows, anywhere on the screen, the spell that the Assistant
 Button of the game (Single-Button Assistant) suggests.
@@ -6,6 +6,9 @@ Button of the game (Single-Button Assistant) suggests.
 The game shows its suggestion on the action bar, far from where the player looks. The addon asks the assisted combat
 system of the game which spell comes next, and shows its icon next to the character, under the target or wherever the
 player puts it.
+
+It was called Assistant Button Visualizer until 2.1.0. The repository, the folder of the addon and its saved settings
+keep that name, so nobody loses theirs.
 
 ## Install
 
@@ -16,8 +19,8 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 ## What it does and does not do
 
 - It only shows. It never casts, and places nothing on the action bars.
-- The icon is moved from the Edit Mode of the game, with `/abv move` or from the options, with a small window beside it
-  to change its look there. The rest of the time the clicks go through it.
+- The icon is moved from the Edit Mode of the game, with `/thisone move` or from the options, with a small window beside
+  it to change its look there. The rest of the time the clicks go through it.
 - It is seen always, in combat, with a hostile target or in instances. It hides when there is no suggestion, and also
   while mounted if the player wants. When the game has no suggestions for the character, the options say why.
 - It is red when the target is out of range, blue without enough power and gray when the spell cannot be used, and it
@@ -37,11 +40,13 @@ the profiles, with a picture of each choice, and what was changed can be undone.
 
 | Command | What it does |
 | --- | --- |
-| `/abv` | Opens that window |
-| `/abv options` | Opens the options of the game on the page of the addon |
-| `/abv move` | Moves the icon; right-click it or press Escape to finish |
-| `/abv reset` | Brings it back to the center of the screen |
-| `/abv help` | Lists the commands |
+| `/thisone` | Opens that window |
+| `/thisone options` | Opens the options of the game on the page of the addon |
+| `/thisone move` | Moves the icon; right-click it or press Escape to finish |
+| `/thisone reset` | Brings it back to the center of the screen |
+| `/thisone help` | Lists the commands |
+
+`/abv`, the command of the versions before, does the same.
 
 ## Development
 

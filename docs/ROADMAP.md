@@ -7,10 +7,7 @@ Whatever changes how something looks or moves needs a prototype that the owner a
 
 ## 2.1.0
 
-- **A new name, This One!**, in the game, the README and CurseForge, where the owner renames the project. The folder,
-  the TOC and `AssistantButtonVisualizerDB` keep the old one: the game saves the settings under it, and players would
-  lose them.
-- **A new command, `/thisone`**. `/abv` keeps working, for the macros and the habit of who has it.
+- **The project on CurseForge changes its name to This One!** with this version. The owner does it, in its settings.
 - **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of
   the client, and nobody has read them in the game.
 - **A better page on CurseForge**, at the end, when there is something to show: pictures of the icon in a fight and of

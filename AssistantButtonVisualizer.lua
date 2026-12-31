@@ -29,7 +29,8 @@ local function PrintHelp()
     end
 end
 
-SLASH_ASSISTANTBUTTONVISUALIZER1 = "/abv"
+SLASH_ASSISTANTBUTTONVISUALIZER1 = "/thisone"
+SLASH_ASSISTANTBUTTONVISUALIZER2 = "/abv" -- the one of the versions before 2.1.0, which macros still have
 SlashCmdList.ASSISTANTBUTTONVISUALIZER = function(input)
     local command = strtrim(input or ""):lower()
     if command == "" then

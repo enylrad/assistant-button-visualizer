@@ -3,7 +3,7 @@
     A small window beside the button while it is being placed, to give it its
     look right where it is going to be seen.
 
-    - With /abv move it opens at once, and Done finishes.
+    - With /thisone move it opens at once, and Done finishes.
     - In the Edit Mode of the game it opens when the button is touched, and goes
       away when another frame is, as the windows of the game do. There is no
       Done, because the game is what finishes.

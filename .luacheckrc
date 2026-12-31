@@ -13,7 +13,8 @@ ignore = {
 
 -- Globals the addon defines or changes: its command, and what the menu of addons of the minimap calls by name.
 globals = {
-    "AssistantButtonVisualizer_OnAddonCompartmentClick", "SLASH_ASSISTANTBUTTONVISUALIZER1", "SlashCmdList",
+    "AssistantButtonVisualizer_OnAddonCompartmentClick", "SLASH_ASSISTANTBUTTONVISUALIZER1",
+    "SLASH_ASSISTANTBUTTONVISUALIZER2", "SlashCmdList",
 }
 
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to

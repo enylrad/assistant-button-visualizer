@@ -39,7 +39,7 @@ already uploads each version.
 8. **Tag**, when the owner says so, on the merge commit of `main`:
    ```shell
    git fetch origin && git switch main && git pull
-   git tag -a v<version> -m "Assistant Button Visualizer <version>" && git push origin v<version>
+   git tag -a v<version> -m 'This One! <version>' && git push origin v<version>
    ```
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `main` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge

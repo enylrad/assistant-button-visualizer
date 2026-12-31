@@ -5,7 +5,7 @@
 
     - Entering the game's Edit Mode turns the mover on and leaving it turns it
       off, like the default frames.
-    - So does /abv move, or the "Move" button in the options. Right click the
+    - So does /thisone move, or the "Move" button in the options. Right click the
       button, press Escape or run the command again to finish.
 ------------------------------------------------------------------------------]]
 
