@@ -27,7 +27,7 @@ Core\Core.lua
 Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
-Core\Compat.lua
+Core\Client.lua
 Core\Database.lua
 Core\Assist.lua
 

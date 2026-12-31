@@ -20,7 +20,7 @@ paths:
   whether it is protected is read there. What only the game can answer is asked before anything is built on it, and
   noted in [docs/KNOWLEDGE.md](../../docs/KNOWLEDGE.md).
 - **A value of combat can be secret**: it can be handed to a widget, and comparing it, testing it or using it as a key
-  raises an error. Ask `Compat.IsSecret` first, and read the game only in `Core/Compat.lua`.
+  raises an error. Ask `Client.IsSecret` first, and read the game only in `Core/Client.lua`.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message with `ns:SendMessage`, and `UI/` listens.
 - **What is saved outlives the version.** `AssistantButtonVisualizerDB` is read by every later version: a change of its

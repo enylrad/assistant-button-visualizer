@@ -98,7 +98,7 @@ function Options:BuildPanel(panel)
     title:SetText(ns.coloredTitle)
     local version = Widgets.CreateText(content, "GameFontDisable")
     version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
-    version:SetText("v" .. (ns.Compat.GetAddOnMetadata("Version") or "?"))
+    version:SetText("v" .. (ns.Client.GetAddOnMetadata("Version") or "?"))
 
     local subtitle = Widgets.CreateText(content, "GameFontHighlightSmall", "OPTIONS_SUBTITLE")
     subtitle:SetPoint("TOPLEFT", x, y - 30)

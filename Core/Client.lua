@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    AssistantButtonVisualizer - Compatibility layer
+    AssistantButtonVisualizer - Client
     Hides the API differences between game flavors behind a small interface.
 
     Supported flavors:
@@ -16,15 +16,15 @@
 
 local ADDON_NAME, ns = ...
 
-local Compat = {}
-ns.Compat = Compat
+local Client = {}
+ns.Client = Client
 
 --------------------------------------------------------------------------------
 -- Flavor detection
 --------------------------------------------------------------------------------
 
 local _, _, _, interfaceVersion = GetBuildInfo()
-Compat.interfaceVersion = interfaceVersion or 0
+Client.interfaceVersion = interfaceVersion or 0
 
 local function DetectFlavor()
     local projectID = WOW_PROJECT_ID
@@ -34,7 +34,7 @@ local function DetectFlavor()
     end
     if projectID == WOW_PROJECT_MAINLINE then
         -- Forever shares the mainline project id but ships a 1.x build.
-        if Compat.interfaceVersion < 20000 then
+        if Client.interfaceVersion < 20000 then
             return "forever"
         end
         return "retail"
@@ -45,32 +45,32 @@ local function DetectFlavor()
     return "classic"
 end
 
-Compat.flavor = DetectFlavor()
-Compat.isMainlineAPI = Compat.flavor == "retail" or Compat.flavor == "forever"
+Client.flavor = DetectFlavor()
+Client.isMainlineAPI = Client.flavor == "retail" or Client.flavor == "forever"
 
 --------------------------------------------------------------------------------
 -- Generic helpers
 --------------------------------------------------------------------------------
 
 --- Reads a TOC metadata field of this addon.
-function Compat.GetAddOnMetadata(field)
+function Client.GetAddOnMetadata(field)
     local getter = (C_AddOns and C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
     return getter and getter(ADDON_NAME, field)
 end
 
 --- Returns true when the client hides the value from addon code. Secret values
 --- can be handed to widgets but cannot be compared or tested.
-function Compat.IsSecret(value)
+function Client.IsSecret(value)
     return _G.issecretvalue ~= nil and _G.issecretvalue(value) == true
 end
 
 --- Returns true while combat restrictions apply to protected actions.
-function Compat.InCombatLockdown()
+function Client.InCombatLockdown()
     return InCombatLockdown() == true
 end
 
 --- Returns a key that identifies the character: "Name-Realm".
-function Compat.GetCharacterKey()
+function Client.GetCharacterKey()
     local name = UnitName("player") or "?"
     local realm = GetRealmName and GetRealmName() or ""
     return name .. "-" .. realm
@@ -78,7 +78,7 @@ end
 
 --- Returns the name of the active specialization, or nil on clients without
 --- specializations (Vanilla and TBC).
-function Compat.GetSpecName()
+function Client.GetSpecName()
     if not GetSpecialization then
         return nil
     end
@@ -102,14 +102,14 @@ end
 local AssistedCombat = C_AssistedCombat
 
 --- Returns true when the client offers the assisted combat suggestions.
-function Compat.HasAssistedCombat()
+function Client.HasAssistedCombat()
     return AssistedCombat ~= nil and AssistedCombat.GetNextCastSpell ~= nil
 end
 
 --- Returns the spell the assisted combat system suggests casting next. The
 --- value may be secret: it can only be handed to the spell functions below.
-function Compat.GetNextCastSpell()
-    if not Compat.HasAssistedCombat() then
+function Client.GetNextCastSpell()
+    if not Client.HasAssistedCombat() then
         return nil
     end
     local ok, spellID = pcall(AssistedCombat.GetNextCastSpell, false)
@@ -120,9 +120,9 @@ function Compat.GetNextCastSpell()
 end
 
 --- Returns the id of the Assistant Button spell itself.
-function Compat.GetAssistantSpell()
+function Client.GetAssistantSpell()
     local spellID = AssistedCombat and AssistedCombat.GetActionSpell and AssistedCombat.GetActionSpell()
-    if spellID and not Compat.IsSecret(spellID) then
+    if spellID and not Client.IsSecret(spellID) then
         return spellID
     end
     return 1229376
@@ -137,7 +137,7 @@ local isSpellInRange = C_Spell and C_Spell.IsSpellInRange
 local isUsableSpell = (C_Spell and C_Spell.IsSpellUsable) or _G.IsUsableSpell
 
 --- Returns the icon of a spell.
-function Compat.GetSpellTexture(spellID)
+function Client.GetSpellTexture(spellID)
     if not getSpellTexture then
         return nil
     end
@@ -150,7 +150,7 @@ end
 
 --- Returns true, false or nil (no range to check) for a spell on the target.
 --- Secret values are reported as nil, so the button is never tinted wrongly.
-function Compat.IsSpellInRange(spellID)
+function Client.IsSpellInRange(spellID)
     local ok, inRange
     if isSpellInRange then
         ok, inRange = pcall(isSpellInRange, spellID, "target")
@@ -164,7 +164,7 @@ function Compat.IsSpellInRange(spellID)
     else
         return nil
     end
-    if not ok or Compat.IsSecret(inRange) or inRange == nil then
+    if not ok or Client.IsSecret(inRange) or inRange == nil then
         return nil
     end
     return inRange == true or inRange == 1
@@ -172,12 +172,12 @@ end
 
 --- Returns usable, notEnoughPower for a spell. Unknown or secret values are
 --- reported as usable.
-function Compat.IsSpellUsable(spellID)
+function Client.IsSpellUsable(spellID)
     if not isUsableSpell then
         return true, false
     end
     local ok, usable, noPower = pcall(isUsableSpell, spellID)
-    if not ok or Compat.IsSecret(usable) or Compat.IsSecret(noPower) then
+    if not ok or Client.IsSecret(usable) or Client.IsSecret(noPower) then
         return true, false
     end
     return usable and true or false, noPower and true or false
@@ -192,7 +192,7 @@ local getActionInfo = ActionBar.GetActionInfo or _G.GetActionInfo
 local pickupAction = ActionBar.PickupAction or _G.PickupAction
 
 --- Returns the type and id of what an action slot holds ("spell", 1229376).
-function Compat.GetActionInfo(slot)
+function Client.GetActionInfo(slot)
     if not getActionInfo then
         return nil
     end
@@ -200,7 +200,7 @@ function Compat.GetActionInfo(slot)
 end
 
 --- Empties an action slot. Must not be called in combat.
-function Compat.ClearAction(slot)
+function Client.ClearAction(slot)
     if pickupAction then
         pickupAction(slot)
         ClearCursor()

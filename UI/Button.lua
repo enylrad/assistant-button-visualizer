@@ -11,7 +11,7 @@
 local _, ns = ...
 
 local Button = ns:NewModule("Button")
-local Compat = ns.Compat
+local Client = ns.Client
 local Assist = ns.Assist
 
 local EMPTY_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
@@ -120,16 +120,16 @@ end)
 
 --- Returns true when the value can be tested (it is not a secret value).
 local function IsPlain(value)
-    return not Compat.IsSecret(value)
+    return not Client.IsSecret(value)
 end
 
 --- Tints the icon red out of range, blue without enough power and grey when
 --- the spell cannot be used, like the default action buttons.
 local function UpdateColor(spellID)
     local color = COLOR_NORMAL
-    if ns.settings.colorByState and (Compat.IsSecret(spellID) or spellID ~= nil) then
-        local usable, noPower = Compat.IsSpellUsable(spellID)
-        if Compat.IsSpellInRange(spellID) == false then
+    if ns.settings.colorByState and (Client.IsSecret(spellID) or spellID ~= nil) then
+        local usable, noPower = Client.IsSpellUsable(spellID)
+        if Client.IsSpellInRange(spellID) == false then
             color = COLOR_OUT_OF_RANGE
         elseif noPower then
             color = COLOR_NO_POWER
@@ -162,7 +162,7 @@ end
 --- Reads the suggestion and draws it. Returns true when there is one.
 function Button:UpdateSuggestion()
     local texture, spellID = Assist:GetSuggestion()
-    local hasSuggestion = Compat.IsSecret(texture) or texture ~= nil
+    local hasSuggestion = Client.IsSecret(texture) or texture ~= nil
     if hasSuggestion then
         icon:SetTexture(texture)
         icon:SetDesaturated(false)
