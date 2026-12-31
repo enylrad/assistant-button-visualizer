@@ -34,7 +34,7 @@ What makes one easy to accept:
 - **One topic**, and about 400 lines at most. Formatting and renames go apart from logic.
 - **It only shows.** The addon never casts for the player nor changes the action bars.
 - **The settings that players have saved still load.**
-- **Every new text is in English and in Spanish**, in `Locales/`. If you do not write Spanish, say so and it will be
+- **Every new text is in all the languages**, in `Locales/`. If you do not write one of them, say so and it will be
   added.
 - **Nothing copied from another addon**, neither code nor data, unless its license allows it here.
 
