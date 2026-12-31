@@ -22,7 +22,7 @@ local pendingClear = nil
 --- Seconds between two reads of the suggestion. Follows the client setting
 --- that paces the Assistant Button itself, when there is one.
 function Assist:GetInterval()
-    local value = GetCVar and tonumber(GetCVar("assistedCombatIconUpdateRate") or "")
+    local value = Client.GetSuggestionInterval()
     if value and value > 0 then
         return ns.Clamp(value, 0.05, 1)
     end

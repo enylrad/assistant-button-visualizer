@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Client
-    The only place that reads the game: the character, the suggestion, the
-    spells and the action slots.
+    The only place that asks the game something: the settings of the client,
+    the character, its target, the suggestion, the spells and the action slots.
 
     In combat the game may answer with secret values. They can be handed to a
     widget or to another function of the game, but comparing or testing one is
@@ -26,9 +26,25 @@ function Client.GetAddOnMetadata(field)
     return C_AddOns.GetAddOnMetadata(ADDON_NAME, field)
 end
 
+--- Returns the language of the game, such as "esES".
+function Client.GetLocale()
+    return GetLocale()
+end
+
+--- Returns how many seconds the game waits between two suggestions, or nil if
+--- its setting is not a number.
+function Client.GetSuggestionInterval()
+    return tonumber(GetCVar("assistedCombatIconUpdateRate") or "")
+end
+
 --------------------------------------------------------------------------------
 -- Character
 --------------------------------------------------------------------------------
+
+--- Returns true while the player fights.
+function Client.IsInCombat()
+    return UnitAffectingCombat("player")
+end
 
 --- Returns true while combat restrictions apply to protected actions.
 function Client.InCombatLockdown()
@@ -52,6 +68,23 @@ function Client.GetSpecName()
         return name
     end
     return tostring(index)
+end
+
+function Client.IsMounted()
+    return IsMounted()
+end
+
+function Client.IsInInstance()
+    return (IsInInstance())
+end
+
+--- Returns true when the player targets something alive that can be attacked.
+function Client.HasHostileTarget()
+    if not UnitExists("target") or UnitIsDeadOrGhost("target") then
+        return false
+    end
+    local canAttack = UnitCanAttack("player", "target")
+    return not Client.IsSecret(canAttack) and canAttack
 end
 
 --------------------------------------------------------------------------------

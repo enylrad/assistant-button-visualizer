@@ -177,15 +177,6 @@ end
 -- Visibility
 --------------------------------------------------------------------------------
 
---- Returns true when the player targets something alive that can be attacked.
-local function HasHostileTarget()
-    if not UnitExists("target") or UnitIsDeadOrGhost("target") then
-        return false
-    end
-    local canAttack = UnitCanAttack("player", "target")
-    return IsPlain(canAttack) and canAttack == true
-end
-
 -- Visibility modes: return true when the button may be shown.
 local VISIBILITY_TESTS = {
     ALWAYS = function()
@@ -194,10 +185,8 @@ local VISIBILITY_TESTS = {
     COMBAT = function()
         return inCombat
     end,
-    HOSTILE = HasHostileTarget,
-    INSTANCE = function()
-        return IsInInstance() == true
-    end,
+    HOSTILE = Client.HasHostileTarget,
+    INSTANCE = Client.IsInInstance,
 }
 
 --- Returns true when the visibility rules allow the button. Whether there is
@@ -207,7 +196,7 @@ function Button:IsAllowed()
         return true
     end
     local settings = ns.settings
-    if settings.hideMounted and IsMounted() and not inCombat then
+    if settings.hideMounted and Client.IsMounted() and not inCombat then
         return false
     end
     local test = VISIBILITY_TESTS[settings.visibility] or VISIBILITY_TESTS.ALWAYS
@@ -379,7 +368,7 @@ end
 --------------------------------------------------------------------------------
 
 function Button:OnLogin()
-    inCombat = UnitAffectingCombat("player") == true
+    inCombat = Client.IsInCombat()
     self:ApplyPosition()
     self:ApplySettings()
 

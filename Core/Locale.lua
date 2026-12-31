@@ -10,6 +10,8 @@
 
 local _, ns = ...
 
+local Client = ns.Client
+
 ns.Locales = ns.Locales or {}
 
 -- Client locales that are served by another table.
@@ -43,7 +45,7 @@ ns.L = setmetatable({}, {
 local function ResolveLocale(setting)
     local code = setting
     if not code or code == "auto" then
-        code = GetLocale()
+        code = Client.GetLocale()
     end
     code = LOCALE_ALIASES[code] or code
     if not ns.Locales[code] then

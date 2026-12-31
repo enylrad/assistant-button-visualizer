@@ -23,11 +23,11 @@
 ## AddonCompartmentFunc: AssistantButtonVisualizer_OnAddonCompartmentClick
 
 Core\Core.lua
+Core\Client.lua
 
 Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
-Core\Client.lua
 Core\Database.lua
 Core\Assist.lua
 
