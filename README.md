@@ -34,13 +34,14 @@ With the CurseForge app, or by hand: download the zip of the newest file from
 - Versions 1.x kept the spell of the Assistant Button in an action slot (88 by default). It is taken out of that slot
   once, on the first login, and the settings stay.
 
-The options are in Options > AddOns. The addons menu of the minimap opens a window with the button large, as it is seen
-in each situation: at rest, in combat, mounted... Beside it, in tabs, are its look, its signals, when it is seen and
-the profiles, with a picture of each choice, and what was changed can be undone. There are commands too:
+The options are in Options > AddOns, and in a window that the addons menu of the minimap opens. Both show the button
+large, as it is seen in each situation: at rest, in combat, mounted... Beside it, in tabs, are its look, its signals,
+when it is seen and the profiles, with a picture of each choice, and what was changed can be undone. Under the page of
+the addon there is a list of all the options, with the search of the game and the language. There are commands too:
 
 | Command | What it does |
 | --- | --- |
-| `/thisone` | Opens that window |
+| `/thisone` | Opens that window, also in combat |
 | `/thisone options` | Opens the options of the game on the page of the addon |
 | `/thisone move` | Moves the icon; right-click it or press Escape to finish |
 | `/thisone reset` | Brings it back to the center of the screen |

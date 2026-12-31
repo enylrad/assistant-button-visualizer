@@ -27,9 +27,6 @@ ns.Locales.esES = {
 
     -- Options
     HEADER_LOOK = "Aspecto",
-    OPTION_window = "Lo mismo, con dibujos",
-    TIP_window = "Abre una ventana donde ves el botón mientras cambias su aspecto. También con /thisone.",
-    BUTTON_window = "Abrir",
     OPTION_style = "Estilo",
     TIP_style = "Cambia todo el aspecto de una vez. No mueve el botón ni cambia cuándo se ve.",
     STYLE_DISCREET = "Discreto",

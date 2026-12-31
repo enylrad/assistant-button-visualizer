@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 **Assistant Button Visualizer is now called This One!** It is the same addon: your button stays where it was, with its look and your profiles.
 
 ### Added
-- **A window to change the button**, with `/thisone` or from the addons menu of the minimap. You see it large, as it will be at rest, in combat, mounted, with an enemy or in an instance. You choose from pictures, and you can undo what you changed.
+- **A window to change the button**, with `/thisone` or from the addons menu of the minimap, and the same in Options > AddOns. You see it large, as it will be at rest, in combat, mounted, with an enemy or in an instance. You choose from pictures, and you can undo what you changed.
 - **A small window beside the button while you move it**, to change its look right there.
 - **Three ready-made styles:** Discreet, Classic and Large.
 - **The cooldown over the icon**, as on the action bars. It is off until you turn it on in the signals.
@@ -19,7 +19,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - The command is now `/thisone`. `/abv` still works. Both open the new window, and `/thisone options` opens the options of the game.
 - **Clicks always go through the button**, so "Lock position" is gone. To move it, use the Edit Mode of the game, `/thisone move` or the Move button in the options.
-- The options are now a page of the game like the others, with its search, its defaults and a help text on each one.
+- Under the page of the addon in Options > AddOns there is now a list of all the options, with the search of the game, its defaults and a help text on each one.
 - Copying a profile or starting over asks first, so nothing is lost by mistake.
 
 ### Fixed
@@ -30,7 +30,7 @@ All notable changes to this project will be documented in this file.
 **Assistant Button Visualizer ahora se llama This One!** Es el mismo addon: tu botón sigue donde estaba, con su aspecto y tus perfiles.
 
 ### Añadido
-- **Una ventana para cambiar el botón**, con `/thisone` o desde el menú de addons del minimapa. Lo ves en grande, como se verá en calma, en combate, en montura, con un enemigo o en una instancia. Eliges con dibujos, y puedes deshacer lo que cambies.
+- **Una ventana para cambiar el botón**, con `/thisone` o desde el menú de addons del minimapa, y lo mismo en Opciones > AddOns. Lo ves en grande, como se verá en calma, en combate, en montura, con un enemigo o en una instancia. Eliges con dibujos, y puedes deshacer lo que cambies.
 - **Una ventana pequeña junto al botón mientras lo mueves**, para cambiar su aspecto ahí mismo.
 - **Tres estilos ya preparados:** Discreto, Clásico y Grande.
 - **La recarga sobre el icono**, como en las barras de acción. Está apagada hasta que la actives en las señales.
@@ -42,7 +42,7 @@ All notable changes to this project will be documented in this file.
 ### Cambiado
 - El comando ahora es `/thisone`. `/abv` sigue funcionando. Los dos abren la ventana nueva, y `/thisone options` abre las opciones del juego.
 - **Los clics atraviesan siempre el botón**, así que ya no existe "Bloquear posición". Para moverlo, usa el Modo Edición del juego, `/thisone move` o el botón Mover de las opciones.
-- Las opciones son ahora una página del juego como las demás, con su buscador, sus valores por defecto y una ayuda en cada una.
+- Debajo de la página del addon en Opciones > AddOns hay ahora una lista con todas las opciones, con el buscador del juego, sus valores por defecto y una ayuda en cada una.
 - Copiar un perfil o empezar de cero pregunta antes, para que no pierdas nada por error.
 
 ### Corregido

@@ -14,7 +14,6 @@ end
 test("the page says what each option is, with the look first and the profiles last", function()
     equal(Start().readPage(), {
         "Look",
-        "The same, drawn | Open",
         "Style | Classic",
         "Size | 64",
         "Shape | Square",
@@ -102,7 +101,7 @@ test("another profile is seen at once in the whole page", function()
     local interface, ns = Start({ size = 40 }, { [BRUNA] = { size = 90, shape = "circle", visibility = "COMBAT" } })
     interface.choose("Use a profile", "Per character")
     local page = interface.readPage()
-    equal({ page[4], page[5], page[9], page[22] }, {
+    equal({ page[3], page[4], page[8], page[21] }, {
         "Size | 90",
         "Shape | Circle",
         "[Opacity at rest | 60%]",
@@ -184,6 +183,27 @@ test("in combat the button moves too, with the options open", function()
     interface.setCombat(true)
     interface.click("Move the button")
     equal({ interface.openPage ~= nil, interface.hasMouse() }, { true, true })
+end)
+
+test("the page of the addon has what its window has, and one follows the other", function()
+    local interface, ns = Start()
+    ns.OptionsPage:Open()
+    equal({ interface.openPage, interface.reads("Try a situation") }, { "This One!", true })
+    interface.press("Circle")
+    equal({ ns.settings.shape, interface.readRow("Shape") }, { "circle", "Shape | Circle" })
+    ns.Window:Open()
+    ns.Database:Set("alphaCombat", 0.7)
+    equal(interface.count("Seen at 70%."), 2)
+end)
+
+test("from the page the button is placed with the options closed, and the list is one click away", function()
+    local interface, ns = Start()
+    ns.OptionsPage:Open()
+    interface.press("All the options")
+    equal({ interface.openPage, interface.reads("Try a situation") }, { "All the options", false })
+    ns.OptionsPage:Open()
+    interface.press("Place it on the screen")
+    equal({ interface.openPage, ns.Mover.active }, { nil, true })
 end)
 
 test("in combat the options do not open, and the chat says why", function()

@@ -27,9 +27,6 @@ ns.Locales.itIT = {
 
     -- Options
     HEADER_LOOK = "Aspetto",
-    OPTION_window = "Lo stesso, a immagini",
-    TIP_window = "Apre una finestra in cui vedi il pulsante mentre ne cambi l'aspetto. Anche con /thisone.",
-    BUTTON_window = "Apri",
     OPTION_style = "Stile",
     TIP_style = "Cambia tutto l'aspetto in una volta. Non sposta il pulsante e non cambia quando si vede.",
     STYLE_DISCREET = "Discreto",

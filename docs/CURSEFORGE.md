@@ -52,7 +52,7 @@ The game already knows which spell to suggest: it is the one of its **Assistant 
 
 ## ⚙️ Options
 
-Type `/thisone` for the window, or `/thisone options` for the page in **Options > AddOns**. The addons menu of the minimap opens the window too. While you play, **the clicks go through the icon**, so it is never in your way.
+Type `/thisone` for the window. The same is in **Options > AddOns** (`/thisone options`), and under it there is a list of all the options, with the search of the game. The addons menu of the minimap opens the window too. While you play, **the clicks go through the icon**, so it is never in your way.
 
 ## ⌨️ Commands
 
@@ -134,7 +134,7 @@ El juego ya sabe qué hechizo sugerirte: es el de su **Botón Asistente**. Pero 
 
 ## ⚙️ Opciones
 
-Escribe `/thisone` para la ventana, o `/thisone options` para la página en **Opciones > AddOns**. El menú de addons del minimapa también abre la ventana. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
+Escribe `/thisone` para la ventana. Lo mismo está en **Opciones > AddOns** (`/thisone options`), y debajo hay una lista con todas las opciones, con el buscador del juego. El menú de addons del minimapa también abre la ventana. Mientras juegas, **los clics atraviesan el icono**, así que nunca estorba.
 
 ## ⌨️ Comandos
 

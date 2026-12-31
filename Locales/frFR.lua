@@ -27,9 +27,6 @@ ns.Locales.frFR = {
 
     -- Options
     HEADER_LOOK = "Apparence",
-    OPTION_window = "La même chose, en images",
-    TIP_window = "Ouvre une fenêtre où vous voyez le bouton pendant que vous changez son apparence. Aussi avec /thisone.",
-    BUTTON_window = "Ouvrir",
     OPTION_style = "Style",
     TIP_style = "Change toute l'apparence d'un coup. Ne déplace pas le bouton et ne change pas quand il s'affiche.",
     STYLE_DISCREET = "Discret",

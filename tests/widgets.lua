@@ -44,6 +44,7 @@ for _, name in ipairs({
     "SetMotionScriptsWhileDisabled",
     "SetMovable",
     "SetOrder",
+    "SetScale",
     "SetSize",
     "SetSwipeTexture",
     "SetTexCoord",
@@ -179,6 +180,16 @@ function methods.IsShown(self)
     return self.isShown
 end
 
+function methods.IsVisible(self)
+    while self do
+        if not self.isShown then
+            return false
+        end
+        self = self.parent
+    end
+    return true
+end
+
 function methods.SetEnabled(self, isEnabled)
     self.isDimmed = not isEnabled
 end
@@ -300,21 +311,11 @@ function interface.pressEscape()
     end
 end
 
-local function IsSeen(widget)
-    while widget do
-        if not widget.isShown then
-            return false
-        end
-        widget = widget.parent
-    end
-    return true
-end
-
 --- Lists the places where the player reads that.
 local function FindTexts(text)
     local found = {}
     for _, writing in ipairs(writings) do
-        if writing.text == text and IsSeen(writing) then
+        if writing.text == text and methods.IsVisible(writing) then
             found[#found + 1] = writing
         end
     end
@@ -326,6 +327,11 @@ function interface.reads(text)
     return #FindTexts(text) > 0
 end
 
+--- In how many places the player reads it.
+function interface.count(text)
+    return #FindTexts(text)
+end
+
 --- Returns the button with that text, its own or one written over it.
 local function FindButton(text)
     for _, writing in ipairs(FindTexts(text)) do
@@ -334,7 +340,7 @@ local function FindButton(text)
         end
     end
     for _, frame in ipairs(frames) do
-        if frame.text == text and IsSeen(frame) then
+        if frame.text == text and methods.IsVisible(frame) then
             return frame
         end
     end
@@ -355,7 +361,7 @@ end
 --- Returns the button that says that under the mouse.
 local function FindPicture(name)
     for _, frame in ipairs(frames) do
-        if frame.scripts.OnEnter and IsSeen(frame) then
+        if frame.scripts.OnEnter and methods.IsVisible(frame) then
             frame.scripts.OnEnter(frame)
             if _G.GameTooltip.text == name then
                 return frame
@@ -379,7 +385,7 @@ end
 function interface.pressIn(line, text)
     for _, writing in ipairs(FindTexts(line)) do
         for _, frame in ipairs(frames) do
-            if frame.parent == writing.parent and frame.text == text and IsSeen(frame) then
+            if frame.parent == writing.parent and frame.text == text and methods.IsVisible(frame) then
                 return frame.scripts.OnClick()
             end
         end
@@ -633,15 +639,25 @@ function _G.CreateSettingsButtonInitializer(text, button, run, tooltip, hasSearc
 end
 
 _G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 }, Event = { OnValueChanged = "OnValueChanged" } }
+
+local drawnPage -- the frame of the addon that the game shows as a page
+
+local function NewCategory(name)
+    return {
+        GetID = function()
+            return name
+        end,
+    }
+end
+
 _G.Settings = {
-    RegisterVerticalLayoutCategory = function(name)
+    RegisterCanvasLayoutCategory = function(frame, name)
+        drawnPage = { frame = frame, name = name }
+        return NewCategory(name)
+    end,
+    RegisterVerticalLayoutSubcategory = function(_, name)
         page, variables, watchers = {}, {}, {}
-        local category = {
-            GetID = function()
-                return name
-            end,
-        }
-        return category,
+        return NewCategory(name),
             {
                 AddInitializer = function(_, row)
                     page[#page + 1] = row
@@ -665,6 +681,10 @@ _G.Settings = {
     OpenToCategory = function(name)
         assert(not game.isInCombat, "an addon cannot open that now")
         interface.openPage = name
+        drawnPage.frame:SetShown(name == drawnPage.name)
+        if name == drawnPage.name then
+            drawnPage.frame.scripts.OnShow(drawnPage.frame)
+        end
     end,
     CreateCheckbox = AddControl("checkbox"),
     CreateSlider = AddControl("slider"),
@@ -709,6 +729,7 @@ _G.SettingsPanel = {
 function _G.HideUIPanel(panel)
     assert(panel == _G.SettingsPanel and not game.isInCombat, "an addon cannot close that now")
     interface.openPage = nil
+    drawnPage.frame:Hide()
 end
 
 local function FindRow(text)
