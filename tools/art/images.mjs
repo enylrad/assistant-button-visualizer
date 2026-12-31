@@ -8,11 +8,13 @@ import { readTga } from './tga.mjs';
 
 export const MEDIA_FOLDER = fileURLToPath(new URL('../../Media/', import.meta.url));
 
-const ICON = readTga(readFileSync(new URL('Icon.tga', import.meta.url)));
+/** Reads a picture that is beside this file. */
+const read = (name) => readTga(readFileSync(new URL(`${name}.tga`, import.meta.url)));
 
 /** Each image of Media/, as { width, height, pixels }, by its name. */
 export const IMAGES = {
-    Icon: ICON,
+    Icon: read('Icon'),
+    Landscape: read('Landscape'),
     ...Object.fromEntries(Object.entries(SHAPES).map(([name, getOpacity]) => [name, draw(getOpacity)])),
 };
 

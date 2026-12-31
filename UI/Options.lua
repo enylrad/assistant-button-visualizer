@@ -293,6 +293,9 @@ function Page:Build()
     end
 
     AddHeader(L["HEADER_LOOK"])
+    AddButton("window", function()
+        ns.Window:Open()
+    end)
     AddDropdown("style", RegisterStyle(category), ListStyles)
     AddSlider("size", Options.DescribePixels)
     AddChoice("shape")

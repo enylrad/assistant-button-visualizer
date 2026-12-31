@@ -13,8 +13,9 @@ local _, ns = ...
 local Button = ns:NewModule("Button")
 local Client = ns.Client
 local Assist = ns.Assist
+local Visibility = ns.Visibility
 
-local inCombat = false
+local situation = {} -- of the character: see Core/Visibility.lua
 local shown = false -- the visibility the button is heading to
 local fadeGoal = 0 -- the alpha the button is heading to
 local lastSuggestion = nil -- spell id or texture of the last suggestion
@@ -114,62 +115,29 @@ end
 -- Visibility
 --------------------------------------------------------------------------------
 
--- Visibility modes: return true when the button may be shown.
-local VISIBILITY_TESTS = {
-    ALWAYS = function()
-        return true
-    end,
-    COMBAT = function()
-        return inCombat
-    end,
-    HOSTILE = Client.HasHostileTarget,
-    INSTANCE = Client.IsInInstance,
-}
-
 --- Returns true when the visibility rules allow the button. Whether there is
 --- a suggestion to show is checked separately, while polling.
 function Button:IsAllowed()
     if self.moving then
         return true
     end
-    local settings = ns.settings
-    if settings.hideMounted and Client.IsMounted() and not inCombat then
-        return false
-    end
-    local test = VISIBILITY_TESTS[settings.visibility] or VISIBILITY_TESTS.ALWAYS
-    return test()
+    situation.isMounted = Client.IsMounted()
+    situation.hasHostileTarget = Client.HasHostileTarget()
+    situation.isInInstance = Client.IsInInstance()
+    return Visibility.GetObstacle(ns.settings, situation) == nil
 end
 
 local function TargetAlpha()
-    if Button.moving then
-        return 1
-    end
-    local settings = ns.settings
-    return inCombat and settings.alphaCombat or settings.alphaOutOfCombat
+    return Button.moving and 1 or Visibility.GetAlpha(ns.settings, situation)
 end
 
 --- Fades the button to `alpha`, then hides it when `hide` is set.
 local function FadeTo(alpha, hide)
-    UIFrameFadeRemoveFrame(frame)
-    local duration = Button.moving and 0 or ns.settings.fade
-    if duration <= 0 then
-        frame:SetAlpha(alpha)
-        if hide then
+    look:FadeTo(alpha, Button.moving and 0 or ns.settings.fade, function()
+        if hide and not shown then
             frame:Hide()
         end
-        return
-    end
-    UIFrameFade(frame, {
-        mode = alpha >= frame:GetAlpha() and "IN" or "OUT",
-        timeToFade = duration,
-        startAlpha = frame:GetAlpha(),
-        endAlpha = alpha,
-        finishedFunc = hide and function()
-            if not shown then
-                frame:Hide()
-            end
-        end or nil,
-    })
+    end)
 end
 
 --- Shows or hides the button with the configured fade.
@@ -254,7 +222,7 @@ end
 
 function Button:OnLogin()
     frame:EnableMouse(false)
-    inCombat = Client.IsInCombat()
+    situation.inCombat = Client.IsInCombat()
     self:ApplyPosition()
     self:ApplySettings()
 
@@ -262,11 +230,11 @@ function Button:OnLogin()
         self:Update()
     end
     ns:RegisterEvent("PLAYER_REGEN_DISABLED", function()
-        inCombat = true
+        situation.inCombat = true
         Update()
     end)
     ns:RegisterEvent("PLAYER_REGEN_ENABLED", function()
-        inCombat = false
+        situation.inCombat = false
         Update()
     end)
     ns:RegisterEvent("PLAYER_ENTERING_WORLD", Update)

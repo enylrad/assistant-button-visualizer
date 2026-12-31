@@ -24,7 +24,7 @@ end)
 local function PrintHelp()
     local L = ns.L
     ns:Print(L["HELP_HEADER"])
-    for _, line in ipairs({ "HELP_OPTIONS", "HELP_MOVE", "HELP_RESET", "HELP_HELP" }) do
+    for _, line in ipairs({ "HELP_WINDOW", "HELP_OPTIONS", "HELP_MOVE", "HELP_RESET", "HELP_HELP" }) do
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[line])
     end
 end
@@ -32,7 +32,9 @@ end
 SLASH_ASSISTANTBUTTONVISUALIZER1 = "/abv"
 SlashCmdList.ASSISTANTBUTTONVISUALIZER = function(input)
     local command = strtrim(input or ""):lower()
-    if command == "" or command == "options" or command == "config" then
+    if command == "" then
+        ns.Window:Open()
+    elseif command == "options" or command == "config" then
         ns.OptionsPage:Open()
     elseif command == "reset" then
         ns.Database:ResetPosition()
@@ -49,5 +51,5 @@ end
 --------------------------------------------------------------------------------
 
 function AssistantButtonVisualizer_OnAddonCompartmentClick()
-    ns.OptionsPage:Open()
+    ns.Window:Open()
 end
