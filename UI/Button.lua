@@ -20,8 +20,8 @@ local BLIZZARD_BORDER_SCALE = 64 / 36 -- the art is drawn for a 36 px button
 local GLOW_TEXTURE = "Interface\\Buttons\\UI-ActionButton-Border"
 local CROP = 0.08
 
--- Masks that give the icon its shape (made by tools\make-masks.ps1). The
--- square shape uses no mask.
+-- Masks that give the icon its shape, made by tools/art. The square shape uses
+-- no mask.
 local MEDIA = "Interface\\AddOns\\" .. ns.name .. "\\Media\\"
 local SHAPE_MASKS = {
     rounded = MEDIA .. "Rounded",
