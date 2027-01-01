@@ -7,8 +7,8 @@ The game shows its suggestion on the action bar, far from where the player looks
 system of the game which spell comes next, and shows its icon next to the character, under the target or wherever the
 player puts it.
 
-It was called Assistant Button Visualizer until 2.1.0. The repository, the folder of the addon and its saved settings
-keep that name, so nobody loses theirs.
+It was called Assistant Button Visualizer until 2.1.0. The folder of the addon and its saved settings keep that name,
+so nobody loses theirs.
 
 ## Install
 
