@@ -16,7 +16,6 @@ test("a new player gets one profile, shared by every character", function()
         x = 0,
         y = 0,
         size = 64,
-        locked = false,
         visibility = "ALWAYS",
         hideMounted = false,
         hideWithoutSuggestion = true,
@@ -28,6 +27,7 @@ test("a new player gets one profile, shared by every character", function()
         cropIcon = true,
         glow = true,
         colorByState = true,
+        sweep = false,
     })
 end)
 
@@ -123,6 +123,25 @@ test("resetting changes only the active profile", function()
     equal(ns.db.profiles.Default.size, 40)
 end)
 
+test("neither the active profile nor the shared one can be deleted, nor one that does not exist", function()
+    local ns = suite.login({ schema = 3, profiles = { Zoe = {}, Ana = {} } })
+    ns.Database:SetMode("character")
+    equal(ns.Database:GetDeletableProfiles(), { "Ana", "Zoe" })
+    for _, name in ipairs({ "Bruna-Sanguino", "Default", "Nobody", "Ana" }) do
+        ns.Database:DeleteProfile(name)
+    end
+    equal(ns.Database:GetProfileNames(), { "Bruna-Sanguino", "Default", "Zoe" })
+end)
+
+test("a character whose profile was deleted starts from the shared one", function()
+    Login("Zoe").Database:SetMode("character")
+    local ns = Login("Bruna")
+    ns.settings.size = 40
+    ns.Database:DeleteProfile("Zoe-Sanguino")
+    ns = Login("Zoe")
+    equal({ ns.Database.activeProfile, ns.settings.size }, { "Zoe-Sanguino", 40 })
+end)
+
 test("centering the button keeps its look", function()
     local ns = suite.login()
     ns.settings.point, ns.settings.x, ns.settings.y, ns.settings.size = "TOPLEFT", 300, -20, 40
@@ -133,7 +152,7 @@ end)
 test("the rest of the addon hears that the profile is another one, and not when it is the same", function()
     local ns = suite.login()
     local heard = {}
-    ns:RegisterMessage("ABV_PROFILE_CHANGED", function(_, name)
+    ns:RegisterMessage(ns.MESSAGES.PROFILE_CHANGED, function(_, name)
         heard[#heard + 1] = name
     end)
     ns.Database:Refresh()

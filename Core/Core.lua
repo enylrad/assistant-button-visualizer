@@ -8,9 +8,10 @@
 
 local ADDON_NAME, ns = ...
 
+-- The addon was called Assistant Button Visualizer until 2.1.0. Its folder, its files and what it saves keep that name:
+-- the game saves the settings under it, and players would lose them.
 ns.name = ADDON_NAME
-ns.title = "Assistant Button Visualizer"
-ns.coloredTitle = "|cff3fd47bAssistant Button|r Visualizer"
+ns.title = "This One!"
 
 -- Expose the namespace globally for debugging (/dump AssistantButtonVisualizer)
 -- and for the addon compartment callback, which must be reachable by name.
@@ -51,34 +52,17 @@ end
 local eventFrame = CreateFrame("Frame")
 local eventHandlers = {}
 
---- Checks whether the running client knows an event, so registering it is safe.
-local function IsEventValid(event)
-    if C_EventUtils and C_EventUtils.IsEventValid then
-        return C_EventUtils.IsEventValid(event)
-    end
-    local probe = CreateFrame("Frame")
-    local ok = pcall(probe.RegisterEvent, probe, event)
-    probe:UnregisterAllEvents()
-    return ok
-end
-
 --- Registers a handler for a game event. Several handlers per event are allowed.
---- Events unknown to the running client are ignored and false is returned.
 --- @param event string
 --- @param handler fun(event: string, ...)
---- @return boolean registered
 function ns:RegisterEvent(event, handler)
     local handlers = eventHandlers[event]
     if not handlers then
-        if not IsEventValid(event) then
-            return false
-        end
         handlers = {}
         eventHandlers[event] = handlers
         eventFrame:RegisterEvent(event)
     end
     handlers[#handlers + 1] = handler
-    return true
 end
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)
@@ -95,9 +79,23 @@ end)
 -- Internal message bus (decouples the modules from the UI)
 --------------------------------------------------------------------------------
 
+--- Every message, with what goes along with it. Asking for one that is not here is an error: nobody would hear it.
+ns.MESSAGES = setmetatable({
+    SETTINGS_CHANGED = "ABV_SETTINGS_CHANGED", -- a setting of the active profile
+    PROFILE_CHANGED = "ABV_PROFILE_CHANGED", -- name of the active one: it is another, or all its settings are
+    PROFILE_DELETED = "ABV_PROFILE_DELETED", -- name of the one that is no longer there, never the active one
+    POSITION_CHANGED = "ABV_POSITION_CHANGED", -- the button goes back to the center
+    LOCALE_CHANGED = "ABV_LOCALE_CHANGED", -- code of the language that the texts have now
+    MOVER_CHANGED = "ABV_MOVER_CHANGED", -- whether the button is being moved
+}, {
+    __index = function(_, name)
+        error("unknown message: " .. tostring(name), 2)
+    end,
+})
+
 local messageHandlers = {}
 
---- Subscribes to an internal addon message.
+--- Subscribes to a message of ns.MESSAGES.
 function ns:RegisterMessage(message, handler)
     local handlers = messageHandlers[message]
     if not handlers then
@@ -107,7 +105,7 @@ function ns:RegisterMessage(message, handler)
     handlers[#handlers + 1] = handler
 end
 
---- Broadcasts an internal addon message to every subscriber.
+--- Sends a message of ns.MESSAGES to every subscriber.
 function ns:SendMessage(message, ...)
     local handlers = messageHandlers[message]
     if not handlers then
@@ -122,7 +120,7 @@ end
 -- Output
 --------------------------------------------------------------------------------
 
-local CHAT_PREFIX = "|cff3fd47bABV|r: "
+local CHAT_PREFIX = "|cff3fd47bThis One!|r: "
 
 --- Prints a message to the default chat frame with the addon prefix.
 function ns:Print(message, ...)
@@ -150,22 +148,6 @@ end
 function ns.Round(value, decimals)
     local factor = 10 ^ (decimals or 0)
     return math.floor(value * factor + 0.5) / factor
-end
-
---- Recursively fills missing keys of `target` with copies of `defaults`.
-function ns.ApplyDefaults(target, defaults)
-    for key, value in pairs(defaults) do
-        if type(value) == "table" then
-            if type(target[key]) ~= "table" then
-                target[key] = ns.DeepCopy(value)
-            else
-                ns.ApplyDefaults(target[key], value)
-            end
-        elseif target[key] == nil then
-            target[key] = value
-        end
-    end
-    return target
 end
 
 --- Returns a deep copy of a plain data table.

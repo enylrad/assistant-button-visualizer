@@ -18,6 +18,18 @@ test("Mexico reads the texts of Spain", function()
     equal(Load("esMX").L.BOTH, "Ambos")
 end)
 
+test("each language that the addon speaks can be chosen, and is the one of its client", function()
+    local ns = Load("enUS")
+    local choices = {}
+    for _, choice in ipairs(ns.Options.GLOBAL.locale.choices) do
+        choices[choice] = true
+    end
+    for locale in pairs(ns.Locales) do
+        equal(choices[locale], true, locale)
+        equal(Load(locale).activeLocale, locale)
+    end
+end)
+
 test("a language that the addon does not speak is English", function()
     equal(Load("koKR").L.BOTH, "Both")
 end)
@@ -31,7 +43,7 @@ end)
 test("another language is seen at once, and the rest of the addon hears it only if it changed", function()
     local ns = Load("enUS")
     local heard = {}
-    ns:RegisterMessage("ABV_LOCALE_CHANGED", function(_, locale)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function(_, locale)
         heard[#heard + 1] = locale
     end)
     ns:SetLocale("esES")

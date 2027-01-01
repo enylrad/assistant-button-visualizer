@@ -4,14 +4,12 @@
 
     A test changes the fields of `game` and then fires the event the client
     would send. An API that is not here is nil: add it when Core/ starts using
-    it, with the answer the client of Retail gives.
+    it, with the answer the client gives.
 ------------------------------------------------------------------------------]]
-
-local RETAIL = 1 -- WOW_PROJECT_MAINLINE
-local INTERFACE = 120107
 
 local game = {
     ASSISTANT_SPELL = 1229376, -- the Assistant Button itself
+    time = 0, -- seconds, the same until a test lets some pass
     locale = "enUS",
     name = "Bruna",
     realm = "Sanguino",
@@ -21,9 +19,12 @@ local game = {
     isInInstance = false,
     target = nil, -- of the player: { isDead, canAttack }
     suggestion = nil, -- the spell that the assisted combat suggests
+    unavailableReason = nil, -- why the game has no suggestions for the character, or nil if it has them
     isInRange = nil, -- whether the target is, or nil for a spell that has no range
     isUsable = true,
     lacksPower = false,
+    cooldown = nil, -- the object that says how long a spell takes to be ready
+    cooldownReads = 0, -- how many times it was asked for
     settings = {}, -- the ones of the client that a test changes, as texts
     chat = {}, -- lines printed in the chat
     actions = {}, -- what each slot of the action bars holds: { type, id }
@@ -94,12 +95,6 @@ function _G.CreateFrame()
     return frame
 end
 
-_G.C_EventUtils = {
-    IsEventValid = function()
-        return true
-    end,
-}
-
 _G.C_Timer = {
     After = function(_, run)
         timers[#timers + 1] = run
@@ -110,17 +105,19 @@ _G.C_Timer = {
 -- Client
 --------------------------------------------------------------------------------
 
-_G.WOW_PROJECT_MAINLINE = RETAIL
-_G.WOW_PROJECT_ID = RETAIL
 _G.SlashCmdList = {}
+
+function _G.strtrim(text)
+    return text:match("^%s*(.-)%s*$")
+end
 _G.DEFAULT_CHAT_FRAME = {
     AddMessage = function(_, text)
         game.chat[#game.chat + 1] = text
     end,
 }
 
-function _G.GetBuildInfo()
-    return "12.1.7", "71586", "", INTERFACE
+function _G.GetTime()
+    return game.time
 end
 
 function _G.GetLocale()
@@ -159,13 +156,14 @@ function _G.GetRealmName()
     return game.realm
 end
 
-function _G.GetSpecialization()
-    return game.specialization and 1 or nil
-end
-
-function _G.GetSpecializationInfo()
-    return 1, game.specialization
-end
+_G.C_SpecializationInfo = {
+    GetSpecialization = function()
+        return game.specialization and 1 or nil
+    end,
+    GetSpecializationInfo = function()
+        return 1, game.specialization
+    end,
+}
 
 function _G.InCombatLockdown()
     return game.isInCombat
@@ -203,6 +201,9 @@ _G.C_AssistedCombat = {
     GetNextCastSpell = function()
         return game.suggestion
     end,
+    IsAvailable = function()
+        return game.unavailableReason == nil, game.unavailableReason or ""
+    end,
     GetActionSpell = function()
         return game.ASSISTANT_SPELL
     end,
@@ -212,6 +213,10 @@ _G.C_Spell = {
     -- The icon of a secret spell is secret too.
     GetSpellTexture = function(spell)
         return _G.issecretvalue(spell) and game.newSecret() or "icon of " .. spell
+    end,
+    GetSpellCooldownDuration = function()
+        game.cooldownReads = game.cooldownReads + 1
+        return game.cooldown
     end,
     IsSpellInRange = function()
         return game.isInRange

@@ -5,20 +5,17 @@
 
     Layout:
       AssistantButtonVisualizerDB = {
-          schema   = <number>,
-          global   = { locale },
-          profiles = { [name] = { point, relativePoint, x, y, size, locked,
-                                  visibility, hideMounted, hideWithoutSuggestion,
-                                  alphaCombat, alphaOutOfCombat, fade, shape, border,
-                                  cropIcon, glow, colorByState } },
-          chars    = { ["Name-Realm"] = { mode } },
+          schema   = <number>, -- shape of the data, see MIGRATIONS
+          global   = { ... },                     -- see Options.GLOBAL
+          profiles = { [name] = { ... } },        -- see Options.PROFILE
+          chars    = { ["Name-Realm"] = { ... } }, -- see Options.CHARACTER
       }
 
     Each character picks how its profile is chosen (mode):
       account    one profile shared by every character ("Default")
       character  one profile per character ("Name-Realm")
-      spec       one profile per specialization ("Name-Realm - Spec"); clients
-                 without specializations use the character profile
+      spec       one profile per specialization ("Name-Realm - Spec"); a
+                 character without one uses the character profile
 
     Versions before 2.0 kept one set of settings (and up to 1.1.x at the top
     level of the table); they become the "Default" profile.
@@ -27,44 +24,16 @@
 local _, ns = ...
 
 local Database = ns:NewModule("Database")
-local Compat = ns.Compat
+local Client = ns.Client
+local Options = ns.Options
+local History = ns.History
 
-local SCHEMA_VERSION = 2
+local FIRST_SCHEMA = 1 -- what 1.x saved, also when it wrote no number
 
 Database.DEFAULT_PROFILE = "Default"
-Database.MIN_SIZE = 16
-Database.MAX_SIZE = 128
-Database.MAX_FADE = 1
 
--- Choices shown in the options, in display order.
-Database.MODES = { "account", "character", "spec" }
-Database.VISIBILITY_MODES = { "ALWAYS", "COMBAT", "HOSTILE", "INSTANCE" }
-Database.BORDERS = { "none", "thin", "blizzard" }
-Database.SHAPES = { "square", "rounded", "circle", "soft" }
-
-local DEFAULT_PROFILE = {
-    point = "CENTER",
-    relativePoint = "CENTER",
-    x = 0,
-    y = 0,
-    size = 64,
-    locked = false,
-    visibility = "ALWAYS",
-    hideMounted = false,
-    hideWithoutSuggestion = true,
-    alphaCombat = 1,
-    alphaOutOfCombat = 0.6,
-    fade = 0.2, -- seconds; 0 shows and hides at once
-    shape = "square", -- square, rounded, circle or soft (a circle that fades out)
-    border = "thin",
-    cropIcon = true,
-    glow = true, -- pulse when the suggestion changes
-    colorByState = true, -- tint when out of range or not usable
-}
-
-local DEFAULT_GLOBAL = {
-    locale = "auto",
-}
+local DECIMALS = 2 -- a slider of the game gives 0.6000000238 for 0.6
+local POSITION = { "point", "relativePoint", "x", "y" } -- the options that say where the button is
 
 -- Action slot 1.x used when none was saved.
 local LEGACY_DEFAULT_SLOT = 88
@@ -72,10 +41,10 @@ local LEGACY_DEFAULT_SLOT = 88
 local LEGACY_KEYS = { "point", "relativePoint", "x", "y", "locked", "visibility", "alpha", "size", "slot" }
 
 --------------------------------------------------------------------------------
--- Migration
+-- Migrations
 --------------------------------------------------------------------------------
 
---- Turns the settings of 1.x into the "Default" profile. Returns the action
+--- Turns the settings of 1.x into the "Default" profile, and keeps the action
 --- slot 1.x used, so the spell left there can be removed.
 local function MigrateFromV1(db)
     local old = type(db.settings) == "table" and db.settings or {}
@@ -113,24 +82,36 @@ local function MigrateFromV1(db)
     db.global = { locale = old.locale }
     db.profiles = { [Database.DEFAULT_PROFILE] = profile }
     db.settings = nil
-    return tonumber(old.slot) or LEGACY_DEFAULT_SLOT
+    Database.legacySlot = tonumber(old.slot) or LEGACY_DEFAULT_SLOT
 end
 
---- Keeps the saved values inside the ranges the addon supports.
-local function SanitizeProfile(profile)
-    profile.size =
-        ns.Clamp(math.floor(tonumber(profile.size) or DEFAULT_PROFILE.size), Database.MIN_SIZE, Database.MAX_SIZE)
-    profile.alphaCombat = ns.Clamp(tonumber(profile.alphaCombat) or DEFAULT_PROFILE.alphaCombat, 0.1, 1)
-    profile.alphaOutOfCombat = ns.Clamp(tonumber(profile.alphaOutOfCombat) or DEFAULT_PROFILE.alphaOutOfCombat, 0, 1)
-    profile.fade = ns.Clamp(tonumber(profile.fade) or DEFAULT_PROFILE.fade, 0, Database.MAX_FADE)
-    if not tContains(Database.VISIBILITY_MODES, profile.visibility) then
-        profile.visibility = DEFAULT_PROFILE.visibility
+--- Up to 2.0 the button could be locked, so that clicks went through it. Now they always do.
+local function ForgetLock(db)
+    for _, profile in pairs(type(db.profiles) == "table" and db.profiles or {}) do
+        if type(profile) == "table" then
+            profile.locked = nil
+        end
     end
-    if not tContains(Database.BORDERS, profile.border) then
-        profile.border = DEFAULT_PROFILE.border
+end
+
+-- Changes of the shape of the saved data, in order, as { version = <schema it leaves>, run = function(db) }. Each one
+-- runs once, before anything reads the data. One that was published is never edited: another change is another entry.
+Database.MIGRATIONS = {
+    { version = 2, run = MigrateFromV1 },
+    { version = 3, run = ForgetLock },
+}
+
+--- Brings the saved data to the newest shape. What a later version saved keeps its number, so that its changes are not
+--- made again when the player goes back to that version.
+local function Migrate(db)
+    if type(db.schema) ~= "number" then
+        db.schema = FIRST_SCHEMA
     end
-    if not tContains(Database.SHAPES, profile.shape) then
-        profile.shape = DEFAULT_PROFILE.shape
+    for _, migration in ipairs(Database.MIGRATIONS) do
+        if db.schema < migration.version then
+            migration.run(db)
+            db.schema = migration.version
+        end
     end
 end
 
@@ -146,16 +127,11 @@ end
 
 local function GetCharacter()
     local chars = ns.db.chars
-    local key = Compat.GetCharacterKey()
-    local char = chars[key]
-    if type(char) ~= "table" then
-        char = { mode = "account" }
-        chars[key] = char
+    local key = Client.GetCharacterKey()
+    if type(chars[key]) ~= "table" then
+        chars[key] = {}
     end
-    if not tContains(Database.MODES, char.mode) then
-        char.mode = "account"
-    end
-    return char, key
+    return Options.Correct(Options.CHARACTER, chars[key]), key
 end
 
 --- Returns the name of the profile the current character should use.
@@ -164,7 +140,7 @@ function Database:ResolveProfileName()
     if char.mode == "character" then
         return key
     elseif char.mode == "spec" then
-        local spec = Compat.GetSpecName()
+        local spec = Client.GetSpecName()
         return spec and (key .. " - " .. spec) or key
     end
     return self.DEFAULT_PROFILE
@@ -180,15 +156,15 @@ end
 local function Activate(name)
     local profiles = ns.db.profiles
     if type(profiles[name]) ~= "table" then
-        profiles[name] = ns.DeepCopy(ns.settings or DEFAULT_PROFILE)
+        profiles[name] = ns.DeepCopy(ns.settings or {})
     end
-    local profile = ns.ApplyDefaults(profiles[name], DEFAULT_PROFILE)
-    SanitizeProfile(profile)
+    local profile = Options.Correct(Options.PROFILE, profiles[name])
     local changed = ns.settings ~= profile
     ns.settings = profile
     Database.activeProfile = name
     if changed then
-        ns:SendMessage("ABV_PROFILE_CHANGED", name)
+        History:Clear() -- it was about the other one
+        ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, name)
     end
 end
 
@@ -199,7 +175,7 @@ end
 
 --- Changes how the current character picks its profile.
 function Database:SetMode(mode)
-    if not tContains(self.MODES, mode) then
+    if not tContains(Options.CHARACTER.mode.choices, mode) then
         return
     end
     GetCharacter().mode = mode
@@ -216,36 +192,123 @@ function Database:GetProfileNames()
     return names
 end
 
+--- Changes an option of the active profile, as a control of the game gives its value.
+function Database:Set(name, value)
+    if type(value) == "number" then
+        value = ns.Round(value, DECIMALS)
+    end
+    if ns.settings[name] ~= value then
+        History:Add({ [name] = ns.settings[name] }, type(value) == "number" and name or nil)
+        ns.settings[name] = value
+        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+    end
+end
+
+--- Keeps what the options of the active profile were, if they are not the same now.
+local function Remember(before)
+    local values = {}
+    for name, value in pairs(before) do
+        if ns.settings[name] ~= value then
+            values[name] = value
+        end
+    end
+    if next(values) ~= nil then
+        History:Add(values)
+    end
+end
+
+--- Changes every option of the active profile. What `values` lacks takes its default.
+function Database:Replace(values)
+    local before = ns.DeepCopy(ns.settings)
+    local copy = ns.DeepCopy(values)
+    wipe(ns.settings)
+    for key, value in pairs(copy) do
+        ns.settings[key] = value
+    end
+    Options.Correct(Options.PROFILE, ns.settings)
+    Remember(before)
+    ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
+end
+
+function Database:CanUndo()
+    return not History:IsEmpty()
+end
+
+--- Takes back the last change of the options of the active profile.
+function Database:Undo()
+    local values = History:Take()
+    if values then
+        for name, value in pairs(values) do
+            ns.settings[name] = value
+        end
+        ns:SendMessage(ns.MESSAGES.PROFILE_CHANGED, self.activeProfile)
+    end
+end
+
 --- Copies another profile into the active one.
 function Database:CopyFrom(name)
     local source = ns.db.profiles[name]
-    if type(source) ~= "table" or name == self.activeProfile then
-        return
+    if type(source) == "table" and name ~= self.activeProfile then
+        self:Replace(source)
     end
-    wipe(ns.settings)
-    for key, value in pairs(ns.DeepCopy(source)) do
-        ns.settings[key] = value
-    end
-    ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
-    SanitizeProfile(ns.settings)
-    ns:SendMessage("ABV_PROFILE_CHANGED", self.activeProfile)
 end
 
---- Restores the defaults of the active profile.
+--- Returns a copy of a saved profile, with a value in every option.
+function Database:GetProfile(name)
+    return Options.Correct(Options.PROFILE, ns.DeepCopy(ns.db.profiles[name]))
+end
+
+--- Restores the defaults of the active profile, and leaves the button where it is.
+function Database:RestoreDefaults()
+    local place = {}
+    for _, name in ipairs(POSITION) do
+        place[name] = ns.settings[name]
+    end
+    self:Replace(place)
+end
+
+--- Restores the defaults of the active profile, also the place of the button.
 function Database:ResetProfile()
-    wipe(ns.settings)
-    ns.ApplyDefaults(ns.settings, DEFAULT_PROFILE)
-    ns:SendMessage("ABV_PROFILE_CHANGED", self.activeProfile)
+    self:Replace({})
+end
+
+--- Returns the names of the profiles that can be deleted, sorted: neither the active one nor the shared one, which is
+--- what a character without a profile of its own starts from.
+function Database:GetDeletableProfiles()
+    local names = {}
+    for _, name in ipairs(self:GetProfileNames()) do
+        if name ~= self.activeProfile and name ~= self.DEFAULT_PROFILE then
+            names[#names + 1] = name
+        end
+    end
+    return names
+end
+
+--- Deletes a profile for good. A character that used it starts again from a copy of the shared one.
+function Database:DeleteProfile(name)
+    if not tContains(self:GetDeletableProfiles(), name) then
+        return
+    end
+    ns.db.profiles[name] = nil
+    ns:SendMessage(ns.MESSAGES.PROFILE_DELETED, name)
+end
+
+--- Returns whether the button is in the center of the screen.
+function Database:IsCentered()
+    for _, name in ipairs(POSITION) do
+        if ns.settings[name] ~= Options.PROFILE[name].default then
+            return false
+        end
+    end
+    return true
 end
 
 --- Moves the button back to the center of the screen.
 function Database:ResetPosition()
-    local settings = ns.settings
-    settings.point = DEFAULT_PROFILE.point
-    settings.relativePoint = DEFAULT_PROFILE.relativePoint
-    settings.x = DEFAULT_PROFILE.x
-    settings.y = DEFAULT_PROFILE.y
-    ns:SendMessage("ABV_POSITION_CHANGED")
+    for _, name in ipairs(POSITION) do
+        ns.settings[name] = Options.PROFILE[name].default
+    end
+    ns:SendMessage(ns.MESSAGES.POSITION_CHANGED)
 end
 
 --------------------------------------------------------------------------------
@@ -255,14 +318,11 @@ end
 function Database:OnInitialize()
     local db = _G.AssistantButtonVisualizerDB
     if type(db) ~= "table" then
-        db = { schema = SCHEMA_VERSION }
+        db = { schema = self.MIGRATIONS[#self.MIGRATIONS].version }
         _G.AssistantButtonVisualizerDB = db
     end
-    if (db.schema or 1) < 2 then
-        self.legacySlot = MigrateFromV1(db)
-    end
-    db.schema = SCHEMA_VERSION
-    db.global = ns.ApplyDefaults(type(db.global) == "table" and db.global or {}, DEFAULT_GLOBAL)
+    Migrate(db)
+    db.global = Options.Correct(Options.GLOBAL, type(db.global) == "table" and db.global or {})
     SanitizeGlobal(db.global)
     db.profiles = type(db.profiles) == "table" and db.profiles or {}
     db.chars = type(db.chars) == "table" and db.chars or {}

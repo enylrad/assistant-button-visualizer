@@ -1,10 +1,14 @@
 ## Interface: 120100, 120105, 120107
-## Title: |cff3fd47bAssistant Button|r Visualizer
+## Title: |cff3fd47bThis One!|r
 ## Notes: Shows the Assistant Button suggestion anywhere on the screen.
 ## Notes-esES: Muestra la sugerencia del Botón Asistente en cualquier parte de la pantalla.
 ## Notes-esMX: Muestra la sugerencia del Botón Asistente en cualquier parte de la pantalla.
+## Notes-frFR: Affiche la suggestion de l'Assistant à bouton unique n'importe où sur l'écran.
+## Notes-deDE: Zeigt den Vorschlag des Einzeltasten-Assistenten an einer beliebigen Stelle des Bildschirms.
+## Notes-ptBR: Mostra a sugestão do Assistente de Rotação em qualquer lugar da tela.
+## Notes-itIT: Mostra il suggerimento dell'Assistente Monotasto in qualsiasi punto dello schermo.
 ## Author: enylrad
-## Version: 2.0.3
+## Version: 2.1.0
 ## X-Curse-Project-ID: 1442755
 ## Category: User Interface
 ## Category-enUS: User Interface
@@ -18,22 +22,37 @@
 ## Category-ruRU: Интерфейс пользователя
 ## Category-zhCN: 用户界面
 ## Category-zhTW: 使用者介面
-## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## IconTexture: Interface\AddOns\AssistantButtonVisualizer\Media\Icon
 ## SavedVariables: AssistantButtonVisualizerDB
 ## AddonCompartmentFunc: AssistantButtonVisualizer_OnAddonCompartmentClick
 
 Core\Core.lua
+Core\Client.lua
 
 Locales\enUS.lua
 Locales\esES.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\ptBR.lua
+Locales\itIT.lua
 Core\Locale.lua
-Core\Compat.lua
+Core\Options.lua
+Core\Visibility.lua
+Core\History.lua
 Core\Database.lua
 Core\Assist.lua
 
-UI\Widgets.lua
+UI\Look.lua
 UI\Button.lua
 UI\Mover.lua
-UI\Options.lua
+UI\Dialogs.lua
+UI\Skin.lua
+UI\Controls.lua
+UI\Form.lua
+UI\Preview.lua
+UI\ProfileList.lua
+UI\Panel.lua
+UI\Window.lua
+UI\Editor.lua
 
 AssistantButtonVisualizer.lua

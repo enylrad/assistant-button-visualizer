@@ -1,7 +1,10 @@
-# Assistant Button Visualizer
+# This One!
 
 An addon for World of Warcraft Retail. It shows the spell that the assisted combat of the game suggests, as an icon that
 the player puts anywhere on the screen. It only shows: it never casts, and places nothing on the action bars.
+
+It was called Assistant Button Visualizer until 2.1.0. The folder, the TOC, the global names and
+`AssistantButtonVisualizerDB` keep that name: the game saves the settings under it, and players would lose them.
 
 This file is about this addon. The rules that hold in any repository of the owner (working together, code, git) are in
 `.claude/rules/general/`. Claude Code loads both; with another assistant, read them.
@@ -34,4 +37,4 @@ Read what the task needs, not everything.
   Screenshots are welcome when the interface changes, with made-up names.
 - **Nothing of another addon enters the repository**, neither code nor data, unless its license allows it here (LGPL-3)
   and is kept beside it.
-- The product speaks English and Spanish (the one of Spain).
+- The product speaks English, Spanish (the one of Spain), French, German, Portuguese (the one of Brazil) and Italian.

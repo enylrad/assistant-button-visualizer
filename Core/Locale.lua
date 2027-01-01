@@ -10,6 +10,8 @@
 
 local _, ns = ...
 
+local Client = ns.Client
+
 ns.Locales = ns.Locales or {}
 
 -- Client locales that are served by another table.
@@ -17,9 +19,6 @@ local LOCALE_ALIASES = {
     esMX = "esES",
     enGB = "enUS",
 }
-
--- Locales selectable from the options panel, in display order.
-ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES" }
 
 ns.activeLocale = "enUS"
 
@@ -43,7 +42,7 @@ ns.L = setmetatable({}, {
 local function ResolveLocale(setting)
     local code = setting
     if not code or code == "auto" then
-        code = GetLocale()
+        code = Client.GetLocale()
     end
     code = LOCALE_ALIASES[code] or code
     if not ns.Locales[code] then
@@ -59,7 +58,7 @@ function ns:SetLocale(setting)
     local changed = resolved ~= ns.activeLocale
     ns.activeLocale = resolved
     if changed then
-        ns:SendMessage("ABV_LOCALE_CHANGED", resolved)
+        ns:SendMessage(ns.MESSAGES.LOCALE_CHANGED, resolved)
     end
 end
 

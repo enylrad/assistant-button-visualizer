@@ -1,11 +1,12 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Mover
-    Lets the player place the button, even when it is locked or hidden.
+    Lets the player place the button, even when it is hidden. It is the only
+    moment when the mouse reaches it.
 
-    - Retail and Forever: entering the game's Edit Mode turns the mover on and
-      leaving it turns it off, like the default frames.
-    - Every client: /abv move or the "Move" button in the options. Right click
-      the button, press Escape or run the command again to finish.
+    - Entering the game's Edit Mode turns the mover on and leaving it turns it
+      off, like the default frames.
+    - So does /thisone move, or the "Move" button in the options. Right click the
+      button, press Escape or run the command again to finish.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -57,7 +58,7 @@ function Mover:Start(fromEditMode)
     hint:SetText(fromEditMode and "" or L["MOVER_HINT"])
     Button:SetMoving(true)
     overlay:Show()
-    ns:SendMessage("ABV_MOVER_CHANGED", true)
+    ns:SendMessage(ns.MESSAGES.MOVER_CHANGED, true)
 end
 
 function Mover:Stop()
@@ -68,7 +69,7 @@ function Mover:Stop()
     self.fromEditMode = false
     overlay:Hide()
     Button:SetMoving(false)
-    ns:SendMessage("ABV_MOVER_CHANGED", false)
+    ns:SendMessage(ns.MESSAGES.MOVER_CHANGED, false)
 end
 
 function Mover:Toggle()
@@ -79,21 +80,14 @@ function Mover:Toggle()
     end
 end
 
---- Returns true when the client has the Edit Mode the mover follows.
-function Mover:HasEditMode()
-    return EventRegistry ~= nil and EditModeManagerFrame ~= nil
-end
-
 function Mover:OnLogin()
-    if self:HasEditMode() then
-        EventRegistry:RegisterCallback("EditMode.Enter", function()
-            self:Start(true)
-        end, self)
-        EventRegistry:RegisterCallback("EditMode.Exit", function()
-            self:Stop()
-        end, self)
-    end
-    ns:RegisterMessage("ABV_LOCALE_CHANGED", function()
+    EventRegistry:RegisterCallback("EditMode.Enter", function()
+        self:Start(true)
+    end, self)
+    EventRegistry:RegisterCallback("EditMode.Exit", function()
+        self:Stop()
+    end, self)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, function()
         if self.active and not self.fromEditMode then
             hint:SetText(L["MOVER_HINT"])
         end

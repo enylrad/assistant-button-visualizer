@@ -34,7 +34,11 @@ test("the settings of 1.1 become the shared profile", function()
     local ns = suite.login(SavedByOldest())
     local settings = ns.settings
     equal(ns.Database.activeProfile, "Default")
-    equal({ settings.x, settings.y, settings.size, settings.locked }, { 192.5, 118.3, 48, true })
+    equal(
+        { settings.x, settings.y, settings.size, settings.locked },
+        { 192.5, 118.3, 48 },
+        "nothing is locked any more"
+    )
     equal(settings.visibility, "COMBAT")
     equal({ settings.alphaCombat, settings.alphaOutOfCombat }, { 0.3, 0.3 }, "one opacity is now two")
     equal(settings.hideWithoutSuggestion, false, "1.x always showed something")
@@ -51,7 +55,7 @@ end)
 test("nothing of the old shape is left, and the change is done only once", function()
     suite.login(SavedByOldest())
     local db = _G.AssistantButtonVisualizerDB
-    equal({ db.schema, db.settings, db.slot, db.size }, { 2 })
+    equal({ db.settings, db.slot, db.size }, {})
     db.profiles.Default.hideWithoutSuggestion = true
     equal(suite.relog().settings.hideWithoutSuggestion, true)
 end)
@@ -69,6 +73,50 @@ test("what 2.0 saved stays as it was", function()
     equal({ settings.size, settings.shape, settings.y, settings.alphaCombat }, { 60, "soft", -175, 0.7 })
     equal(settings.hideWithoutSuggestion, false)
     equal(settings.border, "thin", "a setting that was missing takes its default")
+end)
+
+test("the lock of 2.0 goes away from every profile, and the rest stays", function()
+    local db =
+        { schema = 2, profiles = { Default = { locked = true, size = 60 }, Ana = { locked = false }, Zoe = "?" } }
+    suite.login(db)
+    equal({ db.profiles.Default.locked, db.profiles.Default.size, db.profiles.Ana.locked }, { nil, 60 })
+end)
+
+test("each change of the saved data is made once, in order, and only the ones that are missing", function()
+    local migrations = suite.load().Database.MIGRATIONS
+    local newest = migrations[#migrations].version
+    local made = {}
+    local function Login(saved)
+        _G.AssistantButtonVisualizerDB = saved
+        local ns = suite.load()
+        for _, version in ipairs({ newest + 1, newest + 2 }) do
+            table.insert(ns.Database.MIGRATIONS, {
+                version = version,
+                run = function(db)
+                    equal(db.schema, version - 1)
+                    made[#made + 1] = version
+                end,
+            })
+        end
+        game.fire("ADDON_LOADED", "AssistantButtonVisualizer")
+        return _G.AssistantButtonVisualizerDB
+    end
+    equal(Login(SavedByOldest()).schema, newest + 2)
+    equal(made, { newest + 1, newest + 2 }, "from 1.1")
+    made = {}
+    local db = Login({ schema = newest + 1 })
+    equal(made, { newest + 2 }, "from the one before the last")
+    Login(db)
+    equal(made, { newest + 2 }, "again")
+    made = {}
+    equal(Login(nil).schema, newest + 2)
+    equal(made, {}, "a new player has nothing to change")
+end)
+
+test("what a later version saved is not taken for older", function()
+    local ns = suite.login({ schema = 9, profiles = { Default = { size = 60 } } })
+    equal(ns.settings.size, 60)
+    equal(ns.db.schema, 9)
 end)
 
 test("a value out of its limits, or that no longer exists, is corrected", function()
@@ -147,11 +195,4 @@ test("the action bars of who never had 1.x, or already updated, are not touched"
     suite.login({ schema = 2 })
     game.runTimers()
     equal(game.actions[OLD_SLOT] ~= nil, true)
-end)
-
-test("a client without the suggestions is told so", function()
-    _G.C_AssistedCombat = nil
-    local ns = suite.login()
-    equal(ns.Assist:IsAvailable(), false)
-    equal(#game.chat, 1)
 end)

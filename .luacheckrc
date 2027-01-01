@@ -13,20 +13,21 @@ ignore = {
 
 -- Globals the addon defines or changes: its command, and what the menu of addons of the minimap calls by name.
 globals = {
-    "AssistantButtonVisualizer_OnAddonCompartmentClick", "SLASH_ASSISTANTBUTTONVISUALIZER1", "SlashCmdList",
+    "AssistantButtonVisualizer_OnAddonCompartmentClick", "SLASH_ASSISTANTBUTTONVISUALIZER1",
+    "SLASH_ASSISTANTBUTTONVISUALIZER2", "SlashCmdList",
 }
 
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "BackdropTemplateMixin", "ClearCursor", "CreateFrame", "C_ActionBar", "C_AddOns", "C_AssistedCombat",
-    "C_EventUtils", "C_Spell", "C_Timer", "C_XMLUtil", "DEFAULT_CHAT_FRAME", "EditModeManagerFrame", "EventRegistry",
-    "GetBuildInfo", "GetCVar", "GetLocale", "GetRealmName", "GetSpecialization", "GetSpecializationInfo",
-    "GetSpellInfo", "InCombatLockdown", "InterfaceOptionsFrame_OpenToCategory", "InterfaceOptions_AddCategory",
-    "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "Settings", "UIFrameFade", "UIFrameFadeRemoveFrame",
-    "UIParent", "UISpecialFrames", "UnitAffectingCombat", "UnitCanAttack", "UnitExists", "UnitIsDeadOrGhost",
-    "UnitName", "WOW_PROJECT_CLASSIC", "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "strtrim", "tContains", "tinsert",
-    "wipe",
+    "C_AssistedCombat", "C_SpecializationInfo", "C_Spell", "C_Timer", "ClearCursor", "CreateDataProvider",
+    "CreateFrame", "CreateScrollBoxListLinearView", "DEFAULT_CHAT_FRAME", "EditModeManagerFrame", "EventRegistry",
+    "GameTooltip", "GetActionInfo", "GetCVar", "GetLocale", "GetRealmName", "GetTime", "HideUIPanel",
+    "InCombatLockdown", "IsInInstance", "IsMounted", "MinimalSliderWithSteppersMixin", "PickupAction",
+    "ScrollBoxConstants", "ScrollUtil", "Settings", "SettingsPanel", "StaticPopup_AddDefinition", "StaticPopup_Hide",
+    "StaticPopup_Show", "UIFrameFade", "UIFrameFadeRemoveFrame", "UIParent", "UISpecialFrames", "UnitAffectingCombat",
+    "UnitCanAttack", "UnitExists", "UnitIsDeadOrGhost", "UnitName", "hooksecurefunc", "issecretvalue", "strtrim",
+    "tContains", "tinsert", "wipe",
 }
 
 -- Translated texts are one string per line, however long.

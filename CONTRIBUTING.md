@@ -5,7 +5,7 @@ You can write in English or in Spanish.
 ## Issues
 
 If something doesn't work or you have an idea,
-[open an issue](https://github.com/enylrad/assistant-button-visualizer/issues/new/choose) with one of the two forms.
+[open an issue](https://github.com/enylrad/ThisOne/issues/new/choose) with one of the two forms.
 Anybody who sees this repository sees its issues: **never post data of a real person**, yours included. The name of a
 character or a friend counts, so hide it in the screenshots.
 
@@ -34,7 +34,7 @@ What makes one easy to accept:
 - **One topic**, and about 400 lines at most. Formatting and renames go apart from logic.
 - **It only shows.** The addon never casts for the player nor changes the action bars.
 - **The settings that players have saved still load.**
-- **Every new text is in English and in Spanish**, in `Locales/`. If you do not write Spanish, say so and it will be
+- **Every new text is in all the languages**, in `Locales/`. If you do not write one of them, say so and it will be
   added.
 - **Nothing copied from another addon**, neither code nor data, unless its license allows it here.
 

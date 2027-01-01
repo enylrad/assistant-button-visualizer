@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-31
+
+**Assistant Button Visualizer is now called This One!** It is the same addon: your button stays where it was, with its look and your profiles.
+
+### Added
+- **A window to change the button**, with `/thisone` or from the addons menu of the minimap, and the same in Options > AddOns. You see it large, as it will be at rest, in combat, mounted, with an enemy or in an instance. You choose from pictures, with the look of the action bars, and you can undo what you changed.
+- **A small window beside the button while you move it**, to change its look right there.
+- **The cooldown over the icon**, as on the action bars. It is off until you turn it on in the signals.
+- **Why there is no suggestion:** when the game has none for your character, the options tell you the reason it gives.
+- **French, German, Portuguese and Italian.** If you see a text that sounds wrong, please tell us.
+- Profiles you no longer use can be deleted.
+- An icon for the addon.
+
+### Changed
+- The command is now `/thisone`. `/abv` still works. Both open the new window, and `/thisone options` opens the options of the game.
+- **Clicks always go through the button**, so "Lock position" is gone. To move it, use the Edit Mode of the game, `/thisone move` or "Place it on the screen" in the options.
+- Copying a profile or starting over asks first, so nothing is lost by mistake.
+
+### Fixed
+- Opening the options in combat gave an error, because the game does not allow it. Now the chat tells you, and the new window does open.
+
+## [2.1.0] - 2026-12-31 (Español)
+
+**Assistant Button Visualizer ahora se llama This One!** Es el mismo addon: tu botón sigue donde estaba, con su aspecto y tus perfiles.
+
+### Añadido
+- **Una ventana para cambiar el botón**, con `/thisone` o desde el menú de addons del minimapa, y lo mismo en Opciones > AddOns. Lo ves en grande, como se verá en calma, en combate, en montura, con un enemigo o en una instancia. Eliges con dibujos, con el aspecto de las barras de acción, y puedes deshacer lo que cambies.
+- **Una ventana pequeña junto al botón mientras lo mueves**, para cambiar su aspecto ahí mismo.
+- **La recarga sobre el icono**, como en las barras de acción. Está apagada hasta que la actives en las señales.
+- **Por qué no hay sugerencia:** cuando el juego no tiene ninguna para tu personaje, las opciones te dicen el motivo que da.
+- **Francés, alemán, portugués e italiano.** Si ves un texto que suena mal, dínoslo, por favor.
+- Se pueden borrar los perfiles que ya no uses.
+- Un icono para el addon.
+
+### Cambiado
+- El comando ahora es `/thisone`. `/abv` sigue funcionando. Los dos abren la ventana nueva, y `/thisone options` abre las opciones del juego.
+- **Los clics atraviesan siempre el botón**, así que ya no existe "Bloquear posición". Para moverlo, usa el Modo Edición del juego, `/thisone move` o "Colocar en pantalla" en las opciones.
+- Copiar un perfil o empezar de cero pregunta antes, para que no pierdas nada por error.
+
+### Corregido
+- Abrir las opciones en combate daba un error, porque el juego no lo permite. Ahora te lo dice el chat, y la ventana nueva sí se abre.
+
 ## [2.0.3] - 2026-12-31
 
 ### Fixed

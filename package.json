@@ -1,7 +1,7 @@
 {
-  "name": "assistant-button-visualizer",
+  "name": "this-one",
   "private": true,
-  "description": "Development checks for the Assistant Button Visualizer addon. Nothing here ships to players.",
+  "description": "Development checks for the This One! addon. Nothing here ships to players.",
   "scripts": {
     "lint": "node tools/checks/lint.mjs",
     "format": "stylua .",
@@ -11,6 +11,7 @@
     "check:release": "node tools/checks/release.mjs",
     "test:core": "node --test \"tests/*.test.mjs\"",
     "test:tooling": "node --test \"tooling/**/*.test.ts\" \"tools/**/*.test.mjs\"",
+    "art": "node tools/art/images.mjs",
     "check": "npm run lint && npm run format:check && npm run check:toc && npm run check:locales && npm run check:release && npm run test:tooling && npm run test:core"
   },
   "devDependencies": {
