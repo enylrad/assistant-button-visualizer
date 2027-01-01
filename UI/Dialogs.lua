@@ -1,8 +1,7 @@
 --[[----------------------------------------------------------------------------
     AssistantButtonVisualizer - Dialogs
     The questions that the addon asks in a small window of the game, before
-    losing what a profile has. The page of the options and the window share
-    them.
+    losing what a profile has.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -17,12 +16,12 @@ function Dialogs.DescribeProfile(name)
     return name == Database.DEFAULT_PROFILE and L["PROFILE_SHARED"] or name
 end
 
---- Asks in a small window of the game, and calls `run` if the answer is `yes`. `about` fills in the question.
-function Dialogs.Ask(window, question, about, yes, no, run)
-    StaticPopup_AddDefinition(window, { -- each time, because its texts are in the language that there is now
-        text = question,
-        button1 = yes,
-        button2 = no,
+--- Asks in a small window of the game before losing what a profile has, and calls `run` if the answer is yes.
+local function Confirm(name, profile, run)
+    StaticPopup_AddDefinition(CONFIRM, { -- each time, because its texts are in the language that there is now
+        text = L["ASK_" .. name],
+        button1 = L["YES_" .. name],
+        button2 = L["ASK_CANCEL"],
         OnAccept = function()
             run()
         end,
@@ -30,12 +29,7 @@ function Dialogs.Ask(window, question, about, yes, no, run)
         whileDead = true,
         hideOnEscape = true,
     })
-    StaticPopup_Show(window, about)
-end
-
---- Asks before losing what a profile has. The texts are the ones of the row.
-local function Confirm(name, profile, run)
-    Dialogs.Ask(CONFIRM, L["ASK_" .. name], Dialogs.DescribeProfile(profile), L["YES_" .. name], L["ASK_CANCEL"], run)
+    StaticPopup_Show(CONFIRM, Dialogs.DescribeProfile(profile))
 end
 
 function Dialogs.CopyProfile(name)

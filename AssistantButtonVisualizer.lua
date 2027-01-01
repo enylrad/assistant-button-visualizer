@@ -36,7 +36,7 @@ SlashCmdList.ASSISTANTBUTTONVISUALIZER = function(input)
     if command == "" then
         ns.Window:Open()
     elseif command == "options" or command == "config" then
-        ns.OptionsPage:Open()
+        ns.Window:OpenPage()
     elseif command == "reset" then
         ns.Database:ResetPosition()
         ns:Print(ns.L["POSITION_RESET"])

@@ -69,13 +69,13 @@ test("what is of another kind takes the default", function()
     equal(Corrected("shape", "star"), "square")
 end)
 
-test("each option that is on the page has its name and its help in every language", function()
+test("what is yes or no has its name and its help in every language, and what is slid its name", function()
     local ns = suite.load()
-    local isPlace = { point = true, relativePoint = true, x = true, y = true }
-    EachOption(ns, function(_, path)
+    EachOption(ns, function(option, path)
         local name = path:match("%.(.+)")
+        local prefixes = type(option.default) == "boolean" and { "OPTION_", "TIP_" } or option.min and { "SLIDER_" }
         for language, texts in pairs(ns.Locales) do
-            for _, prefix in ipairs(isPlace[name] and {} or { "OPTION_", "TIP_" }) do
+            for _, prefix in ipairs(prefixes or {}) do
                 equal(type(texts[prefix .. name]), "string", prefix .. name .. " in " .. language)
             end
         end

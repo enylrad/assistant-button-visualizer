@@ -17,8 +17,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - The command is now `/thisone`. `/abv` still works. Both open the new window, and `/thisone options` opens the options of the game.
-- **Clicks always go through the button**, so "Lock position" is gone. To move it, use the Edit Mode of the game, `/thisone move` or the Move button in the options.
-- Under the page of the addon in Options > AddOns there is now a list of all the options, with the search of the game, its defaults and a help text on each one.
+- **Clicks always go through the button**, so "Lock position" is gone. To move it, use the Edit Mode of the game, `/thisone move` or "Place it on the screen" in the options.
 - Copying a profile or starting over asks first, so nothing is lost by mistake.
 
 ### Fixed
@@ -39,8 +38,7 @@ All notable changes to this project will be documented in this file.
 
 ### Cambiado
 - El comando ahora es `/thisone`. `/abv` sigue funcionando. Los dos abren la ventana nueva, y `/thisone options` abre las opciones del juego.
-- **Los clics atraviesan siempre el botón**, así que ya no existe "Bloquear posición". Para moverlo, usa el Modo Edición del juego, `/thisone move` o el botón Mover de las opciones.
-- Debajo de la página del addon en Opciones > AddOns hay ahora una lista con todas las opciones, con el buscador del juego, sus valores por defecto y una ayuda en cada una.
+- **Los clics atraviesan siempre el botón**, así que ya no existe "Bloquear posición". Para moverlo, usa el Modo Edición del juego, `/thisone move` o "Colocar en pantalla" en las opciones.
 - Copiar un perfil o empezar de cero pregunta antes, para que no pierdas nada por error.
 
 ### Corregido
